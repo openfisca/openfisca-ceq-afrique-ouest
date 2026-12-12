@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  tests:
+    # Sans données : les enquêtes harmonisées et la nomenclature des produits ne sont pas publiques ;
+    # les tests qui les lisent sont ignorés (voir openfisca_ceq_afrique_ouest/tests/conftest.py).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Environnement
+        run: |
+          uv venv -p 3.11
+          uv pip install -e ".[dev]" "openfisca-survey-manager==6.7.1"
+          # Système socio-fiscal sénégalais, branche ceq : son setup.py épingle un vieil
+          # openfisca-survey-manager, d'où --no-deps (il se charge sous openfisca-core 44.7).
+          uv pip install --no-deps "openfisca-senegal @ git+https://github.com/openfisca/openfisca-senegal@ceq"
+      - name: Tests
+        run: uv run --no-sync pytest -q -rs openfisca_ceq_afrique_ouest/tests
