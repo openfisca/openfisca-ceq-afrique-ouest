@@ -16,7 +16,7 @@ jobs:
       - name: Environnement
         run: |
           uv venv -p 3.11
-          uv pip install -e ".[dev]" "openfisca-survey-manager==6.7.1"
+          uv pip install -e ".[dev,app]" "openfisca-survey-manager==6.7.1"
           # Système socio-fiscal sénégalais, branche ceq : son setup.py épingle un vieil
           # openfisca-survey-manager, d'où --no-deps (il se charge sous openfisca-core 44.7).
           uv pip install --no-deps "openfisca-senegal @ git+https://github.com/openfisca/openfisca-senegal@ceq"
