@@ -97,3 +97,92 @@ def test_export_json(reform):
     assert set(exported["aggregates"]["reform"]) >= {a.variable for a in COUNTRY.aggregates}
     assert all(not math.isnan(row["gini"]) for row in exported["statistics"]["reform"]["summary"])
     assert np.isfinite(list(exported["aggregates"]["reform"].values())).all()
+
+
+@pytest.fixture(scope="module")
+def scenario_taxeineq():
+    from openfisca_policy_app.engine import Options
+
+    return COUNTRY.build_scenario(Options(variant="taxeineq", year=2011), None)
+
+
+def test_rails_legal_et_taxeineq(scenario, scenario_taxeineq):
+    """Le rail TaxeIneq rend exactement le calcul d'openfisca-ceq (nomenclature telle quelle, plafond
+    maladie de la branche ceq) ; sur la TVA, le rail légal ne change que le poste « Repas hors domicile »,
+    de 10/110 à 18/118 de la dépense TTC (il change aussi les cotisations maladie, voir
+    test_rail_legal_plafond_maladie)."""
+    from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
+        add_coicop_item_to_tax_benefit_system,
+    )
+
+    from openfisca_ceq_afrique_ouest.app import apply_parameter_conventions
+    from openfisca_ceq_afrique_ouest.survey_scenario import (
+        CEQSurveyScenario,
+        build_ceq_data,
+    )
+
+    system = COUNTRY.legislation_system()
+    apply_parameter_conventions(system, COUNTRY.replication_conventions)
+    add_coicop_item_to_tax_benefit_system(system, "senegal")
+    native = CEQSurveyScenario(tax_benefit_system=system, year=2011, data=build_ceq_data("senegal", 2011))
+    natif, taxeineq = native.simulations["baseline"], scenario_taxeineq.simulations["baseline"]
+    legal = scenario.simulations["baseline"]
+    assert scenario.extra["variant"] == "reference" and len(scenario.extra["classification_overrides"]) == 1
+    assert scenario_taxeineq.extra["classification_overrides"] == []
+
+    def get(simulation, variable):
+        return np.asarray(simulation.calculate(variable, 2011), dtype=float)
+
+    for variable in ("value_added_tax", "droits_douane", "indirect_taxes", "consumable_income",
+                     "final_income", "tva_taux_reduit", "tva_taux_normal"):
+        np.testing.assert_array_equal(get(taxeineq, variable), get(natif, variable), err_msg=variable)
+    poste = get(legal, "poste_11_1_1_1_1")
+    np.testing.assert_array_equal(poste, get(taxeineq, "poste_11_1_1_1_1"))
+    # Plus aucun produit au taux réduit : le générateur ne crée pas la variable du rail légal.
+    assert "tva_taux_reduit" not in legal.tax_benefit_system.variables
+    np.testing.assert_allclose(get(legal, "value_added_tax") - get(taxeineq, "value_added_tax"),
+                               poste * (0.18 / 1.18 - 0.10 / 1.10), rtol=1e-6, atol=1.0)  # float32 : écarts < 1 FCFA
+    np.testing.assert_array_equal(get(legal, "droits_douane"), get(taxeineq, "droits_douane"))
+    weight = get(legal, "household_weight")
+    hausse = float(((get(legal, "value_added_tax") - get(taxeineq, "value_added_tax")) * weight).sum())
+    assert 0 < hausse < 0.02 * float((get(taxeineq, "value_added_tax") * weight).sum())
+
+
+def test_rail_legal_plafond_maladie(scenario, scenario_taxeineq):
+    """Rail légal (openfisca-senegal >= 0.17) : plafond maladie de 60 000 en 2011 ; seuls les salariés au-dessus
+    de 60 000 FCFA par mois voient leur cotisation maladie baisser, à salaire net d'enquête fixe."""
+    legal, taxeineq = scenario.simulations["baseline"], scenario_taxeineq.simulations["baseline"]
+
+    def get(simulation, variable):
+        return np.asarray(simulation.calculate(variable, 2011), dtype=float)
+
+    brut = get(taxeineq, "salaire_brut")
+    sante_legal, sante_taxeineq = get(legal, "sante_salarie"), get(taxeineq, "sante_salarie")
+    assert (sante_legal <= sante_taxeineq + 1e-3).all()
+    changed = sante_legal < sante_taxeineq - 1
+    assert changed.any() and (brut[changed] > 12 * 60000).all()
+    np.testing.assert_allclose(sante_legal[brut <= 12 * 60000], sante_taxeineq[brut <= 12 * 60000], atol=1e-3)
+    assert scenario_taxeineq.extra["parameter_conventions"][0]["value"] == 250000
+    assert scenario.extra["parameter_conventions"] == []
+
+
+def test_rail_legal_cgu_tranche_unique(scenario, scenario_taxeineq):
+    """Rail légal (openfisca-senegal >= 0.18) : CGU forfaitaire de la seule tranche atteinte ; rail TaxeIneq :
+    montants cumulés (convention, branche ceq). La CGU légale ne dépasse jamais la cumulée ; 310 personnes
+    au-delà de la 1re tranche (mesure du 14/12/2026). Sous 0.17 (barème sans type), les rails coïncident."""
+    import importlib.metadata
+
+    legal, taxeineq = scenario.simulations["baseline"], scenario_taxeineq.simulations["baseline"]
+
+    def get(simulation, variable):
+        return np.asarray(simulation.calculate(variable, 2011), dtype=float)
+
+    cgu_legal, cgu_taxeineq = get(legal, "contribution_globale_unique"), get(taxeineq, "contribution_globale_unique")
+    version = tuple(int(x) for x in importlib.metadata.version("openfisca-senegal").split(".")[:2])
+    if version < (0, 18):
+        np.testing.assert_array_equal(cgu_legal, cgu_taxeineq)
+        return
+    assert (cgu_legal <= cgu_taxeineq).all()
+    assert int((cgu_legal < cgu_taxeineq).sum()) == 310
+    conventions = [c["status"] for c in scenario_taxeineq.extra["parameter_conventions"][1:]]
+    assert conventions == ["convention de réplication"] * 3

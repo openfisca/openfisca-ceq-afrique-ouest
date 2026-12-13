@@ -3,13 +3,23 @@
 Base : enquêtes harmonisées TaxeIneq 2011 du pays (revenus ``TaxeIneq_inc_harm_<ISO>.dta``, dépenses
 ``TaxeIneq_prdt_<ISO>.dta``, nomenclature ``Produits_<ISO>.xlsx``, ISO = SEN ou MLI), lues hors dépôt
 par la configuration d'openfisca-survey-manager (``raw_data.ini``, sections ``[senegal]`` et ``[mali]``).
-Législation : ``openfisca-senegal`` (branche ``ceq``) ou ``openfisca-mali`` (>= 2.4), augmenté du
+Législation : ``openfisca-senegal`` (>= 0.17) ou ``openfisca-mali`` (>= 2.4), augmenté du
 cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
 
 Limites (v0, mise au point) :
 
 - aucun calage (``inflate=False``) : les montants sont ceux de l'enquête, en FCFA 2011 ;
 - aucun seuil de pauvreté : le taux de pauvreté vaut ``nan`` ;
+- accises non calculées : ``excise_taxes`` n'a pas de formule dans openfisca-ceq et le générateur des
+  taxes par produit ne traite que la TVA et les droits de douane ; les impôts indirects sont donc la
+  TVA plus la douane (Sénégal 2011 : ``excise_taxes`` nul pour les 5 953 ménages, vérifié le 13/12/2026) ;
+- deux rails (champ ``variant`` des options) : ``reference``, rail légal par défaut, applique les
+  reclassements de :class:`ClassificationOverride` (Sénégal : repas hors domicile à 18 %) ;
+  ``taxeineq`` reprend la nomenclature TaxeIneq telle quelle (repas hors domicile à 10 %) et les
+  conventions de paramètres de :class:`ParameterConvention` (Sénégal : plafond maladie de 250 000 FCFA
+  en 2011, valeur de la branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.17, dit 60 000) et de
+  :class:`ScaleTypeConvention` (Sénégal : barèmes forfaitaires de la CGU lus en montants cumulés comme la
+  branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.18, dit montant de la seule tranche atteinte) ;
 - Mali : 148 ménages sans ligne de chef reçoivent une personne de référence désignée parmi les
   présents (voir ``Mali.population_adjustments``) ; 23 personnes au lien de parenté manquant sont
   retirées (``Mali.population_exclusions``) ;
@@ -68,6 +78,102 @@ class ConventionalFallback:
 
 
 @dataclass(frozen=True)
+class ClassificationOverride:
+    """Reclassement d'un produit de la nomenclature pour une taxe, sur le rail légal seulement.
+
+    La nomenclature TaxeIneq (``Produits_<ISO>.xlsx``, feuille lue par openfisca-ceq) classe le produit
+    ``code_coicop`` en ``expected`` pour la taxe ``tax`` ; le rail légal (variante ``reference``) le
+    classe en ``legal``, le rail TaxeIneq (variante ``taxeineq``) garde ``expected``. Si la nomenclature
+    ne contient plus ``expected`` pour ce produit, la construction s'arrête (le reclassement serait
+    sans objet ou faux). Trace : ``Scenario.extra``, clé ``classification_overrides``.
+    """
+
+    code_coicop: str
+    label: str
+    tax: str
+    expected: str
+    legal: str
+    source: str
+    effect: str
+
+    def to_dict(self) -> dict:
+        return {"code_coicop": self.code_coicop, "label": self.label, "tax": self.tax,
+                "taxeineq": self.expected, "legal": self.legal, "source": self.source,
+                "effect": self.effect, "status": "rail légal"}
+
+
+# Variantes (champ ``variant`` des ``Options`` du moteur) : ``reference`` = rail légal (droit applicable,
+# avec les reclassements :class:`ClassificationOverride`) ; ``taxeineq`` = rail de réplication
+# (nomenclature TaxeIneq telle quelle).
+VARIANTS = ("reference", "taxeineq")
+
+
+def apply_classification_overrides(tax_rate_by_code_coicop, overrides):
+    """Applique les reclassements à la table de la nomenclature (copie) ; vérifie le classement attendu."""
+    table = tax_rate_by_code_coicop.copy()
+    for override in overrides:
+        rows = table.code_coicop == override.code_coicop
+        found = table.loc[rows, override.tax].tolist()
+        if found != [override.expected]:
+            raise ValueError(
+                f"Reclassement de {override.code_coicop} ({override.label}) : la nomenclature donne "
+                f"{override.tax} = {found}, attendu [{override.expected!r}].")
+        table.loc[rows, override.tax] = override.legal
+    return table
+
+
+def add_consumption_items(system, country: str, overrides=()):
+    """Postes de consommation et taxes indirectes par produit, comme
+    ``openfisca_ceq...add_coicop_item_to_tax_benefit_system``, avec les reclassements du rail légal.
+
+    Recopie de la fonction d'openfisca-ceq 2.2 (mêmes appels, même ordre) pour insérer les
+    reclassements entre la lecture de la nomenclature et la génération des variables ; sans
+    reclassement, le résultat est identique (testé sur le Sénégal 2011).
+    """
+    from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
+        build_label_by_code_coicop,
+        build_tax_rate_by_code_coicop,
+    )
+    from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
+        indirect_tax_by_country,
+    )
+    from openfisca_ceq.tools.indirect_taxation.variables_generator import (
+        generate_ad_valorem_tax_variables,
+        generate_depenses_ht_postes_variables,
+        generate_fiscal_base_variables,
+        generate_postes_variables,
+        generate_tariff_base_variables,
+        generate_tariff_variables,
+    )
+
+    filter_expression = "bien_durable == 0"
+    label_by_code_coicop = (
+        build_label_by_code_coicop(country, filter_expression=filter_expression)
+        .filter(["label_variable"])
+        .reset_index()
+        .rename(columns={"deduplicated_code_coicop": "code_coicop"})
+        .set_index("code_coicop")
+        .to_dict()["label_variable"]
+    )
+    generate_postes_variables(system, label_by_code_coicop)
+    # Copie : la fonction d'openfisca-ceq ajoute « part_importation » à la liste globale.
+    tax_variables = list(indirect_tax_by_country[country])
+    if "droits_douane" in tax_variables and "part_importation" not in tax_variables:
+        tax_variables.append("part_importation")
+    fillna = {"part_importation": 0} if "part_importation" in tax_variables else None
+    tax_rate_by_code_coicop = build_tax_rate_by_code_coicop(
+        country, tax_variables, fillna=fillna, filter_expression=filter_expression)
+    tax_rate_by_code_coicop = apply_classification_overrides(tax_rate_by_code_coicop, overrides)
+    null_rates = ["exonere"]
+    generate_depenses_ht_postes_variables(system, "tva", tax_rate_by_code_coicop, null_rates=null_rates)
+    generate_fiscal_base_variables(system, "tva", tax_rate_by_code_coicop, null_rates)
+    generate_tariff_base_variables(system, "droits_douane", tax_rate_by_code_coicop, null_rates)
+    generate_ad_valorem_tax_variables(system, "tva", tax_rate_by_code_coicop, null_rates)
+    generate_tariff_variables(system, "droits_douane", tax_rate_by_code_coicop, null_rates)
+    return system
+
+
+@dataclass(frozen=True)
 class PopulationExclusion:
     """Unités retirées du fichier d'enquête par la construction des données, avec le motif.
 
@@ -112,6 +218,93 @@ class PopulationAdjustment:
         return {"households": self.households, "persons": self.persons,
                 "weight_share": self.weight_share, "rule": self.rule, "reason": self.reason,
                 "origin": self.origin, "limit": self.limit, "status": self.status}
+
+
+@dataclass(frozen=True)
+class ParameterConvention:
+    """Valeur de paramètre imposée sur le rail de réplication seulement (variante ``taxeineq``).
+
+    Le rail de réplication reproduit le calcul de référence (branche ``ceq`` d'openfisca-senegal, 2020),
+    y compris ses valeurs que le droit corrige depuis ; ``parameter`` reçoit ``value`` de ``start`` à
+    ``stop`` (inclus). Le rail légal garde la valeur du paquet pays. Trace : métadonnées du paramètre
+    (clé ``convention_replication``) et ``Scenario.extra``, clé ``parameter_conventions``.
+    """
+
+    parameter: str
+    start: str
+    stop: str
+    value: float
+    legal_value: float
+    source: str
+    effect: str
+
+    def to_dict(self) -> dict:
+        return {"parameter": self.parameter, "start": self.start, "stop": self.stop,
+                "value": self.value, "legal_value": self.legal_value, "source": self.source,
+                "effect": self.effect, "status": "convention de réplication"}
+
+
+    def apply(self, parameter) -> None:
+        """Vérifie d'abord que le paramètre porte bien la valeur légale attendue au début de la période
+        (sinon la convention serait sans objet ou fausse), puis impose la valeur."""
+        from openfisca_core.periods import instant as to_instant
+
+        found = parameter(self.start)
+        if found != self.legal_value:
+            raise ValueError(
+                f"Convention sur {self.parameter} : le paquet pays donne {found} au "
+                f"{self.start}, attendu {self.legal_value}.")
+        parameter.update(start=to_instant(self.start), stop=to_instant(self.stop), value=self.value)
+        parameter.metadata["convention_replication"] = self.to_dict()
+
+
+CUMULATED_BRACKETS = "tranches cumulées"
+
+
+@dataclass(frozen=True)
+class ScaleTypeConvention:
+    """Lecture d'un barème à montants imposée sur le rail de réplication seulement (variante ``taxeineq``).
+
+    Un barème à montants marqué ``type: single_amount`` rend le montant de la seule tranche atteinte ;
+    sans ce type, openfisca-core additionne les montants de toutes les tranches atteintes
+    (``MarginalAmountTaxScale``). ``value`` = « tranches cumulées » retire le type sur toutes les dates du
+    barème. Garde : le paquet doit porter ``type: single_amount`` (openfisca-senegal >= 0.18) ; un barème
+    sans type (paquet antérieur, déjà lu en tranches cumulées) laisse la convention sans objet, tracé par
+    ``status`` ; tout autre type est refusé. Trace : comme :class:`ParameterConvention`.
+    """
+
+    parameter: str
+    value: str
+    legal_value: str
+    source: str
+    effect: str
+    status: str = "convention de réplication"
+
+    def to_dict(self) -> dict:
+        return {"parameter": self.parameter, "value": self.value, "legal_value": self.legal_value,
+                "source": self.source, "effect": self.effect, "status": self.status}
+
+    def apply(self, parameter) -> None:
+        if self.value != CUMULATED_BRACKETS or self.legal_value != "single_amount":
+            raise ValueError(f"Convention sur {self.parameter} : lecture non prise en charge.")
+        found = parameter.metadata.get("type")
+        if found is None:
+            record = dict(self.to_dict(), status="sans objet : le paquet pays lit déjà en tranches cumulées")
+        elif found == self.legal_value:
+            del parameter.metadata["type"]
+            record = self.to_dict()
+        else:
+            raise ValueError(
+                f"Convention sur {self.parameter} : le paquet pays donne le type {found!r}, "
+                f"attendu {self.legal_value!r}.")
+        parameter.metadata["convention_replication"] = record
+
+
+def apply_parameter_conventions(system, conventions) -> None:
+    """Impose les conventions de réplication (:class:`ParameterConvention`, :class:`ScaleTypeConvention`),
+    chacune après sa garde. À appeler avant tout calcul (le système garde les paramètres par instant)."""
+    for convention in conventions:
+        convention.apply(_parameter(system, convention.parameter))
 
 
 def _parameter(system, path: str):
@@ -240,9 +433,13 @@ class TaxeIneqCountry(Country):
     conventional_fallbacks: tuple[ConventionalFallback, ...] = ()
     population_exclusions: tuple[PopulationExclusion, ...] = ()
     population_adjustments: tuple[PopulationAdjustment, ...] = ()
+    # Reclassements de produits du rail légal (variante « reference »), voir ClassificationOverride.
+    classification_overrides: tuple[ClassificationOverride, ...] = ()
+    # Valeurs de paramètres du rail de réplication (variante « taxeineq »), voir ParameterConvention.
+    replication_conventions: tuple[ParameterConvention | ScaleTypeConvention, ...] = ()
 
     def __init__(self):
-        self._reference_system = None
+        self._reference_systems = {}
         self._fingerprint = None
         self.applied_fallbacks: list[ConventionalFallback] = []
 
@@ -256,25 +453,45 @@ class TaxeIneqCountry(Country):
         )
 
         system = country_tax_benefit_system_class(self.legislation_country)()
-        # openfisca-senegal (branche ceq) le pose lui-même ; openfisca-mali non.
+        # openfisca-senegal le pose lui-même ; openfisca-mali non.
         system.legislation_country = self.legislation_country
         system = ceq(system)
         self.applied_fallbacks = apply_conventional_fallbacks(
             system, self.conventional_fallbacks, self.survey_year)
         return system
 
-    def reference_system(self):
-        """Système de référence complet : législation, cadre CEQ et postes de consommation (lit la
-        nomenclature des produits). Construit une fois par instance."""
-        if self._reference_system is None:
-            from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
-                add_coicop_item_to_tax_benefit_system,
-            )
+    @staticmethod
+    def variant(options) -> str:
+        variant = getattr(options, "variant", "reference") if options is not None else "reference"
+        if variant not in VARIANTS:
+            raise ValueError(f"Variante inconnue : {variant!r} (attendu : {', '.join(VARIANTS)}).")
+        return variant
 
+    def overrides(self, options=None) -> tuple[ClassificationOverride, ...]:
+        return self.classification_overrides if self.variant(options) == "reference" else ()
+
+    def conventions(self, options=None) -> tuple[ParameterConvention | ScaleTypeConvention, ...]:
+        return self.replication_conventions if self.variant(options) == "taxeineq" else ()
+
+    def cache_content(self, options, changes: dict[str, float]) -> dict:
+        """Clé de cache du moteur, plus les reclassements de la variante (un changement de
+        reclassement invalide les résultats en cache)."""
+        content = super().cache_content(options, changes)
+        content["classification_overrides"] = [override.to_dict() for override in self.overrides(options)]
+        content["parameter_conventions"] = [convention.to_dict() for convention in self.conventions(options)]
+        return content
+
+    def reference_system(self, options=None):
+        """Système de référence complet : législation, cadre CEQ et postes de consommation (lit la
+        nomenclature des produits), avec les reclassements du rail légal pour la variante
+        ``reference``. Construit une fois par instance et par variante."""
+        variant = self.variant(options)
+        if variant not in self._reference_systems:
             system = self.legislation_system()
-            add_coicop_item_to_tax_benefit_system(system, self.legislation_country)
-            self._reference_system = system
-        return self._reference_system
+            apply_parameter_conventions(system, self.conventions(options))
+            add_consumption_items(system, self.legislation_country, self.overrides(options))
+            self._reference_systems[variant] = system
+        return self._reference_systems[variant]
 
     # --- scénario ---------------------------------------------------------------------------------
 
@@ -285,7 +502,7 @@ class TaxeIneqCountry(Country):
         )
 
         year = self.year(options)
-        system = self.reference_system()
+        system = self.reference_system(options)
         data = build_ceq_data(self.legislation_country, year)
         if reform is None:
             native = CEQSurveyScenario(tax_benefit_system=system, year=year, data=data)
@@ -297,6 +514,9 @@ class TaxeIneqCountry(Country):
         if reform is not None:
             simulations[REFORM] = native.simulations["reform"]
         extra = {
+            "variant": self.variant(options),
+            "classification_overrides": [override.to_dict() for override in self.overrides(options)],
+            "parameter_conventions": [convention.to_dict() for convention in self.conventions(options)],
             "conventional_fallbacks": [fallback.to_dict() for fallback in self.applied_fallbacks],
             "population_exclusions": [exclusion.to_dict() for exclusion in self.population_exclusions],
             "population_adjustments": [adjustment.to_dict()
@@ -332,6 +552,48 @@ class Senegal(TaxeIneqCountry):
     legislation_country = "senegal"
     iso = "SEN"
     catalog = _catalog("Sénégal", "Senegal")
+    # Décision du 13/12/2026 : rail légal à 18 %, rail TaxeIneq à 10 % (variante « taxeineq »).
+    classification_overrides = (
+        ClassificationOverride(
+            code_coicop="11.1.1.1.1", label="Repas hors domicile", tax="tva",
+            expected="taux_reduit", legal="taux_normal",
+            source="Taux normal de 18 % : art. 299 du CGI de 1992 réécrit par la loi 2001-07 (puis art. "
+                   "369 du CGI 2012). En 2011, le taux de 10 % ne vise que l'hébergement et la "
+                   "restauration des établissements d'hébergement touristique agréés (texte instituant "
+                   "le 10 % non retrouvé). Seule la feuille Prdts+taxe_SEN de Produits_SEN.xlsx dit 10 % ; "
+                   "les feuilles plus anciennes du classeur disent 18 %.",
+            effect="Environ 1,1 % de la consommation non durable ; la TVA sur ce poste passe de 10 % "
+                   "à 18 % à dépenses TTC fixes. Non traité : la restauration informelle (non-assujettis "
+                   "au forfait ou à la CGU) y est taxée comme la formelle."),
+    )
+    # Décision du 14/12/2026 : un seul openfisca-senegal (>= 0.17, droit corrigé) ; le rail TaxeIneq
+    # remet la valeur de la branche ceq.
+    replication_conventions = (
+        ParameterConvention(
+            parameter="prelevements_obligatoires.prelevements_sociaux.maladie.plafond_mensuel",
+            start="2011-01-01", stop="2013-02-17", value=250000.0, legal_value=60000.0,
+            source="Branche ceq d'openfisca-senegal (7c9b696) : 250 000 dès 2011. Droit (openfisca-senegal "
+                   "0.17) : 60 000 jusqu'au 2013-02-18 (décret n° 75-895, lu dans le rapport de présentation "
+                   "du décret n° 2012-832), puis 250 000 (arrêté interministériel n° 2159 du 18-02-2013).",
+            effect="Cotisation maladie (2 % salarié, 2 % employeur) des salaires mensuels entre 60 000 et "
+                   "250 000 FCFA, et par l'inversion, leur salaire brut reconstitué."),
+    ) + tuple(
+        # Décision du 14/12/2026 (option A) : openfisca-senegal 0.18 lit les barèmes forfaitaires de la CGU
+        # d'avant 2013 en montant unique de la tranche atteinte (CGI, art. 77 ter) ; la branche ceq
+        # additionnait les montants des tranches atteintes.
+        ScaleTypeConvention(
+            parameter=f"prelevements_obligatoires.impots_directs.cgu.montants.{scale}",
+            value=CUMULATED_BRACKETS, legal_value="single_amount",
+            source="Branche ceq d'openfisca-senegal (7c9b696) : barème sans type, lu par openfisca-core en "
+                   "montants cumulés. Droit (openfisca-senegal 0.18, ancien CGI art. 77 ter) : montant "
+                   "forfaitaire de la seule tranche atteinte.",
+            effect="CGU (contribution_globale_unique, formule 2007-2012) des personnes de la catégorie CGU "
+                   "au-delà de la 1re tranche, et par l'inversion leur revenu non salarial brut. Mesure du "
+                   "14/12/2026 (2011, sans calage) : 310 personnes, CGU pondérée 34,6 Md FCFA cumulée contre "
+                   "12,0 Md en tranche unique.")
+        for scale in ("revendeurs_ciment_et_denrees_alimentaires", "autres_producteurs_et_revendeurs",
+                      "prestataires_service")
+    )
 
 
 class Mali(TaxeIneqCountry):
