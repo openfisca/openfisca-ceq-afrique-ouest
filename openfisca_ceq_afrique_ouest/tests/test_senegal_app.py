@@ -65,3 +65,30 @@ def test_cle_de_cache(monkeypatch):
     reference = cache_key(COUNTRY.cache_content(options, {}))
     assert reference == cache_key(COUNTRY.cache_content(Options(year=2011), {}))
     assert reference != cache_key(COUNTRY.cache_content(options, {COUNTRY.vat_rate: 0.2}))
+
+
+def test_reclassements_du_rail_legal(monkeypatch):
+    """Rail légal (variante « reference ») : repas hors domicile à 18 % ; rail « taxeineq » : aucun
+    reclassement ; une variante inconnue est refusée ; les deux rails ont des clés de cache différentes."""
+    (override,) = COUNTRY.overrides(Options(year=2011))
+    assert (override.code_coicop, override.tax, override.expected, override.legal) == (
+        "11.1.1.1.1", "tva", "taux_reduit", "taux_normal")
+    assert COUNTRY.overrides(Options(variant="taxeineq", year=2011)) == ()
+    with pytest.raises(ValueError, match="Variante inconnue"):
+        COUNTRY.overrides(Options(variant="wb", year=2011))
+    monkeypatch.setattr(COUNTRY, "_fingerprint", "empreinte-factice")
+    assert cache_key(COUNTRY.cache_content(Options(year=2011), {})) != cache_key(
+        COUNTRY.cache_content(Options(variant="taxeineq", year=2011), {}))
+
+
+def test_apply_classification_overrides():
+    import pandas as pd
+
+    from openfisca_ceq_afrique_ouest.app import apply_classification_overrides
+
+    table = pd.DataFrame({"code_coicop": ["11.1.1.1.1", "1.1.1"], "tva": ["taux_reduit", "taux_normal"]})
+    result = apply_classification_overrides(table, COUNTRY.classification_overrides)
+    assert result.tva.tolist() == ["taux_normal", "taux_normal"]
+    assert table.tva.tolist() == ["taux_reduit", "taux_normal"]   # l'entrée n'est pas modifiée
+    with pytest.raises(ValueError, match="attendu"):
+        apply_classification_overrides(result, COUNTRY.classification_overrides)

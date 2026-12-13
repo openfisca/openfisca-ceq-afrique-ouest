@@ -97,3 +97,48 @@ def test_export_json(reform):
     assert set(exported["aggregates"]["reform"]) >= {a.variable for a in COUNTRY.aggregates}
     assert all(not math.isnan(row["gini"]) for row in exported["statistics"]["reform"]["summary"])
     assert np.isfinite(list(exported["aggregates"]["reform"].values())).all()
+
+
+@pytest.fixture(scope="module")
+def scenario_taxeineq():
+    from openfisca_policy_app.engine import Options
+
+    return COUNTRY.build_scenario(Options(variant="taxeineq", year=2011), None)
+
+
+def test_rails_legal_et_taxeineq(scenario, scenario_taxeineq):
+    """Le rail TaxeIneq rend exactement le calcul d'openfisca-ceq (nomenclature telle quelle) ; le rail
+    légal ne change que la TVA du poste « Repas hors domicile », de 10/110 à 18/118 de la dépense TTC."""
+    from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
+        add_coicop_item_to_tax_benefit_system,
+    )
+
+    from openfisca_ceq_afrique_ouest.survey_scenario import (
+        CEQSurveyScenario,
+        build_ceq_data,
+    )
+
+    system = COUNTRY.legislation_system()
+    add_coicop_item_to_tax_benefit_system(system, "senegal")
+    native = CEQSurveyScenario(tax_benefit_system=system, year=2011, data=build_ceq_data("senegal", 2011))
+    natif, taxeineq = native.simulations["baseline"], scenario_taxeineq.simulations["baseline"]
+    legal = scenario.simulations["baseline"]
+    assert scenario.extra["variant"] == "reference" and len(scenario.extra["classification_overrides"]) == 1
+    assert scenario_taxeineq.extra["classification_overrides"] == []
+
+    def get(simulation, variable):
+        return np.asarray(simulation.calculate(variable, 2011), dtype=float)
+
+    for variable in ("value_added_tax", "droits_douane", "indirect_taxes", "consumable_income",
+                     "final_income", "tva_taux_reduit", "tva_taux_normal"):
+        np.testing.assert_array_equal(get(taxeineq, variable), get(natif, variable), err_msg=variable)
+    poste = get(legal, "poste_11_1_1_1_1")
+    np.testing.assert_array_equal(poste, get(taxeineq, "poste_11_1_1_1_1"))
+    # Plus aucun produit au taux réduit : le générateur ne crée pas la variable du rail légal.
+    assert "tva_taux_reduit" not in legal.tax_benefit_system.variables
+    np.testing.assert_allclose(get(legal, "value_added_tax") - get(taxeineq, "value_added_tax"),
+                               poste * (0.18 / 1.18 - 0.10 / 1.10), rtol=1e-6, atol=1.0)  # float32 : écarts < 1 FCFA
+    np.testing.assert_array_equal(get(legal, "droits_douane"), get(taxeineq, "droits_douane"))
+    weight = get(legal, "household_weight")
+    hausse = float(((get(legal, "value_added_tax") - get(taxeineq, "value_added_tax")) * weight).sum())
+    assert 0 < hausse < 0.02 * float((get(taxeineq, "value_added_tax") * weight).sum())
