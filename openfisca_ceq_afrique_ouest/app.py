@@ -1,28 +1,36 @@
-"""Adaptateur Sénégal pour openfisca-policy-app (contrat ``Country``).
+"""Adaptateurs Sénégal et Mali pour openfisca-policy-app (contrat ``Country``).
 
-Base : enquête harmonisée TaxeIneq du Sénégal, 2011 (revenus ``TaxeIneq_inc_harm_SEN.dta``, dépenses
-``TaxeIneq_prdt_SEN.dta``, nomenclature ``Produits_SEN.xlsx``), lue hors dépôt par la configuration
-d'openfisca-survey-manager (``raw_data.ini``). Législation : ``openfisca-senegal`` (branche ``ceq``)
-augmenté du cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
+Base : enquêtes harmonisées TaxeIneq 2011 du pays (revenus ``TaxeIneq_inc_harm_<ISO>.dta``, dépenses
+``TaxeIneq_prdt_<ISO>.dta``, nomenclature ``Produits_<ISO>.xlsx``, ISO = SEN ou MLI), lues hors dépôt
+par la configuration d'openfisca-survey-manager (``raw_data.ini``, sections ``[senegal]`` et ``[mali]``).
+Législation : ``openfisca-senegal`` (branche ``ceq``) ou ``openfisca-mali`` (>= 2.4), augmenté du
+cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
 
 Limites (v0, mise au point) :
 
 - aucun calage (``inflate=False``) : les montants sont ceux de l'enquête, en FCFA 2011 ;
 - aucun seuil de pauvreté : le taux de pauvreté vaut ``nan`` ;
+- Mali : 148 ménages sans ligne de chef reçoivent une personne de référence désignée parmi les
+  présents (voir ``Mali.population_adjustments``) ; 23 personnes au lien de parenté manquant sont
+  retirées (``Mali.population_exclusions``) ;
 - la réforme s'applique aux paramètres à partir de l'année simulée (2011) ; les dépenses sont TTC et
   fixes (pas de répercussion sur les prix ni sur les quantités).
 
-Le module s'importe sans données (le registre du moteur le charge) ; les données ne sont lues que par
-:meth:`Senegal.reference_system`, :meth:`Senegal.build_scenario` et :meth:`Senegal.data_fingerprint`.
+Le module s'importe sans données ni package pays (le registre du moteur le charge) ; les données ne
+sont lues que par :meth:`TaxeIneqCountry.reference_system`, :meth:`TaxeIneqCountry.build_scenario` et
+:meth:`TaxeIneqCountry.data_fingerprint`.
 
-Point d'entrée : ``senegal = "openfisca_ceq_afrique_ouest.app:COUNTRY"``.
+Points d'entrée : ``senegal = "openfisca_ceq_afrique_ouest.app:COUNTRY"`` et
+``mali = "openfisca_ceq_afrique_ouest.app:MALI"``.
 """
 
 from __future__ import annotations
 
 import configparser
+import datetime
 import hashlib
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 from openfisca_policy_app.engine import (
@@ -34,9 +42,106 @@ from openfisca_policy_app.engine import (
 )
 from openfisca_policy_app.engine.country import BASELINE, REFORM
 
-LEGISLATION_COUNTRY = "senegal"
 SURVEY_YEAR = 2011
-VAT_RATE = "prelevements_obligatoires.impots_indirects.tva.taux_normal"
+
+TAX_PARAMETERS = "prelevements_obligatoires.impots_indirects"
+
+
+@dataclass(frozen=True)
+class ConventionalFallback:
+    """Repli conventionnel : catégorie de la nomenclature absente de la législation à la date simulée.
+
+    Tant que ``parameter`` n'a aucune valeur à la date, il reçoit la valeur de ``fallback`` à cette
+    date, jusqu'à la veille de sa première valeur légale. Ce n'est pas du droit : c'est une convention
+    de mise au point, tracée dans les métadonnées du paramètre (clé ``repli_conventionnel``) et dans
+    ``Scenario.extra``, à remplacer par la valeur légale quand elle sera établie (``source``).
+    Limite : la valeur est copiée, une réforme de ``fallback`` ne s'y propage pas.
+    """
+
+    parameter: str
+    fallback: str
+    source: str
+
+    def to_dict(self) -> dict:
+        return {"parameter": self.parameter, "fallback": self.fallback, "source": self.source,
+                "status": "conventionnel"}
+
+
+@dataclass(frozen=True)
+class PopulationExclusion:
+    """Unités retirées du fichier d'enquête par la construction des données, avec le motif.
+
+    Trace documentaire (``Scenario.extra``, clé ``population_exclusions``) : le retrait lui-même est
+    fait par :func:`openfisca_ceq_afrique_ouest.survey_scenario.build_ceq_data` ; les effectifs sont
+    vérifiés par les tests sur données.
+    """
+
+    households: int
+    persons: int
+    weight_share: float
+    reason: str
+    origin: str
+    limit: str
+    status: str = "retrait documenté, non corrigé"
+
+    def to_dict(self) -> dict:
+        return {"households": self.households, "persons": self.persons,
+                "weight_share": self.weight_share, "reason": self.reason, "origin": self.origin,
+                "limit": self.limit, "status": self.status}
+
+
+@dataclass(frozen=True)
+class PopulationAdjustment:
+    """Correction conventionnelle appliquée au fichier d'enquête par la construction des données.
+
+    Trace documentaire (``Scenario.extra``, clé ``population_adjustments``) : la correction est faite
+    à la lecture (:mod:`openfisca_ceq_afrique_ouest.data.personne_de_reference`) ; les effectifs sont
+    vérifiés par les tests sur données.
+    """
+
+    households: int
+    persons: int
+    weight_share: float
+    rule: str
+    reason: str
+    origin: str
+    limit: str
+    status: str = "conventionnel"
+
+    def to_dict(self) -> dict:
+        return {"households": self.households, "persons": self.persons,
+                "weight_share": self.weight_share, "rule": self.rule, "reason": self.reason,
+                "origin": self.origin, "limit": self.limit, "status": self.status}
+
+
+def _parameter(system, path: str):
+    node = system.parameters
+    for name in path.split("."):
+        node = node.children[name]
+    return node
+
+
+def apply_conventional_fallbacks(system, fallbacks, year: int) -> list[ConventionalFallback]:
+    """Applique les replis dont le paramètre n'a pas de valeur au 1er janvier de ``year`` ; renvoie
+    ceux qui ont été appliqués (les autres sont sans objet à cette date)."""
+    instant = f"{year}-01-01"
+    applied = []
+    for fallback in fallbacks:
+        parameter = _parameter(system, fallback.parameter)
+        starts = sorted(value.instant_str for value in parameter.values_list)
+        if starts and starts[0] <= instant:
+            continue
+        value = _parameter(system, fallback.fallback)(instant)
+        stop = None
+        if starts:
+            stop = (datetime.date.fromisoformat(starts[0]) - datetime.timedelta(days=1)).isoformat()
+        from openfisca_core.periods import instant as to_instant
+
+        parameter.update(start=to_instant(instant), stop=to_instant(stop) if stop else None, value=value)
+        parameter.metadata["repli_conventionnel"] = {**fallback.to_dict(), "start": instant,
+                                                     "stop": stop, "value": value}
+        applied.append(fallback)
+    return applied
 
 
 def _survey_manager_config() -> configparser.ConfigParser:
@@ -54,8 +159,58 @@ def _sha256(path: str) -> str:
     return digest.hexdigest()
 
 
-class Senegal(Country):
-    code = "sn"
+_TEXTS = {
+    "fr": {
+        "aggregate.value_added_tax": "TVA",
+        "aggregate.droits_douane": "Droits de douane",
+        "aggregate.indirect_taxes": "Impôts indirects",
+        "aggregate.personal_income_tax": "Impôt sur le revenu",
+        "aggregate.contributions_pensions": "Cotisations retraite",
+        "aggregate.direct_transfers": "Transferts directs",
+        "aggregate.consumption": "Consommation",
+        "aggregate.disposable_income": "Revenu disponible",
+        "aggregate.consumable_income": "Revenu consommable",
+        "concept.market_income": "Revenu de marché",
+        "concept.disposable_income": "Revenu disponible",
+        "concept.consumable_income": "Revenu consommable",
+        "concept.final_income": "Revenu final",
+    },
+    "en": {
+        "aggregate.value_added_tax": "VAT",
+        "aggregate.droits_douane": "Customs duties",
+        "aggregate.indirect_taxes": "Indirect taxes",
+        "aggregate.personal_income_tax": "Personal income tax",
+        "aggregate.contributions_pensions": "Pension contributions",
+        "aggregate.direct_transfers": "Direct transfers",
+        "aggregate.consumption": "Consumption",
+        "aggregate.disposable_income": "Disposable income",
+        "aggregate.consumable_income": "Consumable income",
+        "concept.market_income": "Market income",
+        "concept.disposable_income": "Disposable income",
+        "concept.consumable_income": "Consumable income",
+        "concept.final_income": "Final income",
+    },
+}
+
+
+def _catalog(name_fr: str, name_en: str) -> Catalog:
+    return Catalog({
+        "fr": {"country.name": name_fr, **_TEXTS["fr"]},
+        "en": {"country.name": name_en, **_TEXTS["en"]},
+    })
+
+
+class TaxeIneqCountry(Country):
+    """Pays de la base harmonisée TaxeIneq : seuls diffèrent le package de législation et les fichiers.
+
+    Les sous-classes fixent ``code``, ``legislation_country`` (section de ``raw_data.ini`` et nom du pays
+    pour openfisca-ceq), ``iso`` (suffixe de la nomenclature) et ``catalog``.
+    """
+
+    legislation_country: str
+    iso: str
+    # Chemin du taux normal de TVA dans la législation du pays (surchargeable par pays).
+    vat_rate = "prelevements_obligatoires.impots_indirects.tva.taux_normal"
     name = "country.name"
     currency = "FCFA"
     survey_year = SURVEY_YEAR
@@ -80,54 +235,33 @@ class Senegal(Country):
     weights = {"household": "household_weight", "person": "person_weight"}  # noqa: RUF012 (contrat Country)
     household_entity = "household"
     people_variable = "number_of_people_per_household"
-    catalog = Catalog({
-        "fr": {
-            "country.name": "Sénégal",
-            "aggregate.value_added_tax": "TVA",
-            "aggregate.droits_douane": "Droits de douane",
-            "aggregate.indirect_taxes": "Impôts indirects",
-            "aggregate.personal_income_tax": "Impôt sur le revenu",
-            "aggregate.contributions_pensions": "Cotisations retraite",
-            "aggregate.direct_transfers": "Transferts directs",
-            "aggregate.consumption": "Consommation",
-            "aggregate.disposable_income": "Revenu disponible",
-            "aggregate.consumable_income": "Revenu consommable",
-            "concept.market_income": "Revenu de marché",
-            "concept.disposable_income": "Revenu disponible",
-            "concept.consumable_income": "Revenu consommable",
-            "concept.final_income": "Revenu final",
-        },
-        "en": {
-            "country.name": "Senegal",
-            "aggregate.value_added_tax": "VAT",
-            "aggregate.droits_douane": "Customs duties",
-            "aggregate.indirect_taxes": "Indirect taxes",
-            "aggregate.personal_income_tax": "Personal income tax",
-            "aggregate.contributions_pensions": "Pension contributions",
-            "aggregate.direct_transfers": "Direct transfers",
-            "aggregate.consumption": "Consumption",
-            "aggregate.disposable_income": "Disposable income",
-            "aggregate.consumable_income": "Consumable income",
-            "concept.market_income": "Market income",
-            "concept.disposable_income": "Disposable income",
-            "concept.consumable_income": "Consumable income",
-            "concept.final_income": "Final income",
-        },
-    })
+
+    # Replis conventionnels des catégories absentes à la date simulée (voir ConventionalFallback).
+    conventional_fallbacks: tuple[ConventionalFallback, ...] = ()
+    population_exclusions: tuple[PopulationExclusion, ...] = ()
+    population_adjustments: tuple[PopulationAdjustment, ...] = ()
 
     def __init__(self):
         self._reference_system = None
         self._fingerprint = None
+        self.applied_fallbacks: list[ConventionalFallback] = []
 
     # --- systèmes ---------------------------------------------------------------------------------
 
     def legislation_system(self):
-        """Système sénégalais augmenté du cadre CEQ, sans les postes de consommation (sans données)."""
-        from openfisca_senegal import CountryTaxBenefitSystem
-
+        """Système du pays augmenté du cadre CEQ, sans les postes de consommation (sans données)."""
         from openfisca_ceq_afrique_ouest.ceq_framework import ceq
+        from openfisca_ceq_afrique_ouest.survey_scenario import (
+            country_tax_benefit_system_class,
+        )
 
-        return ceq(CountryTaxBenefitSystem())
+        system = country_tax_benefit_system_class(self.legislation_country)()
+        # openfisca-senegal (branche ceq) le pose lui-même ; openfisca-mali non.
+        system.legislation_country = self.legislation_country
+        system = ceq(system)
+        self.applied_fallbacks = apply_conventional_fallbacks(
+            system, self.conventional_fallbacks, self.survey_year)
+        return system
 
     def reference_system(self):
         """Système de référence complet : législation, cadre CEQ et postes de consommation (lit la
@@ -138,7 +272,7 @@ class Senegal(Country):
             )
 
             system = self.legislation_system()
-            add_coicop_item_to_tax_benefit_system(system, LEGISLATION_COUNTRY)
+            add_coicop_item_to_tax_benefit_system(system, self.legislation_country)
             self._reference_system = system
         return self._reference_system
 
@@ -152,27 +286,34 @@ class Senegal(Country):
 
         year = self.year(options)
         system = self.reference_system()
-        data = build_ceq_data(LEGISLATION_COUNTRY, year)
+        data = build_ceq_data(self.legislation_country, year)
         if reform is None:
             native = CEQSurveyScenario(tax_benefit_system=system, year=year, data=data)
         else:
             native = CEQSurveyScenario(tax_benefit_system=reform(system),
                                        baseline_tax_benefit_system=system, year=year, data=data)
-        native.legislation_country = native.data_country = LEGISLATION_COUNTRY
+        native.legislation_country = native.data_country = self.legislation_country
         simulations = {BASELINE: native.simulations["baseline"]}
         if reform is not None:
             simulations[REFORM] = native.simulations["reform"]
-        return Scenario(simulations=simulations, period=str(year), native=native)
+        extra = {
+            "conventional_fallbacks": [fallback.to_dict() for fallback in self.applied_fallbacks],
+            "population_exclusions": [exclusion.to_dict() for exclusion in self.population_exclusions],
+            "population_adjustments": [adjustment.to_dict()
+                                       for adjustment in self.population_adjustments],
+        }
+        return Scenario(simulations=simulations, period=str(year), native=native, extra=extra)
 
     # --- identité des données ---------------------------------------------------------------------
 
     def data_files(self) -> dict[str, str]:
-        """Fichiers lus : revenus et dépenses (section ``[senegal]``), nomenclature des produits."""
+        """Fichiers lus : revenus et dépenses (section du pays), nomenclature des produits."""
         parser = _survey_manager_config()
-        files = dict(parser.items(LEGISLATION_COUNTRY)) if parser.has_section(LEGISLATION_COUNTRY) else {}
+        section = self.legislation_country
+        files = dict(parser.items(section)) if parser.has_section(section) else {}
         directory = parser.get("ceq", "consumption_items_directory", fallback=None)
         if directory:
-            files["nomenclature"] = os.path.join(directory, "Produits_SEN.xlsx")
+            files["nomenclature"] = os.path.join(directory, f"Produits_{self.iso}.xlsx")
         return files
 
     def data_fingerprint(self, options) -> str:
@@ -185,4 +326,65 @@ class Senegal(Country):
         return self._fingerprint
 
 
+
+class Senegal(TaxeIneqCountry):
+    code = "sn"
+    legislation_country = "senegal"
+    iso = "SEN"
+    catalog = _catalog("Sénégal", "Senegal")
+
+
+class Mali(TaxeIneqCountry):
+    code = "ml"
+    legislation_country = "mali"
+    iso = "MLI"
+    catalog = _catalog("Mali", "Mali")
+    # Valeurs retenues le 13/12/2026, conventionnelles : en 2011, TVA à 18 % sans taux réduit
+    # obligatoire (OMC WT/TPR/S/236, § 70) ; TEC UEMOA à 4 bandes, sans bande à 35 % (§ 61).
+    conventional_fallbacks = (
+        ConventionalFallback(
+            f"{TAX_PARAMETERS}.tva.taux_reduit", f"{TAX_PARAMETERS}.tva.taux_normal",
+            "Taux réduit de 5 % en vigueur au 2012-01-01 (loi n° 2011-078) ; avant : taux normal "
+            "(OMC WT/TPR/S/236, § 70). Exonération éventuelle des ordinateurs non vérifiée."),
+        ConventionalFallback(
+            f"{TAX_PARAMETERS}.droits_douane.biens_specifiques",
+            f"{TAX_PARAMETERS}.droits_douane.consommation_finale",
+            "Bande à 35 % du TEC CEDEAO au 2015-01-01 ; avant : TEC UEMOA à 4 bandes, plafond 20 % "
+            "(OMC WT/TPR/S/236, § 61). Classement SH des produits non vérifié."),
+    )
+    # Diagnostic du 13/12/2026 sur les fichiers bruts INSTAT (EMOP 2011, passages 1 à 4) et le
+    # questionnaire du passage 3 ; règle de désignation décidée le 13/12/2026 (conventionnelle).
+    population_adjustments = (
+        PopulationAdjustment(
+            households=148, persons=1_853, weight_share=0.0233,
+            rule="Personne de référence désignée parmi les présents : le conjoint de l'ancien chef "
+                 "le plus âgé (110 ménages), à défaut le membre le plus âgé (38) ; à égalité, le "
+                 "plus petit identifiant. Les autres liens restent codés par rapport à l'ancien chef.",
+            reason="Ménages sans personne de référence : aucun membre 01 ni lien « chef » dans le "
+                   "fichier de personnes.",
+            origin="Fichier brut INSTAT EMOP 2011, passage 3 (Base_Individu_Definitif_P3.dta) : il "
+                   "ne garde que les membres présents (M12 = 4) ; un chef décédé, absent ou parti est "
+                   "supprimé sans nouvelle personne de référence, et TaxeIneq (2b-gen-inc-data.do) "
+                   "reprend le fichier tel quel. Au passage 4, 100 des 145 chefs retrouvés ont "
+                   "M12 différent de 4 (décédés 40, partis 32, absents 28), contre 3 % des autres "
+                   "chefs ; 45 sont notés présents (cause non expliquée pour eux). Les chefs "
+                   "répartis entre plusieurs logements (inscrits là où ils ont dormi) ne sont pas "
+                   "surreprésentés (situation de famille comparable à celle des autres chefs). "
+                   "Question posée à l'INSTAT.",
+            limit="Les revenus de l'ancien chef ne sont pas dans le fichier et ne sont pas imputés : "
+                  "les revenus de ces ménages sont ceux des présents au passage 3. Personnes "
+                  "désignées : 130 femmes, 18 hommes, âge médian 40 ans, 5 mineurs (de 2 à 17 ans, "
+                  "ménages de 1 à 5 personnes)."),
+    )
+    population_exclusions = (
+        PopulationExclusion(
+            households=0, persons=23, weight_share=0.0003,
+            reason="Personnes au lien de parenté manquant (9 ménages, qui gardent leurs autres "
+                   "membres).",
+            origin="Fichier TaxeIneq (cov_i_lien_cm manquant) ; non remonté au fichier brut.",
+            limit="Somme des poids des personnes 16 037 438,6 contre 16 042 084 (-0,03 %)."),
+    )
+
+
 COUNTRY = Senegal()
+MALI = Mali()

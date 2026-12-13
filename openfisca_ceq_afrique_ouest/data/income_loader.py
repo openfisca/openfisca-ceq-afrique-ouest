@@ -5,6 +5,9 @@ import pandas as pd
 from openfisca_ceq_afrique_ouest.data import config_parser, year_by_country
 
 
+from openfisca_ceq_afrique_ouest.data.personne_de_reference import (
+    designer_personne_de_reference,
+)
 from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     ceq_input_by_harmonized_variable,
     ceq_intermediate_by_harmonized_variable,
@@ -52,6 +55,11 @@ def build_income_dataframes(country):
         model_variable_by_person_variable.update(item)
 
     income = pd.read_stata(income_data_path)
+
+    if country == "mali":
+        # 148 ménages sans ligne de chef (EMOP 2011, passage 3) : une personne de référence est
+        # désignée parmi les présents (voir data.personne_de_reference et Mali.population_adjustments).
+        income, _ = designer_personne_de_reference(income)
 
     for variable in income.columns:
         if variable.startswith("rev"):
