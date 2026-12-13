@@ -57,8 +57,10 @@ revenus_harmonises_2011 = .../Projet_Micro_Sim/resultats/TaxeIneq_inc_harm_SEN.d
 (`targets_file` = feuille `calage`, colonnes iso/year/DESC_3/montant.)
 
 ### Packages pays
-`openfisca-senegal@ceq`, `openfisca-mali@master`, `openfisca-cote-d-ivoire@master`
-installés en `--no-deps` (compatibles openfisca-core 44). + `openpyxl`, `ipykernel`.
+Mali et Côte d'Ivoire : extras `mali` (`openfisca-mali >= 2.4`) et `cote-d-ivoire`
+(`openfisca-cote-d-ivoire >= 1.7`), versions PyPI compatibles openfisca-core 43-44,
+installation normale. Sénégal : `openfisca-senegal@ceq` en `--no-deps` (la version publiée
+0.11.2 exige openfisca-core < 42). + `openpyxl`, `ipykernel`.
 
 ### Correctifs de code requis (migration survey-manager 6.2 + bug pré-existant)
 1. `tools/survey_scenario.py` : `set_tax_benefit_systems({"baseline": tbs})` (dict nommé) ;
@@ -102,8 +104,9 @@ validation *mécanique* (import du dépôt, câblage papermill, tout sauf l'exé
 - **Générateur indirect** (`tools/indirect_taxation/consumption_items_nomenclature.py`, cœur) :
   code encore `country_code_by_country` (MLI/SEN/CIV) en dur — à paramétrer (pays + chemin)
   pour un cœur pleinement agnostique.
-- **Packages pays** : installés depuis GitHub en `--no-deps` (`openfisca-senegal@ceq`,
-  `-mali@master`, `-cote-d-ivoire@master`, compat core 44) — à déclarer/épingler proprement.
+- **Packages pays** : Mali et Côte d'Ivoire déclarés en extras (`mali`, `cote-d-ivoire`,
+  versions PyPI core >= 43) ; reste le Sénégal, installé depuis la branche `ceq` en `--no-deps`
+  tant qu'aucune version publiée n'accepte openfisca-core 44.
 
 ## Changements d'environnement effectués (machine benjello)
 
