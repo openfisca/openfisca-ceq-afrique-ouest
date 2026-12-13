@@ -466,17 +466,17 @@ def build_ceq_data(country, year=None):
     person.secteur_public = person.secteur_public == "public"
 
     assert (
-        person.statut_matrimonial.dtype
+        person.statut_marital.dtype
         == pd.CategoricalDtype(
             categories=["Marie", "Celibataire", "Veuf, Divorce", "Non concerne"],
             ordered=True,
         )
-        or person.statut_matrimonial.dtype
+        or person.statut_marital.dtype
         == pd.CategoricalDtype(
             categories=["Marie", "Celibataire", "Veuf, Divorce"], ordered=True
         )  # Needed only for CIV
     )
-    person.statut_matrimonial = person.statut_matrimonial.cat.codes
+    person.statut_marital = person.statut_marital.cat.codes
 
     assert person.urbain.dtype == pd.CategoricalDtype(
         categories=["urbain", "rural"], ordered=True

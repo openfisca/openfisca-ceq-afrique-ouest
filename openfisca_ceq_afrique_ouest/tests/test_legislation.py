@@ -15,7 +15,7 @@ def system():
 def test_variables_ceq(system):
     for name in ("market_income", "disposable_income", "consumable_income", "value_added_tax",
                  "number_of_people_per_household", "household_weight", "person_weight",
-                 "statut_matrimonial"):
+                 "statut_marital"):
         assert name in system.variables, name
 
 
