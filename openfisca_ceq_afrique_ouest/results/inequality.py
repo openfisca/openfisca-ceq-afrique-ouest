@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 
 
-from openfisca_survey_manager.statshelpers import gini, bottom_share, top_share
+from openfisca_survey_manager.policy.statshelpers import gini, bottom_share, top_share
 
 
 BOTTOM_SHARE = 0.4

@@ -11,7 +11,7 @@ license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.11"
 dependencies = [
     "OpenFisca-CEQ >=2.0.0",
-    "OpenFisca-Survey-Manager >=6.2.0,<7.0",
+    "OpenFisca-Survey-Manager >=6.5.0,<7.0",  # 6.5 : chemins policy.* (statshelpers, scenarios)
     "OpenFisca-Core >=44.0.0,<45.0",
     "numexpr",
     "openpyxl",
