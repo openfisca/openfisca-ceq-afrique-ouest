@@ -92,3 +92,49 @@ def test_apply_classification_overrides():
     assert table.tva.tolist() == ["taux_reduit", "taux_normal"]   # l'entrée n'est pas modifiée
     with pytest.raises(ValueError, match="attendu"):
         apply_classification_overrides(result, COUNTRY.classification_overrides)
+
+
+def test_conventions_du_rail_taxeineq():
+    """Rail « taxeineq » : plafond maladie de la branche ceq (250 000) en 2011 ; rail légal : valeur
+    d'openfisca-senegal (60 000 jusqu'au 2013-02-17, >= 0.17) ; le garde refuse un paquet qui ne porte
+    plus la valeur légale attendue (ex. openfisca-senegal 0.16)."""
+    from openfisca_senegal import CountryTaxBenefitSystem
+
+    from openfisca_ceq_afrique_ouest.app import _parameter, apply_parameter_conventions
+
+    assert COUNTRY.conventions(Options(year=2011)) == ()
+    (convention,) = COUNTRY.conventions(Options(variant="taxeineq", year=2011))
+    system = CountryTaxBenefitSystem(coicop=False)
+    plafond = _parameter(system, convention.parameter)
+    assert [plafond(date) for date in ("2011-01-01", "2013-02-17", "2013-02-18")] == [60000, 60000, 250000]
+    apply_parameter_conventions(system, COUNTRY.replication_conventions)
+    assert [plafond(date) for date in ("2010-12-31", "2011-01-01", "2013-02-17", "2013-02-18")] == [
+        60000, 250000, 250000, 250000]
+    assert plafond.metadata["convention_replication"]["legal_value"] == 60000
+    with pytest.raises(ValueError, match="attendu 60000"):
+        apply_parameter_conventions(system, COUNTRY.replication_conventions)
+
+
+@pytest.mark.parametrize("variant", ["reference", "taxeineq"])
+def test_tva_par_produit(legislation, variant):
+    """Repris de openfisca-senegal (tests/formulas/impots_indirects/tva.yaml, retiré en 0.17 : les postes
+    viennent de la nomenclature lue ici) : chaussures (3.2.1) au taux normal de 18 %, charbon de bois
+    (4.5.4.1.1, article 1) exonéré ; dépenses TTC de 100 FCFA, 2011 (2016 dans l'original, même taux).
+    Les deux rails classent ces produits de la même façon."""
+    from openfisca_core.simulations import SimulationBuilder
+
+    system = COUNTRY.reference_system(Options(variant=variant, year=2011))
+    simulation = SimulationBuilder().build_from_entities(system, {
+        "persons": {"p": {}},
+        "households": {"h": {"personne_de_reference": ["p"], "poste_3_2_1": {"2011": 100},
+                             "poste_4_5_4_1_1_item_1": {"2011": 100}}},
+    })
+
+    def get(variable):
+        return float(simulation.calculate(variable, 2011)[0])
+
+    assert get("depenses_ht_poste_3_2_1") == pytest.approx(100 / 1.18, abs=1e-4)
+    assert get("tva_taux_normal") == pytest.approx(0.18 * 100 / 1.18, abs=1e-4)
+    assert get("depenses_ht_poste_4_5_4_1_1_item_1") == pytest.approx(100, abs=1e-4)
+    assert get("depenses_ht_tva_exonere") == pytest.approx(100, abs=1e-4)
+    assert get("tva") == pytest.approx(0.18 * 100 / 1.18, abs=1e-4)

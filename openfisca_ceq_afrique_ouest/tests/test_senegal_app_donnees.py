@@ -107,18 +107,22 @@ def scenario_taxeineq():
 
 
 def test_rails_legal_et_taxeineq(scenario, scenario_taxeineq):
-    """Le rail TaxeIneq rend exactement le calcul d'openfisca-ceq (nomenclature telle quelle) ; le rail
-    légal ne change que la TVA du poste « Repas hors domicile », de 10/110 à 18/118 de la dépense TTC."""
+    """Le rail TaxeIneq rend exactement le calcul d'openfisca-ceq (nomenclature telle quelle, plafond
+    maladie de la branche ceq) ; sur la TVA, le rail légal ne change que le poste « Repas hors domicile »,
+    de 10/110 à 18/118 de la dépense TTC (il change aussi les cotisations maladie, voir
+    test_rail_legal_plafond_maladie)."""
     from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
         add_coicop_item_to_tax_benefit_system,
     )
 
+    from openfisca_ceq_afrique_ouest.app import apply_parameter_conventions
     from openfisca_ceq_afrique_ouest.survey_scenario import (
         CEQSurveyScenario,
         build_ceq_data,
     )
 
     system = COUNTRY.legislation_system()
+    apply_parameter_conventions(system, COUNTRY.replication_conventions)
     add_coicop_item_to_tax_benefit_system(system, "senegal")
     native = CEQSurveyScenario(tax_benefit_system=system, year=2011, data=build_ceq_data("senegal", 2011))
     natif, taxeineq = native.simulations["baseline"], scenario_taxeineq.simulations["baseline"]
@@ -142,3 +146,21 @@ def test_rails_legal_et_taxeineq(scenario, scenario_taxeineq):
     weight = get(legal, "household_weight")
     hausse = float(((get(legal, "value_added_tax") - get(taxeineq, "value_added_tax")) * weight).sum())
     assert 0 < hausse < 0.02 * float((get(taxeineq, "value_added_tax") * weight).sum())
+
+
+def test_rail_legal_plafond_maladie(scenario, scenario_taxeineq):
+    """Rail légal (openfisca-senegal >= 0.17) : plafond maladie de 60 000 en 2011 ; seuls les salariés au-dessus
+    de 60 000 FCFA par mois voient leur cotisation maladie baisser, à salaire net d'enquête fixe."""
+    legal, taxeineq = scenario.simulations["baseline"], scenario_taxeineq.simulations["baseline"]
+
+    def get(simulation, variable):
+        return np.asarray(simulation.calculate(variable, 2011), dtype=float)
+
+    brut = get(taxeineq, "salaire_brut")
+    sante_legal, sante_taxeineq = get(legal, "sante_salarie"), get(taxeineq, "sante_salarie")
+    assert (sante_legal <= sante_taxeineq + 1e-3).all()
+    changed = sante_legal < sante_taxeineq - 1
+    assert changed.any() and (brut[changed] > 12 * 60000).all()
+    np.testing.assert_allclose(sante_legal[brut <= 12 * 60000], sante_taxeineq[brut <= 12 * 60000], atol=1e-3)
+    assert scenario_taxeineq.extra["parameter_conventions"][0]["value"] == 250000
+    assert scenario.extra["parameter_conventions"] == []

@@ -28,6 +28,11 @@ app = [
     "openfisca-policy-app @ git+https://github.com/benjello/openfisca-policy-app@v0.1.1",
 ]
 # Systèmes socio-fiscaux pays publiés sur PyPI et compatibles openfisca-core 43-44.
+# Sénégal : >= 0.17 (modèle de la branche ceq porté sur master, droit corrigé) ; le rail de réplication
+# TaxeIneq remet les valeurs de la branche ceq (ParameterConvention, openfisca_ceq_afrique_ouest.app).
+senegal = [
+    "openfisca-senegal >=0.17",
+]
 mali = [
     "openfisca-mali >=2.4",
 ]
@@ -50,9 +55,6 @@ docs = [
     "mkdocstrings[python] >=0.24",
     "mkdocs-jupyter",
 ]
-
-# Sénégal : la version publiée (openfisca-senegal 0.11.2) exige openfisca-core < 42 ; la branche
-# ceq est installée séparément en --no-deps (elle se charge sous core 44). Voir documentation/.
 
 [project.entry-points."openfisca_policy_app.countries"]
 senegal = "openfisca_ceq_afrique_ouest.app:COUNTRY"

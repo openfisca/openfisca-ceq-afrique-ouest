@@ -2,7 +2,7 @@
 
 `openfisca_ceq_afrique_ouest.app:COUNTRY` remplit le contrat `Country` d'[openfisca-policy-app](https://github.com/benjello/openfisca-policy-app) (v0.1.1). Il est enregistré sous le nom `senegal` dans le groupe de points d'entrée `openfisca_policy_app.countries`.
 
-Installation : `pip install -e ".[app]"`, plus `openfisca-senegal` de la branche `ceq` en `--no-deps` (voir `validation-notebooks.md`).
+Installation : `pip install -e ".[app,senegal]"` (`openfisca-senegal >= 0.17`, PyPI ; voir `validation-notebooks.md`).
 
 ```python
 from openfisca_policy_app.engine import simulate
@@ -20,8 +20,8 @@ result.aggregates_table("fr"); result.inequality_table("fr")
 - **Comportements** : les dépenses sont TTC et fixes ; une réforme de TVA ne change ni les prix ni les quantités.
 - **Accises non calculées** : `excise_taxes` n'a pas de formule dans openfisca-ceq, et le générateur des taxes par produit ne traite que la TVA et les droits de douane. La colonne `taxes_specifiques` de la nomenclature n'est lue nulle part. Les impôts indirects sont donc la TVA plus la douane. Contrôle du 13/12/2026 sur le Sénégal 2011 : `excise_taxes` vaut 0 pour les 5 953 ménages, et les impôts indirects pondérés (414 988 M FCFA, rail TaxeIneq, avant calage) sont exactement la somme de la TVA (342 187 M) et de la douane (72 801 M). Les taux d'accises de la branche `ceq` d'openfisca-senegal sont en outre faux pour 2011 (loi 2009-19) ; ils seront à reprendre le jour où les accises seront calculées.
 - **Deux rails** (champ `variant` des options du moteur) :
-  - `reference` (par défaut), **rail légal** : la nomenclature TaxeIneq, corrigée par les reclassements `ClassificationOverride` de l'adaptateur. Sénégal : « Repas hors domicile » (11.1.1.1.1) à la TVA de 18 %. En 2011, le taux de 10 % ne vise que la restauration des établissements d'hébergement touristique agréés ; les feuilles plus anciennes du classeur disent aussi 18 %.
-  - `taxeineq`, **rail de réplication** : la nomenclature telle quelle (feuille `Prdts+taxe_SEN`, repas hors domicile à 10 %).
+  - `reference` (par défaut), **rail légal** : les paramètres d'openfisca-senegal tels quels (>= 0.17 : plafond de la cotisation maladie de 60 000 FCFA par mois en 2011) et la nomenclature TaxeIneq, corrigée par les reclassements `ClassificationOverride` de l'adaptateur. Sénégal : « Repas hors domicile » (11.1.1.1.1) à la TVA de 18 %. En 2011, le taux de 10 % ne vise que la restauration des établissements d'hébergement touristique agréés ; les feuilles plus anciennes du classeur disent aussi 18 %.
+  - `taxeineq`, **rail de réplication** : la nomenclature telle quelle (feuille `Prdts+taxe_SEN`, repas hors domicile à 10 %) et les valeurs de la branche `ceq` d'openfisca-senegal, remises par les conventions `ParameterConvention` (Sénégal : plafond maladie de 250 000 FCFA en 2011). Contrôle du 14/12/2026 : avec openfisca-senegal 0.17 et la convention, les 591 variables calculées en 2011 (68 par personne, 523 par ménage) sont identiques, à tolérance nulle, au calcul natif sous 0.16 (port fidèle de `ceq`) ; périmètre : scénario par défaut, sans calage.
   - Les reclassements appliqués sont listés dans `Scenario.extra["classification_overrides"]` et entrent dans la clé de cache. Si la nomenclature ne contient plus le classement attendu, la construction s'arrête.
 - **Population** : la référence est la somme des poids individuels, 13 631 967.
   - Le test qui la vérifie protège la construction contre la perte ou la duplication de personnes. Ce n'est pas un contrôle externe : la projection ANSD 2011 donne 12 855 153.

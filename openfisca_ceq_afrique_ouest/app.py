@@ -3,7 +3,7 @@
 Base : enquêtes harmonisées TaxeIneq 2011 du pays (revenus ``TaxeIneq_inc_harm_<ISO>.dta``, dépenses
 ``TaxeIneq_prdt_<ISO>.dta``, nomenclature ``Produits_<ISO>.xlsx``, ISO = SEN ou MLI), lues hors dépôt
 par la configuration d'openfisca-survey-manager (``raw_data.ini``, sections ``[senegal]`` et ``[mali]``).
-Législation : ``openfisca-senegal`` (branche ``ceq``) ou ``openfisca-mali`` (>= 2.4), augmenté du
+Législation : ``openfisca-senegal`` (>= 0.17) ou ``openfisca-mali`` (>= 2.4), augmenté du
 cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
 
 Limites (v0, mise au point) :
@@ -15,7 +15,9 @@ Limites (v0, mise au point) :
   TVA plus la douane (Sénégal 2011 : ``excise_taxes`` nul pour les 5 953 ménages, vérifié le 13/12/2026) ;
 - deux rails (champ ``variant`` des options) : ``reference``, rail légal par défaut, applique les
   reclassements de :class:`ClassificationOverride` (Sénégal : repas hors domicile à 18 %) ;
-  ``taxeineq`` reprend la nomenclature TaxeIneq telle quelle (repas hors domicile à 10 %) ;
+  ``taxeineq`` reprend la nomenclature TaxeIneq telle quelle (repas hors domicile à 10 %) et les
+  conventions de paramètres de :class:`ParameterConvention` (Sénégal : plafond maladie de 250 000 FCFA
+  en 2011, valeur de la branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.17, dit 60 000) ;
 - Mali : 148 ménages sans ligne de chef reçoivent une personne de référence désignée parmi les
   présents (voir ``Mali.population_adjustments``) ; 23 personnes au lien de parenté manquant sont
   retirées (``Mali.population_exclusions``) ;
@@ -216,6 +218,47 @@ class PopulationAdjustment:
                 "origin": self.origin, "limit": self.limit, "status": self.status}
 
 
+@dataclass(frozen=True)
+class ParameterConvention:
+    """Valeur de paramètre imposée sur le rail de réplication seulement (variante ``taxeineq``).
+
+    Le rail de réplication reproduit le calcul de référence (branche ``ceq`` d'openfisca-senegal, 2020),
+    y compris ses valeurs que le droit corrige depuis ; ``parameter`` reçoit ``value`` de ``start`` à
+    ``stop`` (inclus). Le rail légal garde la valeur du paquet pays. Trace : métadonnées du paramètre
+    (clé ``convention_replication``) et ``Scenario.extra``, clé ``parameter_conventions``.
+    """
+
+    parameter: str
+    start: str
+    stop: str
+    value: float
+    legal_value: float
+    source: str
+    effect: str
+
+    def to_dict(self) -> dict:
+        return {"parameter": self.parameter, "start": self.start, "stop": self.stop,
+                "value": self.value, "legal_value": self.legal_value, "source": self.source,
+                "effect": self.effect, "status": "convention de réplication"}
+
+
+def apply_parameter_conventions(system, conventions) -> None:
+    """Impose les conventions de réplication ; vérifie d'abord que le paramètre porte bien la valeur
+    légale attendue au début de la période (sinon la convention serait sans objet ou fausse)."""
+    from openfisca_core.periods import instant as to_instant
+
+    for convention in conventions:
+        parameter = _parameter(system, convention.parameter)
+        found = parameter(convention.start)
+        if found != convention.legal_value:
+            raise ValueError(
+                f"Convention sur {convention.parameter} : le paquet pays donne {found} au "
+                f"{convention.start}, attendu {convention.legal_value}.")
+        parameter.update(start=to_instant(convention.start), stop=to_instant(convention.stop),
+                         value=convention.value)
+        parameter.metadata["convention_replication"] = convention.to_dict()
+
+
 def _parameter(system, path: str):
     node = system.parameters
     for name in path.split("."):
@@ -344,6 +387,8 @@ class TaxeIneqCountry(Country):
     population_adjustments: tuple[PopulationAdjustment, ...] = ()
     # Reclassements de produits du rail légal (variante « reference »), voir ClassificationOverride.
     classification_overrides: tuple[ClassificationOverride, ...] = ()
+    # Valeurs de paramètres du rail de réplication (variante « taxeineq »), voir ParameterConvention.
+    replication_conventions: tuple[ParameterConvention, ...] = ()
 
     def __init__(self):
         self._reference_systems = {}
@@ -360,7 +405,7 @@ class TaxeIneqCountry(Country):
         )
 
         system = country_tax_benefit_system_class(self.legislation_country)()
-        # openfisca-senegal (branche ceq) le pose lui-même ; openfisca-mali non.
+        # openfisca-senegal le pose lui-même ; openfisca-mali non.
         system.legislation_country = self.legislation_country
         system = ceq(system)
         self.applied_fallbacks = apply_conventional_fallbacks(
@@ -377,11 +422,15 @@ class TaxeIneqCountry(Country):
     def overrides(self, options=None) -> tuple[ClassificationOverride, ...]:
         return self.classification_overrides if self.variant(options) == "reference" else ()
 
+    def conventions(self, options=None) -> tuple[ParameterConvention, ...]:
+        return self.replication_conventions if self.variant(options) == "taxeineq" else ()
+
     def cache_content(self, options, changes: dict[str, float]) -> dict:
         """Clé de cache du moteur, plus les reclassements de la variante (un changement de
         reclassement invalide les résultats en cache)."""
         content = super().cache_content(options, changes)
         content["classification_overrides"] = [override.to_dict() for override in self.overrides(options)]
+        content["parameter_conventions"] = [convention.to_dict() for convention in self.conventions(options)]
         return content
 
     def reference_system(self, options=None):
@@ -391,6 +440,7 @@ class TaxeIneqCountry(Country):
         variant = self.variant(options)
         if variant not in self._reference_systems:
             system = self.legislation_system()
+            apply_parameter_conventions(system, self.conventions(options))
             add_consumption_items(system, self.legislation_country, self.overrides(options))
             self._reference_systems[variant] = system
         return self._reference_systems[variant]
@@ -418,6 +468,7 @@ class TaxeIneqCountry(Country):
         extra = {
             "variant": self.variant(options),
             "classification_overrides": [override.to_dict() for override in self.overrides(options)],
+            "parameter_conventions": [convention.to_dict() for convention in self.conventions(options)],
             "conventional_fallbacks": [fallback.to_dict() for fallback in self.applied_fallbacks],
             "population_exclusions": [exclusion.to_dict() for exclusion in self.population_exclusions],
             "population_adjustments": [adjustment.to_dict()
@@ -466,6 +517,18 @@ class Senegal(TaxeIneqCountry):
             effect="Environ 1,1 % de la consommation non durable ; la TVA sur ce poste passe de 10 % "
                    "à 18 % à dépenses TTC fixes. Non traité : la restauration informelle (non-assujettis "
                    "au forfait ou à la CGU) y est taxée comme la formelle."),
+    )
+    # Décision du 14/12/2026 : un seul openfisca-senegal (>= 0.17, droit corrigé) ; le rail TaxeIneq
+    # remet la valeur de la branche ceq.
+    replication_conventions = (
+        ParameterConvention(
+            parameter="prelevements_obligatoires.prelevements_sociaux.maladie.plafond_mensuel",
+            start="2011-01-01", stop="2013-02-17", value=250000.0, legal_value=60000.0,
+            source="Branche ceq d'openfisca-senegal (7c9b696) : 250 000 dès 2011. Droit (openfisca-senegal "
+                   "0.17) : 60 000 jusqu'au 2013-02-18 (décret n° 75-895, lu dans le rapport de présentation "
+                   "du décret n° 2012-832), puis 250 000 (arrêté interministériel n° 2159 du 18-02-2013).",
+            effect="Cotisation maladie (2 % salarié, 2 % employeur) des salaires mensuels entre 60 000 et "
+                   "250 000 FCFA, et par l'inversion, leur salaire brut reconstitué."),
     )
 
 
