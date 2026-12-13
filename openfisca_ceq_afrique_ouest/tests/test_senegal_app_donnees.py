@@ -17,7 +17,7 @@ pytest.importorskip("openfisca_policy_app")
 
 from openfisca_policy_app.engine import simulate
 
-from openfisca_ceq_afrique_ouest.app import COUNTRY, VAT_RATE
+from openfisca_ceq_afrique_ouest.app import COUNTRY
 from openfisca_ceq_afrique_ouest.data import get_data_file_paths
 
 POPULATION_2011 = 13_631_967
@@ -32,7 +32,7 @@ def reference():
 
 @pytest.fixture(scope="module")
 def reform():
-    return simulate(COUNTRY, changes={VAT_RATE: 0.20})
+    return simulate(COUNTRY, changes={COUNTRY.vat_rate: 0.20})
 
 
 @pytest.fixture(scope="module")

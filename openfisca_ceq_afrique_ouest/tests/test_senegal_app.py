@@ -9,7 +9,7 @@ from openfisca_policy_app.engine import Options, cache_key
 from openfisca_policy_app.engine.reform import reform_class
 from openfisca_policy_app.engine.registry import load_country
 
-from openfisca_ceq_afrique_ouest.app import COUNTRY, VAT_RATE
+from openfisca_ceq_afrique_ouest.app import COUNTRY
 
 # Variables créées avec les postes de consommation (lecture de la nomenclature des produits).
 FROM_CONSUMPTION_ITEMS = {"droits_douane", "consumption"}
@@ -43,7 +43,7 @@ def test_variables_declarees(legislation):
 
 
 def test_reforme_tva(legislation):
-    reform = reform_class({VAT_RATE: 0.20}, COUNTRY.survey_year)(legislation)
+    reform = reform_class({COUNTRY.vat_rate: 0.20}, COUNTRY.survey_year)(legislation)
 
     def rate(system, instant):
         return system.parameters(instant).prelevements_obligatoires.impots_indirects.tva.taux_normal
@@ -59,4 +59,4 @@ def test_cle_de_cache(monkeypatch):
     assert options == Options(year=2011)
     reference = cache_key(COUNTRY.cache_content(options, {}))
     assert reference == cache_key(COUNTRY.cache_content(Options(year=2011), {}))
-    assert reference != cache_key(COUNTRY.cache_content(options, {VAT_RATE: 0.2}))
+    assert reference != cache_key(COUNTRY.cache_content(options, {COUNTRY.vat_rate: 0.2}))
