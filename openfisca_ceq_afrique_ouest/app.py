@@ -10,6 +10,7 @@ Limites (v0, mise au point) :
 
 - aucun calage (``inflate=False``) : les montants sont ceux de l'enquête, en FCFA 2011 ;
 - aucun seuil de pauvreté : le taux de pauvreté vaut ``nan`` ;
+- Mali : 148 ménages sans ligne de chef sont retirés (voir ``Mali.population_exclusions``) ;
 - la réforme s'applique aux paramètres à partir de l'année simulée (2011) ; les dépenses sont TTC et
   fixes (pas de répercussion sur les prix ni sur les quantités).
 
@@ -24,8 +25,10 @@ Points d'entrée : ``senegal = "openfisca_ceq_afrique_ouest.app:COUNTRY"`` et
 from __future__ import annotations
 
 import configparser
+import datetime
 import hashlib
 import os
+from dataclasses import dataclass
 from pathlib import Path
 
 from openfisca_policy_app.engine import (
@@ -38,6 +41,81 @@ from openfisca_policy_app.engine import (
 from openfisca_policy_app.engine.country import BASELINE, REFORM
 
 SURVEY_YEAR = 2011
+
+TAX_PARAMETERS = "prelevements_obligatoires.impots_indirects"
+
+
+@dataclass(frozen=True)
+class ConventionalFallback:
+    """Repli conventionnel : catégorie de la nomenclature absente de la législation à la date simulée.
+
+    Tant que ``parameter`` n'a aucune valeur à la date, il reçoit la valeur de ``fallback`` à cette
+    date, jusqu'à la veille de sa première valeur légale. Ce n'est pas du droit : c'est une convention
+    de mise au point, tracée dans les métadonnées du paramètre (clé ``repli_conventionnel``) et dans
+    ``Scenario.extra``, à remplacer par la valeur légale quand elle sera établie (``source``).
+    Limite : la valeur est copiée, une réforme de ``fallback`` ne s'y propage pas.
+    """
+
+    parameter: str
+    fallback: str
+    source: str
+
+    def to_dict(self) -> dict:
+        return {"parameter": self.parameter, "fallback": self.fallback, "source": self.source,
+                "status": "conventionnel"}
+
+
+@dataclass(frozen=True)
+class PopulationExclusion:
+    """Unités retirées du fichier d'enquête par la construction des données, avec le motif.
+
+    Trace documentaire (``Scenario.extra``, clé ``population_exclusions``) : le retrait lui-même est
+    fait par :func:`openfisca_ceq_afrique_ouest.survey_scenario.build_ceq_data` ; les effectifs sont
+    vérifiés par les tests sur données.
+    """
+
+    households: int
+    persons: int
+    weight_share: float
+    reason: str
+    origin: str
+    limit: str
+    status: str = "retrait documenté, non corrigé"
+
+    def to_dict(self) -> dict:
+        return {"households": self.households, "persons": self.persons,
+                "weight_share": self.weight_share, "reason": self.reason, "origin": self.origin,
+                "limit": self.limit, "status": self.status}
+
+
+def _parameter(system, path: str):
+    node = system.parameters
+    for name in path.split("."):
+        node = node.children[name]
+    return node
+
+
+def apply_conventional_fallbacks(system, fallbacks, year: int) -> list[ConventionalFallback]:
+    """Applique les replis dont le paramètre n'a pas de valeur au 1er janvier de ``year`` ; renvoie
+    ceux qui ont été appliqués (les autres sont sans objet à cette date)."""
+    instant = f"{year}-01-01"
+    applied = []
+    for fallback in fallbacks:
+        parameter = _parameter(system, fallback.parameter)
+        starts = sorted(value.instant_str for value in parameter.values_list)
+        if starts and starts[0] <= instant:
+            continue
+        value = _parameter(system, fallback.fallback)(instant)
+        stop = None
+        if starts:
+            stop = (datetime.date.fromisoformat(starts[0]) - datetime.timedelta(days=1)).isoformat()
+        from openfisca_core.periods import instant as to_instant
+
+        parameter.update(start=to_instant(instant), stop=to_instant(stop) if stop else None, value=value)
+        parameter.metadata["repli_conventionnel"] = {**fallback.to_dict(), "start": instant,
+                                                     "stop": stop, "value": value}
+        applied.append(fallback)
+    return applied
 
 
 def _survey_manager_config() -> configparser.ConfigParser:
@@ -132,9 +210,14 @@ class TaxeIneqCountry(Country):
     household_entity = "household"
     people_variable = "number_of_people_per_household"
 
+    # Replis conventionnels des catégories absentes à la date simulée (voir ConventionalFallback).
+    conventional_fallbacks: tuple[ConventionalFallback, ...] = ()
+    population_exclusions: tuple[PopulationExclusion, ...] = ()
+
     def __init__(self):
         self._reference_system = None
         self._fingerprint = None
+        self.applied_fallbacks: list[ConventionalFallback] = []
 
     # --- systèmes ---------------------------------------------------------------------------------
 
@@ -148,7 +231,10 @@ class TaxeIneqCountry(Country):
         system = country_tax_benefit_system_class(self.legislation_country)()
         # openfisca-senegal (branche ceq) le pose lui-même ; openfisca-mali non.
         system.legislation_country = self.legislation_country
-        return ceq(system)
+        system = ceq(system)
+        self.applied_fallbacks = apply_conventional_fallbacks(
+            system, self.conventional_fallbacks, self.survey_year)
+        return system
 
     def reference_system(self):
         """Système de référence complet : législation, cadre CEQ et postes de consommation (lit la
@@ -183,7 +269,11 @@ class TaxeIneqCountry(Country):
         simulations = {BASELINE: native.simulations["baseline"]}
         if reform is not None:
             simulations[REFORM] = native.simulations["reform"]
-        return Scenario(simulations=simulations, period=str(year), native=native)
+        extra = {
+            "conventional_fallbacks": [fallback.to_dict() for fallback in self.applied_fallbacks],
+            "population_exclusions": [exclusion.to_dict() for exclusion in self.population_exclusions],
+        }
+        return Scenario(simulations=simulations, period=str(year), native=native, extra=extra)
 
     # --- identité des données ---------------------------------------------------------------------
 
@@ -220,6 +310,38 @@ class Mali(TaxeIneqCountry):
     legislation_country = "mali"
     iso = "MLI"
     catalog = _catalog("Mali", "Mali")
+    # Valeurs retenues le 13/12/2026, conventionnelles : en 2011, TVA à 18 % sans taux réduit
+    # obligatoire (OMC WT/TPR/S/236, § 70) ; TEC UEMOA à 4 bandes, sans bande à 35 % (§ 61).
+    conventional_fallbacks = (
+        ConventionalFallback(
+            f"{TAX_PARAMETERS}.tva.taux_reduit", f"{TAX_PARAMETERS}.tva.taux_normal",
+            "Taux réduit de 5 % en vigueur au 2012-01-01 (loi n° 2011-078) ; avant : taux normal "
+            "(OMC WT/TPR/S/236, § 70). Exonération éventuelle des ordinateurs non vérifiée."),
+        ConventionalFallback(
+            f"{TAX_PARAMETERS}.droits_douane.biens_specifiques",
+            f"{TAX_PARAMETERS}.droits_douane.consommation_finale",
+            "Bande à 35 % du TEC CEDEAO au 2015-01-01 ; avant : TEC UEMOA à 4 bandes, plafond 20 % "
+            "(OMC WT/TPR/S/236, § 61). Classement SH des produits non vérifié."),
+    )
+    # Diagnostic du 13/12/2026 sur les fichiers bruts INSTAT (EMOP 2011) ; correction possible
+    # (chef repris d'un autre passage) laissée à une PR distincte.
+    population_exclusions = (
+        PopulationExclusion(
+            households=148, persons=1_876, weight_share=0.024,
+            reason="Ménages sans personne de référence : aucun membre 01 ni lien « chef » dans le "
+                   "fichier de personnes (1 853 personnes) ; s'y ajoutent 23 personnes au lien de "
+                   "parenté manquant dans 9 autres ménages.",
+            origin="Fichier brut INSTAT EMOP 2011, passage 3 (Base_Individu_Definitif_P3.dta) : la "
+                   "ligne du chef y manque déjà (refmembre = 1 et m5 = 1 absents) ; TaxeIneq "
+                   "(2b-gen-inc-data.do) la reprend telle quelle. Le chef figure aux passages 1 "
+                   "(146 ménages), 2 et 4 (145). Cause au passage 3 non établie (doc EMOP à lire).",
+            limit="Somme des poids des personnes 15 663 141,5 contre 16 042 084 (-2,4 %). Les "
+                  "ménages retirés ne sont pas aléatoires : plus grands (12,5 personnes contre "
+                  "11,2), consommation médiane par tête plus élevée (202 300 contre 157 785 FCFA, "
+                  "pondérée), sous-représentés dans les deux premiers quintiles (khi-deux, "
+                  "p = 0,03, non pondéré). Le retrait biaise donc vers le bas le haut de la "
+                  "distribution ; un recalage des poids ne corrigerait pas ce biais."),
+    )
 
 
 COUNTRY = Senegal()

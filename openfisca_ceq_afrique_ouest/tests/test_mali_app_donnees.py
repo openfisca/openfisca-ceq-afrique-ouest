@@ -1,13 +1,15 @@
 """Adaptateur Mali sur la base harmonisée TaxeIneq 2011 (données locales, ignoré en CI).
 
-État au 13/12/2026 : le scénario se construit, mais les impôts indirects ne se calculent pas encore.
-La nomenclature ``Produits_MLI.xlsx`` classe 4 produits dans des catégories qu'openfisca-mali (>= 2.4)
-date, sources à l'appui, après 2011 : ``tva.taux_reduit`` (5 %, loi n° 2011-078, effet 2012-01-01 ;
-produit 79) et ``droits_douane.biens_specifiques`` (35 %, TEC CEDEAO, 2015-01-01 ; produits 105, 113,
-114). Le choix du traitement en 2011 (reclassement, nomenclature datée) reste à trancher.
+Taux 2011 : la nomenclature ``Produits_MLI.xlsx`` classe 4 produits dans des catégories qu'openfisca-mali
+(>= 2.4) date, sources à l'appui, après 2011 : ``tva.taux_reduit`` (5 %, loi n° 2011-078, effet
+2012-01-01 ; produit 79) et ``droits_douane.biens_specifiques`` (35 %, TEC CEDEAO, 2015-01-01 ; produits
+105, 113, 114). L'adaptateur leur applique un repli conventionnel tracé (taux normal, bande à 20 %) :
+voir ``Mali.conventional_fallbacks``. Les montants qui en dépendent ne sont pas du droit établi.
 
 Population : la construction retire 148 ménages sans personne de référence (1 876 personnes) ; la somme
-des poids vaut 15 663 141,5 contre 16 042 084 pour les ``pond_i`` du fichier (-2,4 %).
+des poids vaut 15 663 141,5 contre 16 042 084 pour les ``pond_i`` du fichier (-2,4 %). La ligne du chef
+manque déjà au fichier brut INSTAT (EMOP 2011, passage 3) ; motif, origine et biais : voir
+``Mali.population_exclusions``, tracé dans ``Scenario.extra``.
 """
 
 import numpy as np
@@ -17,7 +19,6 @@ import pytest
 pytest.importorskip("openfisca_policy_app")
 pytest.importorskip("openfisca_mali")
 
-from openfisca_core.errors import ParameterNotFoundError
 from openfisca_policy_app.engine import simulate
 
 from openfisca_ceq_afrique_ouest.app import MALI
@@ -42,10 +43,14 @@ def test_population(scenario):
     household_weight = np.asarray(simulation.calculate("household_weight", scenario.period), dtype=float)
     assert (len(person_weight), len(household_weight)) == (N_PERSONS, N_HOUSEHOLDS)
     assert person_weight.sum() == pytest.approx(WEIGHT_SUM, abs=0.5)
+    (exclusion,) = MALI.population_exclusions
+    assert (N_HOUSEHOLDS_FILE - N_HOUSEHOLDS, N_PERSONS_FILE - N_PERSONS) == (
+        exclusion.households, exclusion.persons)
+    assert 1 - WEIGHT_SUM / POND_I_FILE == pytest.approx(exclusion.weight_share, abs=5e-4)
+    assert scenario.extra["population_exclusions"] == [exclusion.to_dict()]
 
 
-@pytest.mark.xfail(raises=ParameterNotFoundError, strict=True,
-                   reason="catégories de la nomenclature absentes de la législation 2011 (voir module)")
 def test_simulation_reference():
     result = simulate(MALI)
     assert result.aggregates_baseline["value_added_tax"] > 0
+    assert result.aggregates_baseline["droits_douane"] > 0

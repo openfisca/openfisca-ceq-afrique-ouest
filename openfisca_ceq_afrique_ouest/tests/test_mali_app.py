@@ -59,3 +59,28 @@ def test_cle_de_cache(monkeypatch):
     assert options == Options(year=2011)
     reference = cache_key(MALI.cache_content(options, {}))
     assert reference != cache_key(MALI.cache_content(options, {MALI.vat_rate: 0.2}))
+
+
+def test_replis_conventionnels(legislation):
+    """Taux absents en 2011 : repli conventionnel tracé, borné à la veille de la valeur légale."""
+    assert [f.parameter.rsplit(".", 1)[1] for f in MALI.applied_fallbacks] == [
+        "taux_reduit", "biens_specifiques"]
+    taxes = legislation.parameters.prelevements_obligatoires.impots_indirects
+    assert taxes.tva.taux_reduit("2011-06-30") == pytest.approx(0.18)
+    assert taxes.tva.taux_reduit("2012-01-01") == pytest.approx(0.05)
+    assert taxes.droits_douane.biens_specifiques("2014-12-31") == pytest.approx(0.20)
+    assert taxes.droits_douane.biens_specifiques("2015-01-01") == pytest.approx(0.35)
+    trace = taxes.tva.taux_reduit.metadata["repli_conventionnel"]
+    assert trace["status"] == "conventionnel" and trace["stop"] == "2011-12-31"
+    assert "2011-078" in trace["source"]
+    assert taxes.tva.taux_reduit("2010-12-31") is None  # avant l'année simulée : rien n'est inventé
+
+
+def test_exclusions_documentees():
+    """Le retrait des 148 ménages sans chef est déclaré, avec origine et limite (effectifs vérifiés
+    sur données dans ``test_mali_app_donnees``)."""
+    (exclusion,) = MALI.population_exclusions
+    assert (exclusion.households, exclusion.persons) == (148, 1_876)
+    record = exclusion.to_dict()
+    assert record["status"] == "retrait documenté, non corrigé"
+    assert "passage 3" in record["origin"] and "-2,4 %" in record["limit"]
