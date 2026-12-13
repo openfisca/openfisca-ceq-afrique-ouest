@@ -164,3 +164,25 @@ def test_rail_legal_plafond_maladie(scenario, scenario_taxeineq):
     np.testing.assert_allclose(sante_legal[brut <= 12 * 60000], sante_taxeineq[brut <= 12 * 60000], atol=1e-3)
     assert scenario_taxeineq.extra["parameter_conventions"][0]["value"] == 250000
     assert scenario.extra["parameter_conventions"] == []
+
+
+def test_rail_legal_cgu_tranche_unique(scenario, scenario_taxeineq):
+    """Rail légal (openfisca-senegal >= 0.18) : CGU forfaitaire de la seule tranche atteinte ; rail TaxeIneq :
+    montants cumulés (convention, branche ceq). La CGU légale ne dépasse jamais la cumulée ; 310 personnes
+    au-delà de la 1re tranche (mesure du 14/12/2026). Sous 0.17 (barème sans type), les rails coïncident."""
+    import importlib.metadata
+
+    legal, taxeineq = scenario.simulations["baseline"], scenario_taxeineq.simulations["baseline"]
+
+    def get(simulation, variable):
+        return np.asarray(simulation.calculate(variable, 2011), dtype=float)
+
+    cgu_legal, cgu_taxeineq = get(legal, "contribution_globale_unique"), get(taxeineq, "contribution_globale_unique")
+    version = tuple(int(x) for x in importlib.metadata.version("openfisca-senegal").split(".")[:2])
+    if version < (0, 18):
+        np.testing.assert_array_equal(cgu_legal, cgu_taxeineq)
+        return
+    assert (cgu_legal <= cgu_taxeineq).all()
+    assert int((cgu_legal < cgu_taxeineq).sum()) == 310
+    conventions = [c["status"] for c in scenario_taxeineq.extra["parameter_conventions"][1:]]
+    assert conventions == ["convention de réplication"] * 3

@@ -17,7 +17,9 @@ Limites (v0, mise au point) :
   reclassements de :class:`ClassificationOverride` (Sénégal : repas hors domicile à 18 %) ;
   ``taxeineq`` reprend la nomenclature TaxeIneq telle quelle (repas hors domicile à 10 %) et les
   conventions de paramètres de :class:`ParameterConvention` (Sénégal : plafond maladie de 250 000 FCFA
-  en 2011, valeur de la branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.17, dit 60 000) ;
+  en 2011, valeur de la branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.17, dit 60 000) et de
+  :class:`ScaleTypeConvention` (Sénégal : barèmes forfaitaires de la CGU lus en montants cumulés comme la
+  branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.18, dit montant de la seule tranche atteinte) ;
 - Mali : 148 ménages sans ligne de chef reçoivent une personne de référence désignée parmi les
   présents (voir ``Mali.population_adjustments``) ; 23 personnes au lien de parenté manquant sont
   retirées (``Mali.population_exclusions``) ;
@@ -242,21 +244,67 @@ class ParameterConvention:
                 "effect": self.effect, "status": "convention de réplication"}
 
 
-def apply_parameter_conventions(system, conventions) -> None:
-    """Impose les conventions de réplication ; vérifie d'abord que le paramètre porte bien la valeur
-    légale attendue au début de la période (sinon la convention serait sans objet ou fausse)."""
-    from openfisca_core.periods import instant as to_instant
+    def apply(self, parameter) -> None:
+        """Vérifie d'abord que le paramètre porte bien la valeur légale attendue au début de la période
+        (sinon la convention serait sans objet ou fausse), puis impose la valeur."""
+        from openfisca_core.periods import instant as to_instant
 
-    for convention in conventions:
-        parameter = _parameter(system, convention.parameter)
-        found = parameter(convention.start)
-        if found != convention.legal_value:
+        found = parameter(self.start)
+        if found != self.legal_value:
             raise ValueError(
-                f"Convention sur {convention.parameter} : le paquet pays donne {found} au "
-                f"{convention.start}, attendu {convention.legal_value}.")
-        parameter.update(start=to_instant(convention.start), stop=to_instant(convention.stop),
-                         value=convention.value)
-        parameter.metadata["convention_replication"] = convention.to_dict()
+                f"Convention sur {self.parameter} : le paquet pays donne {found} au "
+                f"{self.start}, attendu {self.legal_value}.")
+        parameter.update(start=to_instant(self.start), stop=to_instant(self.stop), value=self.value)
+        parameter.metadata["convention_replication"] = self.to_dict()
+
+
+CUMULATED_BRACKETS = "tranches cumulées"
+
+
+@dataclass(frozen=True)
+class ScaleTypeConvention:
+    """Lecture d'un barème à montants imposée sur le rail de réplication seulement (variante ``taxeineq``).
+
+    Un barème à montants marqué ``type: single_amount`` rend le montant de la seule tranche atteinte ;
+    sans ce type, openfisca-core additionne les montants de toutes les tranches atteintes
+    (``MarginalAmountTaxScale``). ``value`` = « tranches cumulées » retire le type sur toutes les dates du
+    barème. Garde : le paquet doit porter ``type: single_amount`` (openfisca-senegal >= 0.18) ; un barème
+    sans type (paquet antérieur, déjà lu en tranches cumulées) laisse la convention sans objet, tracé par
+    ``status`` ; tout autre type est refusé. Trace : comme :class:`ParameterConvention`.
+    """
+
+    parameter: str
+    value: str
+    legal_value: str
+    source: str
+    effect: str
+    status: str = "convention de réplication"
+
+    def to_dict(self) -> dict:
+        return {"parameter": self.parameter, "value": self.value, "legal_value": self.legal_value,
+                "source": self.source, "effect": self.effect, "status": self.status}
+
+    def apply(self, parameter) -> None:
+        if self.value != CUMULATED_BRACKETS or self.legal_value != "single_amount":
+            raise ValueError(f"Convention sur {self.parameter} : lecture non prise en charge.")
+        found = parameter.metadata.get("type")
+        if found is None:
+            record = dict(self.to_dict(), status="sans objet : le paquet pays lit déjà en tranches cumulées")
+        elif found == self.legal_value:
+            del parameter.metadata["type"]
+            record = self.to_dict()
+        else:
+            raise ValueError(
+                f"Convention sur {self.parameter} : le paquet pays donne le type {found!r}, "
+                f"attendu {self.legal_value!r}.")
+        parameter.metadata["convention_replication"] = record
+
+
+def apply_parameter_conventions(system, conventions) -> None:
+    """Impose les conventions de réplication (:class:`ParameterConvention`, :class:`ScaleTypeConvention`),
+    chacune après sa garde. À appeler avant tout calcul (le système garde les paramètres par instant)."""
+    for convention in conventions:
+        convention.apply(_parameter(system, convention.parameter))
 
 
 def _parameter(system, path: str):
@@ -388,7 +436,7 @@ class TaxeIneqCountry(Country):
     # Reclassements de produits du rail légal (variante « reference »), voir ClassificationOverride.
     classification_overrides: tuple[ClassificationOverride, ...] = ()
     # Valeurs de paramètres du rail de réplication (variante « taxeineq »), voir ParameterConvention.
-    replication_conventions: tuple[ParameterConvention, ...] = ()
+    replication_conventions: tuple[ParameterConvention | ScaleTypeConvention, ...] = ()
 
     def __init__(self):
         self._reference_systems = {}
@@ -422,7 +470,7 @@ class TaxeIneqCountry(Country):
     def overrides(self, options=None) -> tuple[ClassificationOverride, ...]:
         return self.classification_overrides if self.variant(options) == "reference" else ()
 
-    def conventions(self, options=None) -> tuple[ParameterConvention, ...]:
+    def conventions(self, options=None) -> tuple[ParameterConvention | ScaleTypeConvention, ...]:
         return self.replication_conventions if self.variant(options) == "taxeineq" else ()
 
     def cache_content(self, options, changes: dict[str, float]) -> dict:
@@ -529,6 +577,22 @@ class Senegal(TaxeIneqCountry):
                    "du décret n° 2012-832), puis 250 000 (arrêté interministériel n° 2159 du 18-02-2013).",
             effect="Cotisation maladie (2 % salarié, 2 % employeur) des salaires mensuels entre 60 000 et "
                    "250 000 FCFA, et par l'inversion, leur salaire brut reconstitué."),
+    ) + tuple(
+        # Décision du 14/12/2026 (option A) : openfisca-senegal 0.18 lit les barèmes forfaitaires de la CGU
+        # d'avant 2013 en montant unique de la tranche atteinte (CGI, art. 77 ter) ; la branche ceq
+        # additionnait les montants des tranches atteintes.
+        ScaleTypeConvention(
+            parameter=f"prelevements_obligatoires.impots_directs.cgu.montants.{scale}",
+            value=CUMULATED_BRACKETS, legal_value="single_amount",
+            source="Branche ceq d'openfisca-senegal (7c9b696) : barème sans type, lu par openfisca-core en "
+                   "montants cumulés. Droit (openfisca-senegal 0.18, ancien CGI art. 77 ter) : montant "
+                   "forfaitaire de la seule tranche atteinte.",
+            effect="CGU (contribution_globale_unique, formule 2007-2012) des personnes de la catégorie CGU "
+                   "au-delà de la 1re tranche, et par l'inversion leur revenu non salarial brut. Mesure du "
+                   "14/12/2026 (2011, sans calage) : 310 personnes, CGU pondérée 34,6 Md FCFA cumulée contre "
+                   "12,0 Md en tranche unique.")
+        for scale in ("revendeurs_ciment_et_denrees_alimentaires", "autres_producteurs_et_revendeurs",
+                      "prestataires_service")
     )
 
 

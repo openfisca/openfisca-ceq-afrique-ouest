@@ -103,7 +103,7 @@ def test_conventions_du_rail_taxeineq():
     from openfisca_ceq_afrique_ouest.app import _parameter, apply_parameter_conventions
 
     assert COUNTRY.conventions(Options(year=2011)) == ()
-    (convention,) = COUNTRY.conventions(Options(variant="taxeineq", year=2011))
+    convention, *_ = COUNTRY.conventions(Options(variant="taxeineq", year=2011))
     system = CountryTaxBenefitSystem(coicop=False)
     plafond = _parameter(system, convention.parameter)
     assert [plafond(date) for date in ("2011-01-01", "2013-02-17", "2013-02-18")] == [60000, 60000, 250000]
@@ -138,3 +138,43 @@ def test_tva_par_produit(legislation, variant):
     assert get("depenses_ht_poste_4_5_4_1_1_item_1") == pytest.approx(100, abs=1e-4)
     assert get("depenses_ht_tva_exonere") == pytest.approx(100, abs=1e-4)
     assert get("tva") == pytest.approx(0.18 * 100 / 1.18, abs=1e-4)
+
+
+def test_convention_cgu_tranches_cumulees():
+    """Rail « taxeineq » : barèmes forfaitaires de la CGU (2007-2012) lus en montants cumulés, comme la
+    branche ceq ; rail légal (openfisca-senegal >= 0.18) : montant de la seule tranche atteinte. Sous
+    openfisca-senegal 0.17 (barème sans type, déjà cumulé), la convention est sans objet et le dit."""
+    import importlib.metadata
+
+    import numpy as np
+
+    from openfisca_senegal import CountryTaxBenefitSystem
+
+    from openfisca_ceq_afrique_ouest.app import (
+        CUMULATED_BRACKETS,
+        ScaleTypeConvention,
+        _parameter,
+        apply_parameter_conventions,
+    )
+
+    conventions = [c for c in COUNTRY.replication_conventions if isinstance(c, ScaleTypeConvention)]
+    assert len(conventions) == 3 and all(c.value == CUMULATED_BRACKETS for c in conventions)
+    system = CountryTaxBenefitSystem(coicop=False)
+    bareme = _parameter(system, "prelevements_obligatoires.impots_directs.cgu.montants.prestataires_service")
+    typed = bareme.metadata.get("type") == "single_amount"
+    version = tuple(int(x) for x in importlib.metadata.version("openfisca-senegal").split(".")[:2])
+    assert typed == (version >= (0, 18))
+    # Prestataires de service, ancien CGI art. 77 ter : 10 000 / 20 000 (> 330 000) / 40 000 / 80 000 ...
+    revenu = np.array([100000.0, 400000.0, 600000.0])
+    legal = bareme("2011-01-01").calc(revenu)
+    apply_parameter_conventions(system, COUNTRY.replication_conventions)
+    cumule = bareme("2011-01-01").calc(revenu)
+    np.testing.assert_array_equal(cumule, [10000, 30000, 70000])
+    if typed:
+        np.testing.assert_array_equal(legal, [10000, 20000, 40000])
+        assert bareme.metadata["convention_replication"]["status"] == "convention de réplication"
+    else:
+        assert bareme.metadata["convention_replication"]["status"].startswith("sans objet")
+    bareme.metadata["type"] = "single_amount_x"
+    with pytest.raises(ValueError, match="attendu 'single_amount'"):
+        conventions[2].apply(bareme)
