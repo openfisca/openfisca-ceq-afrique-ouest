@@ -10,7 +10,9 @@ Limites (v0, mise au point) :
 
 - aucun calage (``inflate=False``) : les montants sont ceux de l'enquête, en FCFA 2011 ;
 - aucun seuil de pauvreté : le taux de pauvreté vaut ``nan`` ;
-- Mali : 148 ménages sans ligne de chef sont retirés (voir ``Mali.population_exclusions``) ;
+- Mali : 148 ménages sans ligne de chef reçoivent une personne de référence désignée parmi les
+  présents (voir ``Mali.population_adjustments``) ; 23 personnes au lien de parenté manquant sont
+  retirées (``Mali.population_exclusions``) ;
 - la réforme s'applique aux paramètres à partir de l'année simulée (2011) ; les dépenses sont TTC et
   fixes (pas de répercussion sur les prix ni sur les quantités).
 
@@ -86,6 +88,30 @@ class PopulationExclusion:
         return {"households": self.households, "persons": self.persons,
                 "weight_share": self.weight_share, "reason": self.reason, "origin": self.origin,
                 "limit": self.limit, "status": self.status}
+
+
+@dataclass(frozen=True)
+class PopulationAdjustment:
+    """Correction conventionnelle appliquée au fichier d'enquête par la construction des données.
+
+    Trace documentaire (``Scenario.extra``, clé ``population_adjustments``) : la correction est faite
+    à la lecture (:mod:`openfisca_ceq_afrique_ouest.data.personne_de_reference`) ; les effectifs sont
+    vérifiés par les tests sur données.
+    """
+
+    households: int
+    persons: int
+    weight_share: float
+    rule: str
+    reason: str
+    origin: str
+    limit: str
+    status: str = "conventionnel"
+
+    def to_dict(self) -> dict:
+        return {"households": self.households, "persons": self.persons,
+                "weight_share": self.weight_share, "rule": self.rule, "reason": self.reason,
+                "origin": self.origin, "limit": self.limit, "status": self.status}
 
 
 def _parameter(system, path: str):
@@ -213,6 +239,7 @@ class TaxeIneqCountry(Country):
     # Replis conventionnels des catégories absentes à la date simulée (voir ConventionalFallback).
     conventional_fallbacks: tuple[ConventionalFallback, ...] = ()
     population_exclusions: tuple[PopulationExclusion, ...] = ()
+    population_adjustments: tuple[PopulationAdjustment, ...] = ()
 
     def __init__(self):
         self._reference_system = None
@@ -272,6 +299,8 @@ class TaxeIneqCountry(Country):
         extra = {
             "conventional_fallbacks": [fallback.to_dict() for fallback in self.applied_fallbacks],
             "population_exclusions": [exclusion.to_dict() for exclusion in self.population_exclusions],
+            "population_adjustments": [adjustment.to_dict()
+                                       for adjustment in self.population_adjustments],
         }
         return Scenario(simulations=simulations, period=str(year), native=native, extra=extra)
 
@@ -323,24 +352,37 @@ class Mali(TaxeIneqCountry):
             "Bande à 35 % du TEC CEDEAO au 2015-01-01 ; avant : TEC UEMOA à 4 bandes, plafond 20 % "
             "(OMC WT/TPR/S/236, § 61). Classement SH des produits non vérifié."),
     )
-    # Diagnostic du 13/12/2026 sur les fichiers bruts INSTAT (EMOP 2011) ; correction possible
-    # (chef repris d'un autre passage) laissée à une PR distincte.
+    # Diagnostic du 13/12/2026 sur les fichiers bruts INSTAT (EMOP 2011, passages 1 à 4) et le
+    # questionnaire du passage 3 ; règle de désignation décidée le 13/12/2026 (conventionnelle).
+    population_adjustments = (
+        PopulationAdjustment(
+            households=148, persons=1_853, weight_share=0.0233,
+            rule="Personne de référence désignée parmi les présents : le conjoint de l'ancien chef "
+                 "le plus âgé (110 ménages), à défaut le membre le plus âgé (38) ; à égalité, le "
+                 "plus petit identifiant. Les autres liens restent codés par rapport à l'ancien chef.",
+            reason="Ménages sans personne de référence : aucun membre 01 ni lien « chef » dans le "
+                   "fichier de personnes.",
+            origin="Fichier brut INSTAT EMOP 2011, passage 3 (Base_Individu_Definitif_P3.dta) : il "
+                   "ne garde que les membres présents (M12 = 4) ; un chef décédé, absent ou parti est "
+                   "supprimé sans nouvelle personne de référence, et TaxeIneq (2b-gen-inc-data.do) "
+                   "reprend le fichier tel quel. Au passage 4, 100 des 145 chefs retrouvés ont "
+                   "M12 différent de 4 (décédés 40, partis 32, absents 28), contre 3 % des autres "
+                   "chefs ; 45 sont notés présents (cause non expliquée pour eux). Les chefs "
+                   "répartis entre plusieurs logements (inscrits là où ils ont dormi) ne sont pas "
+                   "surreprésentés (situation de famille comparable à celle des autres chefs). "
+                   "Question posée à l'INSTAT.",
+            limit="Les revenus de l'ancien chef ne sont pas dans le fichier et ne sont pas imputés : "
+                  "les revenus de ces ménages sont ceux des présents au passage 3. Personnes "
+                  "désignées : 130 femmes, 18 hommes, âge médian 40 ans, 5 mineurs (de 2 à 17 ans, "
+                  "ménages de 1 à 5 personnes)."),
+    )
     population_exclusions = (
         PopulationExclusion(
-            households=148, persons=1_876, weight_share=0.024,
-            reason="Ménages sans personne de référence : aucun membre 01 ni lien « chef » dans le "
-                   "fichier de personnes (1 853 personnes) ; s'y ajoutent 23 personnes au lien de "
-                   "parenté manquant dans 9 autres ménages.",
-            origin="Fichier brut INSTAT EMOP 2011, passage 3 (Base_Individu_Definitif_P3.dta) : la "
-                   "ligne du chef y manque déjà (refmembre = 1 et m5 = 1 absents) ; TaxeIneq "
-                   "(2b-gen-inc-data.do) la reprend telle quelle. Le chef figure aux passages 1 "
-                   "(146 ménages), 2 et 4 (145). Cause au passage 3 non établie (doc EMOP à lire).",
-            limit="Somme des poids des personnes 15 663 141,5 contre 16 042 084 (-2,4 %). Les "
-                  "ménages retirés ne sont pas aléatoires : plus grands (12,5 personnes contre "
-                  "11,2), consommation médiane par tête plus élevée (202 300 contre 157 785 FCFA, "
-                  "pondérée), sous-représentés dans les deux premiers quintiles (khi-deux, "
-                  "p = 0,03, non pondéré). Le retrait biaise donc vers le bas le haut de la "
-                  "distribution ; un recalage des poids ne corrigerait pas ce biais."),
+            households=0, persons=23, weight_share=0.0003,
+            reason="Personnes au lien de parenté manquant (9 ménages, qui gardent leurs autres "
+                   "membres).",
+            origin="Fichier TaxeIneq (cov_i_lien_cm manquant) ; non remonté au fichier brut.",
+            limit="Somme des poids des personnes 16 037 438,6 contre 16 042 084 (-0,03 %)."),
     )
 
 

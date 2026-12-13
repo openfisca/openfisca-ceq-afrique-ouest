@@ -349,18 +349,18 @@ def build_ceq_data(country, year=None):
         )
 
         if country == "mali":
-            # 148 ménages n'ont pas de ligne de chef (membre 01) : elle manque déjà au fichier brut
-            # INSTAT EMOP 2011, passage 3, repris tel quel par TaxeIneq. Retrait documenté (motif,
-            # origine, biais) dans ``openfisca_ceq_afrique_ouest.app.Mali.population_exclusions``.
+            # Les 148 ménages sans ligne de chef (EMOP 2011, passage 3) en reçoivent un dès la
+            # lecture (data.personne_de_reference, Mali.population_adjustments). Garde-fou : un
+            # ménage encore sans personne de référence serait retiré, avec un avertissement.
             hh_id_with_missing_personne_de_reference = set(household.hh_id).difference(
                 set(person.loc[person.household_role_index == 0, "hh_id"].unique())
             )
-            log.warning(
-                "mali: %d households without a personne de référence removed (%d persons); "
-                "see Mali.population_exclusions",
-                len(hh_id_with_missing_personne_de_reference),
-                int(person.hh_id.isin(hh_id_with_missing_personne_de_reference).sum()),
-            )
+            if hh_id_with_missing_personne_de_reference:
+                log.warning(
+                    "mali: %d households without a personne de référence removed (%d persons)",
+                    len(hh_id_with_missing_personne_de_reference),
+                    int(person.hh_id.isin(hh_id_with_missing_personne_de_reference).sum()),
+                )
             person = person.loc[
                 ~person.hh_id.isin(hh_id_with_missing_personne_de_reference)
             ].copy()

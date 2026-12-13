@@ -76,11 +76,16 @@ def test_replis_conventionnels(legislation):
     assert taxes.tva.taux_reduit("2010-12-31") is None  # avant l'année simulée : rien n'est inventé
 
 
-def test_exclusions_documentees():
-    """Le retrait des 148 ménages sans chef est déclaré, avec origine et limite (effectifs vérifiés
-    sur données dans ``test_mali_app_donnees``)."""
+def test_ajustements_et_exclusions_documentes():
+    """La désignation d'une personne de référence dans les 148 ménages sans chef et le retrait des
+    23 personnes sans lien sont déclarés (effectifs vérifiés sur données dans
+    ``test_mali_app_donnees``)."""
+    (adjustment,) = MALI.population_adjustments
+    assert (adjustment.households, adjustment.persons) == (148, 1_853)
+    record = adjustment.to_dict()
+    assert record["status"] == "conventionnel"
+    assert "passage 3" in record["origin"] and "M12" in record["origin"]
+    assert "conjoint" in record["rule"] and "pas imputés" in record["limit"]
     (exclusion,) = MALI.population_exclusions
-    assert (exclusion.households, exclusion.persons) == (148, 1_876)
-    record = exclusion.to_dict()
-    assert record["status"] == "retrait documenté, non corrigé"
-    assert "passage 3" in record["origin"] and "-2,4 %" in record["limit"]
+    assert (exclusion.households, exclusion.persons) == (0, 23)
+    assert exclusion.to_dict()["status"] == "retrait documenté, non corrigé"
