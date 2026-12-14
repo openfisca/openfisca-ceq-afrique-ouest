@@ -7,7 +7,7 @@ conventions de réplication et les reclassements.
 
 Base : enquêtes harmonisées TaxeIneq 2011 du pays (revenus ``TaxeIneq_inc_harm_<ISO>.dta``, dépenses
 ``TaxeIneq_prdt_<ISO>.dta``, nomenclature ``Produits_<ISO>.xlsx``, ISO = SEN ou MLI), lues hors dépôt
-par la configuration d'openfisca-survey-manager (``raw_data.ini``, sections ``[senegal]`` et ``[mali]``).
+par la configuration d'openfisca-data-manager, ex-survey-manager (``raw_data.ini``, sections ``[senegal]`` et ``[mali]``).
 Législation : ``openfisca-senegal`` (>= 0.18) ou ``openfisca-mali`` (>= 2.4), augmenté du
 cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
 

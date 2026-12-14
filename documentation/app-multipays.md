@@ -1,6 +1,6 @@
 # Adaptateurs TaxeIneq pour l'app multi-pays (`openfisca-policy-app`)
 
-`openfisca_ceq_afrique_ouest.app` porte le cœur commun des adaptateurs TaxeIneq : la classe `TaxeIneqCountry`, qui remplit le contrat `Country` d'[openfisca-policy-app](https://github.com/public-policy-labs/openfisca-policy-app) (0.3, extra `[shiny]`), les conventions de réplication (`ParameterConvention`, `ScaleTypeConvention`), les reclassements (`ClassificationOverride`) et les ajustements de population. Installation : `pip install -e ".[app]"`.
+`openfisca_ceq_afrique_ouest.app` porte le cœur commun des adaptateurs TaxeIneq : la classe `TaxeIneqCountry`, qui remplit le contrat `Country` d'[openfisca-policy-app](https://github.com/public-policy-labs/openfisca-policy-app) (0.4, extra `[shiny]`), les conventions de réplication (`ParameterConvention`, `ScaleTypeConvention`), les reclassements (`ClassificationOverride`) et les ajustements de population. Installation : `pip install -e ".[app]"`.
 
 Depuis le 16/12/2026, les classes pays et leurs points d'entrée (groupe `openfisca_policy_app.countries`) vivent dans un dépôt par pays :
 
@@ -22,7 +22,7 @@ result.aggregates_table("fr"); result.inequality_table("fr")
 
 `COUNTRY.vat_rate` vaut `prelevements_obligatoires.impots_indirects.tva.taux_normal`.
 
-Interface web générique (policy-app 0.3) : `POLICY_APP_COUNTRY=senegal python -m openfisca_policy_app.shiny --port 8766`
+Interface web générique (policy-app 0.4) : `POLICY_APP_COUNTRY=senegal python -m openfisca_policy_app.shiny --port 8766`
 (`mali` pour le Mali). L'adaptateur fournit trois crochets facultatifs du contrat :
 - `variants` : les deux rails, `reference` et `taxeineq` ;
 - `parameter_sections` : les taux de TVA et les paramètres éditables, regroupés par section ;

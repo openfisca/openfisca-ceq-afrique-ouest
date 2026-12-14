@@ -1,7 +1,7 @@
 """Tests sans données en CI, tests sur données en local.
 
 Les enquêtes harmonisées (TaxeIneq) et la nomenclature des produits ne sont pas publiques : elles sont lues
-hors dépôt par la configuration d'openfisca-survey-manager (``raw_data.ini``, sections ``[ceq]`` et une
+hors dépôt par la configuration d'openfisca-data-manager, ex-survey-manager (``raw_data.ini``, sections ``[ceq]`` et une
 section par pays). Sans cette configuration, les modules de test qui les lisent dès l'import sont ignorés à
 la collecte ; un pays dont les données ou le paquet OpenFisca manquent est sauté, avec la raison.
 """
