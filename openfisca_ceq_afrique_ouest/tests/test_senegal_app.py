@@ -198,11 +198,11 @@ def test_interface_hooks():
     assert any("plafond_mensuel" in w for w in taxeineq) and not any("plafond_mensuel" in w for w in reference)
 
 
-def test_parameter_sections_exist_in_the_senegal_system():
-    """Les sections de l'interface générique nomment des paramètres du système sénégalais (sans données)."""
+def test_parameter_sections_exist_in_the_senegal_system(legislation):
+    """Les sections de l'interface générique nomment des paramètres du système sénégalais (raw_data.ini [ceq] requis)."""
     from openfisca_policy_app.engine import parameter_node
 
-    system = COUNTRY.legislation_system()
+    system = legislation
     for section in COUNTRY.parameter_sections:
         for path in section.parameters:
             parameter_node(system.parameters, path)

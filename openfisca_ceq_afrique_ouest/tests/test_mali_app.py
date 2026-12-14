@@ -96,13 +96,13 @@ def test_ajustements_et_exclusions_documentes():
     assert exclusion.to_dict()["status"] == "retrait documenté, non corrigé"
 
 
-def test_parameter_sections_exist_in_the_mali_system():
-    """Les sections de l'interface générique nomment des paramètres du système malien (sans données)."""
+def test_parameter_sections_exist_in_the_mali_system(legislation):
+    """Les sections de l'interface générique nomment des paramètres du système malien (raw_data.ini [ceq] requis)."""
     from openfisca_policy_app.engine import parameter_node
 
     from openfisca_ceq_afrique_ouest.app import MALI
 
-    system = MALI.legislation_system()
+    system = legislation
     for section in MALI.parameter_sections:
         for path in section.parameters:
             parameter_node(system.parameters, path)
