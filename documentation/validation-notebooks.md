@@ -25,7 +25,7 @@
    correspondantes dans `raw_data.ini` (`[senegal]`, `[mali]`, `[cote_d_ivoire]`).
 2. Nomenclature produits COICOP : `Produits_*.xlsx` + section `[ceq]`
    `consumption_items_directory` dans `config.ini`.
-3. Packages pays installés : `openfisca-senegal` (>= 0.17), `openfisca-mali`,
+3. Packages pays installés : `openfisca-senegal` (>= 0.18), `openfisca-mali`,
    `openfisca-cote-d-ivoire`.
 4. Dépendances notebooks : `papermill`, `jupyter`, `matplotlib`.
 
@@ -59,7 +59,7 @@ revenus_harmonises_2011 = .../Projet_Micro_Sim/resultats/TaxeIneq_inc_harm_SEN.d
 ### Packages pays
 Mali et Côte d'Ivoire : extras `mali` (`openfisca-mali >= 2.4`) et `cote-d-ivoire`
 (`openfisca-cote-d-ivoire >= 1.7`), versions PyPI compatibles openfisca-core 43-44,
-installation normale. Sénégal : extra `senegal` (`openfisca-senegal >= 0.17`, PyPI ; jusqu'au
+installation normale. Sénégal : extra `senegal` (`openfisca-senegal >= 0.18`, PyPI ; jusqu'au
 14/12/2026 : branche `ceq` en `--no-deps`, la version publiée 0.11.2 exigeant openfisca-core < 42). + `openpyxl`, `ipykernel`.
 
 ### Correctifs de code requis (migration survey-manager 6.2 + bug pré-existant)
@@ -106,7 +106,7 @@ validation *mécanique* (import du dépôt, câblage papermill, tout sauf l'exé
   pour un cœur pleinement agnostique.
 - **Packages pays** : Mali et Côte d'Ivoire déclarés en extras (`mali`, `cote-d-ivoire`,
   versions PyPI core >= 43) ; Sénégal aussi depuis le 14/12/2026 (extra `senegal`,
-  `openfisca-senegal >= 0.17`).
+  `openfisca-senegal >= 0.18`).
 
 ## Changements d'environnement effectués (machine benjello)
 

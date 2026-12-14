@@ -3,7 +3,7 @@
 Base : enquêtes harmonisées TaxeIneq 2011 du pays (revenus ``TaxeIneq_inc_harm_<ISO>.dta``, dépenses
 ``TaxeIneq_prdt_<ISO>.dta``, nomenclature ``Produits_<ISO>.xlsx``, ISO = SEN ou MLI), lues hors dépôt
 par la configuration d'openfisca-survey-manager (``raw_data.ini``, sections ``[senegal]`` et ``[mali]``).
-Législation : ``openfisca-senegal`` (>= 0.17) ou ``openfisca-mali`` (>= 2.4), augmenté du
+Législation : ``openfisca-senegal`` (>= 0.18) ou ``openfisca-mali`` (>= 2.4), augmenté du
 cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
 
 Limites (v0, mise au point) :
@@ -566,7 +566,7 @@ class Senegal(TaxeIneqCountry):
                    "à 18 % à dépenses TTC fixes. Non traité : la restauration informelle (non-assujettis "
                    "au forfait ou à la CGU) y est taxée comme la formelle."),
     )
-    # Décision du 14/12/2026 : un seul openfisca-senegal (>= 0.17, droit corrigé) ; le rail TaxeIneq
+    # Décision du 14/12/2026 : un seul openfisca-senegal (>= 0.18 depuis la publication du 14/12, droit corrigé) ; le rail TaxeIneq
     # remet la valeur de la branche ceq.
     replication_conventions = (
         ParameterConvention(
