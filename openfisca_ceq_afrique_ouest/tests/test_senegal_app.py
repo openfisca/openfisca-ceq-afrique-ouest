@@ -178,3 +178,31 @@ def test_convention_cgu_tranches_cumulees():
     bareme.metadata["type"] = "single_amount_x"
     with pytest.raises(ValueError, match="attendu 'single_amount'"):
         conventions[2].apply(bareme)
+
+
+def test_interface_hooks():
+    """Crochets de l'interface générique (openfisca-policy-app >= 0.2) : variantes, sections, avertissements."""
+    pytest.importorskip("openfisca_policy_app.shiny")
+    from dataclasses import replace
+
+    from openfisca_ceq_afrique_ouest.app import COUNTRY, VARIANTS
+
+    assert COUNTRY.variants == VARIANTS
+    for variant in VARIANTS:
+        assert COUNTRY.label(f"variant.{variant}", "fr") != f"variant.{variant}"
+    for section in COUNTRY.parameter_sections:
+        assert COUNTRY.label(section.label, "en") != section.label
+    reference = COUNTRY.warnings(COUNTRY.default_options(), "fr")
+    taxeineq = COUNTRY.warnings(replace(COUNTRY.default_options(), variant="taxeineq"), "fr")
+    assert any("Repas hors domicile" in w for w in reference) and not any("Repas" in w for w in taxeineq)
+    assert any("plafond_mensuel" in w for w in taxeineq) and not any("plafond_mensuel" in w for w in reference)
+
+
+def test_parameter_sections_exist_in_the_senegal_system(legislation):
+    """Les sections de l'interface générique nomment des paramètres du système sénégalais (raw_data.ini [ceq] requis)."""
+    from openfisca_policy_app.engine import parameter_node
+
+    system = legislation
+    for section in COUNTRY.parameter_sections:
+        for path in section.parameters:
+            parameter_node(system.parameters, path)

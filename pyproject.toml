@@ -23,9 +23,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Adaptateur pays de l'app multi-pays (openfisca_ceq_afrique_ouest.app) ; openfisca-policy-app n'est pas
-# publié sur PyPI : source git, tag v0.1.1 (exige openfisca-ceq >= 2.2, statistiques sur tableaux).
+# publié sur PyPI : source git (exige openfisca-ceq >= 2.2, statistiques sur tableaux) ; extra [shiny] :
+# interface générique openfisca_policy_app.shiny (tag v0.2.0).
 app = [
-    "openfisca-policy-app @ git+https://github.com/benjello/openfisca-policy-app@v0.1.1",
+    "openfisca-policy-app[shiny] @ git+https://github.com/benjello/openfisca-policy-app@v0.2.0",
 ]
 # Systèmes socio-fiscaux pays publiés sur PyPI et compatibles openfisca-core 43-44.
 # Sénégal : >= 0.18 (modèle de la branche ceq porté sur master, droit corrigé, barèmes CGU en montant de la

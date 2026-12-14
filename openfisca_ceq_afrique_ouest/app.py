@@ -50,6 +50,13 @@ from openfisca_policy_app.engine import (
     IncomeConcept,
     Scenario,
 )
+
+try:  # openfisca-policy-app >= 0.2 (sections de paramètres de l'interface générique)
+    from openfisca_policy_app.engine import ParameterSection
+except ImportError:  # 0.1.x : pas d'interface, sections ignorées
+    from collections import namedtuple
+
+    ParameterSection = namedtuple("ParameterSection", "label parameters")
 from openfisca_policy_app.engine.country import BASELINE, REFORM
 
 SURVEY_YEAR = 2011
@@ -354,6 +361,22 @@ def _sha256(path: str) -> str:
 
 _TEXTS = {
     "fr": {
+        "variant.reference": "Rail légal (droit applicable)",
+        "variant.taxeineq": "Rail de réplication TaxeIneq",
+        "section.vat": "TVA",
+        "section.customs": "Droits de douane",
+        "section.income_tax": "Impôt sur le revenu",
+        "section.cgu": "Contribution globale unique (CGU)",
+        "warning.data": ("Base harmonisée TaxeIneq {year}, sans calage : montants de l'enquête, en FCFA {year}. "
+                         "Aucun oracle chiffré : les résultats sont des constats de mise au point."),
+        "warning.poverty": "Aucun seuil de pauvreté : le taux de pauvreté n'est pas calculé.",
+        "warning.excises": "Accises non calculées : les impôts indirects sont la TVA plus les droits de douane.",
+        "warning.behaviour": ("Dépenses TTC fixes : une réforme des impôts indirects ne change ni les prix ni les "
+                              "quantités ; la réforme s'applique à partir de {year}."),
+        "warning.override": "Rail légal : « {label} » classé en {legal} pour la {tax} (TaxeIneq : {expected}).",
+        "warning.convention": "Rail de réplication : {parameter} = {value} (droit : {legal_value}).",
+        "warning.fallback": ("Repli conventionnel (pas du droit) : {parameter} reçoit la valeur de {fallback} ; "
+                             "une réforme de {fallback} ne s'y propage pas."),
         "aggregate.value_added_tax": "TVA",
         "aggregate.droits_douane": "Droits de douane",
         "aggregate.indirect_taxes": "Impôts indirects",
@@ -369,6 +392,22 @@ _TEXTS = {
         "concept.final_income": "Revenu final",
     },
     "en": {
+        "variant.reference": "Legal rail (applicable law)",
+        "variant.taxeineq": "TaxeIneq replication rail",
+        "section.vat": "VAT",
+        "section.customs": "Customs duties",
+        "section.income_tax": "Personal income tax",
+        "section.cgu": "Single global contribution (CGU)",
+        "warning.data": ("TaxeIneq harmonised data {year}, not calibrated: survey amounts, in {year} FCFA. "
+                         "No numerical oracle: results are development findings."),
+        "warning.poverty": "No poverty line: the poverty headcount is not computed.",
+        "warning.excises": "Excises not computed: indirect taxes are VAT plus customs duties.",
+        "warning.behaviour": ("Fixed tax-inclusive spending: an indirect-tax reform changes neither prices nor "
+                              "quantities; the reform applies from {year} on."),
+        "warning.override": "Legal rail: “{label}” classified as {legal} for {tax} (TaxeIneq: {expected}).",
+        "warning.convention": "Replication rail: {parameter} = {value} (law: {legal_value}).",
+        "warning.fallback": ("Conventional fallback (not law): {parameter} takes the value of {fallback}; "
+                             "a reform of {fallback} does not reach it."),
         "aggregate.value_added_tax": "VAT",
         "aggregate.droits_douane": "Customs duties",
         "aggregate.indirect_taxes": "Indirect taxes",
@@ -428,6 +467,13 @@ class TaxeIneqCountry(Country):
     weights = {"household": "household_weight", "person": "person_weight"}  # noqa: RUF012 (contrat Country)
     household_entity = "household"
     people_variable = "number_of_people_per_household"
+    # Interface générique (openfisca-policy-app >= 0.2) : variantes et paramètres proposés à l'édition.
+    variants = VARIANTS
+    # Sections communes (impôts indirects) ; chaque pays ajoute ses impôts directs.
+    parameter_sections = (
+        ParameterSection("section.vat", (f"{TAX_PARAMETERS}.tva",)),
+        ParameterSection("section.customs", (f"{TAX_PARAMETERS}.droits_douane",)),
+    )
 
     # Replis conventionnels des catégories absentes à la date simulée (voir ConventionalFallback).
     conventional_fallbacks: tuple[ConventionalFallback, ...] = ()
@@ -472,6 +518,19 @@ class TaxeIneqCountry(Country):
 
     def conventions(self, options=None) -> tuple[ParameterConvention | ScaleTypeConvention, ...]:
         return self.replication_conventions if self.variant(options) == "taxeineq" else ()
+
+    def warnings(self, options, language=None) -> list[str]:
+        """Limites de la base et conventions de la variante, affichées par l'interface générique."""
+        year = self.year(options)
+        out = [self.label(key, language, year=year)
+               for key in ("warning.data", "warning.poverty", "warning.excises", "warning.behaviour")]
+        out += [self.label("warning.override", language, label=o.label, legal=o.legal, tax=o.tax.upper(),
+                           expected=o.expected) for o in self.overrides(options)]
+        out += [self.label("warning.convention", language, parameter=c.parameter, value=c.value,
+                           legal_value=c.legal_value) for c in self.conventions(options)]
+        out += [self.label("warning.fallback", language, parameter=f.parameter, fallback=f.fallback)
+                for f in self.conventional_fallbacks]
+        return out
 
     def cache_content(self, options, changes: dict[str, float]) -> dict:
         """Clé de cache du moteur, plus les reclassements de la variante (un changement de
@@ -552,6 +611,11 @@ class Senegal(TaxeIneqCountry):
     legislation_country = "senegal"
     iso = "SEN"
     catalog = _catalog("Sénégal", "Senegal")
+    parameter_sections = TaxeIneqCountry.parameter_sections + (
+        ParameterSection("section.income_tax", (
+            "prelevements_obligatoires.impots_directs.bareme_impot_progressif",
+            "prelevements_obligatoires.impots_directs.abattement_proportionnel")),
+    )
     # Décision du 13/12/2026 : rail légal à 18 %, rail TaxeIneq à 10 % (variante « taxeineq »).
     classification_overrides = (
         ClassificationOverride(
@@ -601,6 +665,10 @@ class Mali(TaxeIneqCountry):
     legislation_country = "mali"
     iso = "MLI"
     catalog = _catalog("Mali", "Mali")
+    parameter_sections = TaxeIneqCountry.parameter_sections + (
+        ParameterSection("section.income_tax", (
+            "prelevements_obligatoires.impots_directs.impot_traitement_salaire",)),
+    )
     # Valeurs retenues le 13/12/2026, conventionnelles : en 2011, TVA à 18 % sans taux réduit
     # obligatoire (OMC WT/TPR/S/236, § 70) ; TEC UEMOA à 4 bandes, sans bande à 35 % (§ 61).
     conventional_fallbacks = (
