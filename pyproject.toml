@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openfisca-ceq-afrique-ouest"
-version = "0.1.0"
+version = "0.2.0"
 description = "Études CEQ d'incidence fiscale pour l'Afrique de l'Ouest (Sénégal, Mali, Côte d'Ivoire), appuyées sur le cœur openfisca-ceq."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.11"
 dependencies = [
-    "OpenFisca-CEQ >=2.0.0",
-    "OpenFisca-Survey-Manager >=6.5.0,<7.0",  # 6.5 : chemins policy.* (statshelpers, scenarios)
+    "OpenFisca-CEQ >=3.0,<4",  # 3.0 : OpenFisca-Policy remplace OpenFisca-Survey-Manager (aucune API ne change)
+    "OpenFisca-Policy >=7.0.0,<8",  # 7.0 : scission de Survey-Manager (statshelpers, scenarios.abstract_scenario) ; apporte OpenFisca-Data-Manager
     "OpenFisca-Core >=44.0.0,<45.0",
     "numexpr",
     "openpyxl",
@@ -23,10 +23,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Adaptateur pays de l'app multi-pays (openfisca_ceq_afrique_ouest.app) ; openfisca-policy-app n'est pas
-# publié sur PyPI : source git (exige openfisca-ceq >= 2.2, statistiques sur tableaux) ; extra [shiny] :
-# interface générique openfisca_policy_app.shiny (tag v0.3.0).
+# publié sur PyPI : source git (0.4.0 : exige openfisca-ceq >= 3.0 ; 0.2 : openfisca-ceq >= 2.2, statistiques sur
+# tableaux) ; extra [shiny] : interface générique openfisca_policy_app.shiny (tag v0.4.0, TODO tag à créer).
 app = [
-    "openfisca-policy-app[shiny] @ git+https://github.com/public-policy-labs/openfisca-policy-app@v0.3.0",
+    "openfisca-policy-app[shiny] @ git+https://github.com/public-policy-labs/openfisca-policy-app@v0.4.0",
 ]
 # Systèmes socio-fiscaux pays publiés sur PyPI et compatibles openfisca-core 43-44.
 # Sénégal : >= 0.18 (modèle de la branche ceq porté sur master, droit corrigé, barèmes CGU en montant de la
@@ -57,6 +57,17 @@ docs = [
     "mkdocstrings[python] >=0.24",
     "mkdocs-jupyter",
 ]
+
+[tool.uv]
+# OpenFisca-Data-Manager n'est pas importé directement (il arrive par OpenFisca-Policy) : déclaré en contrainte
+# pour que la source git ci-dessous s'applique à cette dépendance transitive.
+constraint-dependencies = ["openfisca-data-manager >=7.0.0,<8"]
+
+[tool.uv.sources]
+# Tant que Data-Manager, Policy et openfisca-ceq 3 ne sont pas sur PyPI (utilisé par uv seulement, absent des métadonnées publiées).
+openfisca-policy = { git = "https://github.com/openfisca/openfisca-policy.git", branch = "main" }
+openfisca-data-manager = { git = "https://github.com/openfisca/openfisca-data-manager.git", branch = "main" }
+openfisca-ceq = { git = "https://github.com/openfisca/openfisca-ceq.git", branch = "openfisca-policy-3.0" }  # TODO : retirer une fois openfisca-ceq 3.0 publié sur PyPI
 
 [project.entry-points."openfisca_policy_app.countries"]
 senegal = "openfisca_ceq_afrique_ouest.app:COUNTRY"

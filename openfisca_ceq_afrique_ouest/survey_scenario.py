@@ -6,7 +6,7 @@ from scipy.optimize import fsolve
 from openfisca_core import periods
 from openfisca_core.model_api import Variable, where, YEAR
 
-from openfisca_survey_manager.policy.scenarios.abstract_scenario import AbstractSurveyScenario
+from openfisca_policy.scenarios.abstract_scenario import AbstractSurveyScenario
 from openfisca_ceq_afrique_ouest.ceq_framework import ceq
 from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
     add_coicop_item_to_tax_benefit_system,
