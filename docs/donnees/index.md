@@ -84,7 +84,8 @@ poids vaut 16 037 438,6 contre 16 042 084 (−0,03 %).
   par rapport à l'ancien chef. Personnes désignées : 130 femmes et 18 hommes, âge médian 40 ans, dont
   5 mineurs (ménages de 1 à 5 personnes).
 - **Trace** : `Mali.population_adjustments` et `Mali.population_exclusions`
-  (`openfisca_ceq_afrique_ouest/app.py`), repris dans `Scenario.extra`. Les effectifs sont vérifiés par
-  `tests/test_mali_app_donnees.py`, la règle par `tests/test_personne_de_reference.py`.
+  (`public_policy_lab_mali/app.py` du dépôt public-policy-labs/mali depuis le 16/12/2026), repris dans
+  `Scenario.extra`. Les effectifs sont vérifiés par `test_mali_app_donnees.py` (même dépôt), la règle par
+  `tests/test_personne_de_reference.py` (ici).
 - **Option écartée** : reprendre le chef d'un autre passage réintroduirait des personnes décédées ou
   parties, avec les revenus d'un autre trimestre.

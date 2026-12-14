@@ -1,16 +1,25 @@
-# Adaptateur Sénégal pour l'app multi-pays (`openfisca-policy-app`)
+# Adaptateurs TaxeIneq pour l'app multi-pays (`openfisca-policy-app`)
 
-`openfisca_ceq_afrique_ouest.app:COUNTRY` remplit le contrat `Country` d'[openfisca-policy-app](https://github.com/public-policy-labs/openfisca-policy-app) (0.3, extra `[shiny]`). Il est enregistré sous le nom `senegal` dans le groupe de points d'entrée `openfisca_policy_app.countries`.
+`openfisca_ceq_afrique_ouest.app` porte le cœur commun des adaptateurs TaxeIneq : la classe `TaxeIneqCountry`, qui remplit le contrat `Country` d'[openfisca-policy-app](https://github.com/public-policy-labs/openfisca-policy-app) (0.3, extra `[shiny]`), les conventions de réplication (`ParameterConvention`, `ScaleTypeConvention`), les reclassements (`ClassificationOverride`) et les ajustements de population. Installation : `pip install -e ".[app]"`.
 
-Installation : `pip install -e ".[app,senegal]"` (`openfisca-senegal >= 0.18`, PyPI ; voir `validation-notebooks.md`).
+Depuis le 16/12/2026, les classes pays et leurs points d'entrée (groupe `openfisca_policy_app.countries`) vivent dans un dépôt par pays :
+
+| Pays | Dépôt | Module | Point d'entrée |
+|---|---|---|---|
+| Sénégal | [public-policy-labs/senegal](https://github.com/public-policy-labs/senegal) | `public_policy_lab_senegal.app:COUNTRY` | `senegal` |
+| Mali | [public-policy-labs/mali](https://github.com/public-policy-labs/mali) | `public_policy_lab_mali.app:COUNTRY` | `mali` |
+
+La Côte d'Ivoire n'a pas encore d'adaptateur. Ce dépôt ne déclare plus de point d'entrée : un pays n'est enregistré qu'une fois.
 
 ```python
 from openfisca_policy_app.engine import simulate
-from openfisca_ceq_afrique_ouest.app import COUNTRY, VAT_RATE
+from public_policy_lab_senegal.app import COUNTRY
 
-result = simulate(COUNTRY, changes={VAT_RATE: 0.20})   # TVA à 20 % au lieu de 18 % dès 2011
+result = simulate(COUNTRY, changes={COUNTRY.vat_rate: 0.20})   # TVA à 20 % au lieu de 18 % dès 2011
 result.aggregates_table("fr"); result.inequality_table("fr")
 ```
+
+`COUNTRY.vat_rate` vaut `prelevements_obligatoires.impots_indirects.tva.taux_normal`.
 
 Interface web générique (policy-app 0.3) : `POLICY_APP_COUNTRY=senegal python -m openfisca_policy_app.shiny --port 8766`
 (`mali` pour le Mali). L'adaptateur fournit trois crochets facultatifs du contrat :
@@ -38,11 +47,4 @@ Les valeurs éditables affichées sont celles du rail par défaut.
 
 ## Tests
 
-- `tests/test_senegal_app.py` (sans données, tourne en CI) : registre, catalogue fr/en, variables déclarées, réforme de TVA sur les paramètres, clé de cache.
-- `tests/test_senegal_app_donnees.py` (données locales, ignoré en CI), qui vérifie :
-  - la population ;
-  - les Gini compris entre 0 et 1 ;
-  - la référence sans réforme ;
-  - les effets de la TVA à 20 % : TVA en hausse de moins de 9,3 %, agrégats directs inchangés ;
-  - l'égalité des agrégats avec le scénario natif d'openfisca-survey-manager ;
-  - l'export JSON.
+Les tests de chaque pays (sans données en CI ; sur données en local, ignorés en CI) sont dans son dépôt : `public_policy_lab_senegal/tests/test_senegal_app.py` et `test_senegal_app_donnees.py`, `public_policy_lab_mali/tests/test_mali_app.py` et `test_mali_app_donnees.py`. Le test sur données du Sénégal vérifie notamment la population, les Gini entre 0 et 1, les effets d'une TVA à 20 % (TVA en hausse de moins de 9,3 %, agrégats directs inchangés), l'égalité des agrégats avec le scénario natif d'openfisca-survey-manager et l'export JSON.

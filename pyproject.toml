@@ -58,10 +58,6 @@ docs = [
     "mkdocs-jupyter",
 ]
 
-[project.entry-points."openfisca_policy_app.countries"]
-senegal = "openfisca_ceq_afrique_ouest.app:COUNTRY"
-mali = "openfisca_ceq_afrique_ouest.app:MALI"
-
 [tool.setuptools.packages.find]
 include = ["openfisca_ceq_afrique_ouest*"]
 
