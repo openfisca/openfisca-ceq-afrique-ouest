@@ -1,6 +1,6 @@
 # Adaptateur Sénégal pour l'app multi-pays (`openfisca-policy-app`)
 
-`openfisca_ceq_afrique_ouest.app:COUNTRY` remplit le contrat `Country` d'[openfisca-policy-app](https://github.com/benjello/openfisca-policy-app) (v0.1.1). Il est enregistré sous le nom `senegal` dans le groupe de points d'entrée `openfisca_policy_app.countries`.
+`openfisca_ceq_afrique_ouest.app:COUNTRY` remplit le contrat `Country` d'[openfisca-policy-app](https://github.com/benjello/openfisca-policy-app) (0.2, extra `[shiny]`). Il est enregistré sous le nom `senegal` dans le groupe de points d'entrée `openfisca_policy_app.countries`.
 
 Installation : `pip install -e ".[app,senegal]"` (`openfisca-senegal >= 0.18`, PyPI ; voir `validation-notebooks.md`).
 
@@ -11,6 +11,14 @@ from openfisca_ceq_afrique_ouest.app import COUNTRY, VAT_RATE
 result = simulate(COUNTRY, changes={VAT_RATE: 0.20})   # TVA à 20 % au lieu de 18 % dès 2011
 result.aggregates_table("fr"); result.inequality_table("fr")
 ```
+
+Interface web générique (policy-app 0.2) : `POLICY_APP_COUNTRY=senegal python -m openfisca_policy_app.shiny --port 8766`
+(`mali` pour le Mali). L'adaptateur fournit trois crochets facultatifs du contrat :
+- `variants` : les deux rails, `reference` et `taxeineq` ;
+- `parameter_sections` : les taux de TVA et les paramètres éditables, regroupés par section ;
+- `warnings` : les replis conventionnels et les limites du rail choisi.
+
+Les valeurs éditables affichées sont celles du rail par défaut.
 
 ## Base et limites (v0, mise au point)
 

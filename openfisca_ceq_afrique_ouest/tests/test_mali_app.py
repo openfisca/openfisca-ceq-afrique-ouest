@@ -94,3 +94,15 @@ def test_ajustements_et_exclusions_documentes():
     (exclusion,) = MALI.population_exclusions
     assert (exclusion.households, exclusion.persons) == (0, 23)
     assert exclusion.to_dict()["status"] == "retrait documenté, non corrigé"
+
+
+def test_parameter_sections_exist_in_the_mali_system():
+    """Les sections de l'interface générique nomment des paramètres du système malien (sans données)."""
+    from openfisca_policy_app.engine import parameter_node
+
+    from openfisca_ceq_afrique_ouest.app import MALI
+
+    system = MALI.legislation_system()
+    for section in MALI.parameter_sections:
+        for path in section.parameters:
+            parameter_node(system.parameters, path)
