@@ -16,10 +16,6 @@ jobs:
       - name: Environnement
         run: |
           uv venv -p 3.11
-          # Data-Manager, Policy et openfisca-ceq 3 ne sont pas encore sur PyPI : branches git (openfisca-ceq : branche openfisca-policy-3.0).
-          uv pip install -e ".[dev,app,senegal,mali,cote-d-ivoire]" \
-            "openfisca-data-manager @ git+https://github.com/openfisca/openfisca-data-manager.git@main" \
-            "openfisca-policy @ git+https://github.com/openfisca/openfisca-policy.git@main" \
-            "openfisca-ceq @ git+https://github.com/openfisca/openfisca-ceq.git@openfisca-policy-3.0"
+          uv pip install -e ".[dev,app,senegal,mali,cote-d-ivoire]"
       - name: Tests
         run: uv run --no-sync pytest -q -rs openfisca_ceq_afrique_ouest/tests
