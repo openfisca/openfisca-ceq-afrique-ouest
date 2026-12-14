@@ -8,8 +8,9 @@ Depuis le 16/12/2026, les classes pays et leurs points d'entrée (groupe `openfi
 |---|---|---|---|
 | Sénégal | [public-policy-labs/senegal](https://github.com/public-policy-labs/senegal) | `public_policy_lab_senegal.app:COUNTRY` | `senegal` |
 | Mali | [public-policy-labs/mali](https://github.com/public-policy-labs/mali) | `public_policy_lab_mali.app:COUNTRY` | `mali` |
+| Côte d'Ivoire | [public-policy-labs/cote-divoire](https://github.com/public-policy-labs/cote-divoire) | `public_policy_lab_cote_divoire.app:COUNTRY` | `cote-divoire` |
 
-La Côte d'Ivoire n'a pas encore d'adaptateur. Ce dépôt ne déclare plus de point d'entrée : un pays n'est enregistré qu'une fois.
+La Côte d'Ivoire (16/12/2026) simule l'enquête TaxeIneq 2014 (`survey_year = 2014`). Ce dépôt ne déclare plus de point d'entrée : un pays n'est enregistré qu'une fois.
 
 ```python
 from openfisca_policy_app.engine import simulate
