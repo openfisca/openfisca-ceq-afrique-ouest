@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openfisca-ceq-afrique-ouest"
-version = "0.2.0"
+version = "0.3.0"
 description = "Études CEQ d'incidence fiscale pour l'Afrique de l'Ouest (Sénégal, Mali, Côte d'Ivoire), appuyées sur le cœur openfisca-ceq."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
@@ -23,23 +23,24 @@ dependencies = [
 
 [project.optional-dependencies]
 # Adaptateur pays de l'app multi-pays (openfisca_ceq_afrique_ouest.app) ; openfisca-policy-app n'est pas
-# publié sur PyPI : source git (0.8.2 : interface seulement depuis 0.4.0 — panneaux installés, calcul de fond, crochet extra_panels, origine barrée, charte des graphes ; moteur et contrat inchangés ; 0.4.0 : exige openfisca-ceq >= 3.0 ; 0.2 : openfisca-ceq >= 2.2, statistiques sur
-# tableaux) ; extra [shiny] : interface générique openfisca_policy_app.shiny (tag v0.8.2).
+# publié sur PyPI : source git (0.9.0 : contrat et panneau Cas types, implémentés par TaxeIneqCountry ; 0.8.2 : interface seulement depuis 0.4.0 — panneaux installés, calcul de fond, crochet extra_panels, origine barrée, charte des graphes ; moteur et contrat inchangés ; 0.4.0 : exige openfisca-ceq >= 3.0 ; 0.2 : openfisca-ceq >= 2.2, statistiques sur
+# tableaux) ; extra [shiny] : interface générique openfisca_policy_app.shiny (tag v0.9.0).
 app = [
-    "openfisca-policy-app[shiny] @ git+https://github.com/public-policy-labs/openfisca-policy-app@v0.8.2",
+    "openfisca-policy-app[shiny] @ git+https://github.com/public-policy-labs/openfisca-policy-app@v0.9.0",
 ]
 # Systèmes socio-fiscaux pays publiés sur PyPI et compatibles openfisca-core 43-44.
 # Sénégal : >= 0.18 (modèle de la branche ceq porté sur master, droit corrigé, barèmes CGU en montant de la
 # tranche atteinte) ; le rail de réplication TaxeIneq remet les valeurs de la branche ceq (ParameterConvention,
-# ScaleTypeConvention, openfisca_ceq_afrique_ouest.app).
+# ScaleTypeConvention, openfisca_ceq_afrique_ouest.app). Cas types : SMIG et cas canoniques des paquets pays
+# (Sénégal >= 0.20, Mali >= 2.5, Côte d'Ivoire >= 1.8).
 senegal = [
-    "openfisca-senegal >=0.18",
+    "openfisca-senegal >=0.20",
 ]
 mali = [
-    "openfisca-mali >=2.4",
+    "openfisca-mali >=2.5",
 ]
 cote-d-ivoire = [
-    "openfisca-cote-d-ivoire >=1.7",
+    "openfisca-cote-d-ivoire >=1.8",
 ]
 notebooks = [
     "papermill",
