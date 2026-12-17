@@ -3,7 +3,7 @@
 Les cas canoniques sont ceux du paquet pays (``openfisca_<pays>.cas_types`` : ``definitions()``,
 ``situation(nom, annee, tax_benefit_system, **modifications)``, ``smig_mensuel``, ``valider``), qui partagent
 un schéma : ``salaires_smig`` (personne de référence, conjoint éventuel), ``pension_smig``, ``nombre_enfants``,
-``statut`` (hors couple), plus des booléens propres au pays (Sénégal : ``cadre``).
+``statut`` (hors couple), plus des booléens propres au pays (Sénégal : ``cadre`` ; Mali : aucun, ni ``statut``).
 
 Cascade (montants annuels du ménage, FCFA), calculée en une simulation de N ménages (un par point de la grille)
 avec le système de référence de la variante (législation, cadre CEQ, conventions du rail) :
@@ -40,6 +40,7 @@ class CountryCases:
 
     module: str
     flags: tuple[tuple[str, str, str], ...] = ()
+    status: bool = True  # champ « statut » proposé (sans effet sur l'impôt du pays : False)
 
 
 CASES = {
@@ -48,6 +49,8 @@ CASES = {
         (("cadre", "Personne de référence cadre (régime des cadres de l'IPRES)",
           "Reference person is an executive (IPRES executives' scheme)"),),
     ),
+    # Mali : ni booléen propre, ni effet du statut (célibataire, veuf et divorcé ont la même réduction).
+    "mali": CountryCases("openfisca_mali.cas_types", status=False),
 }
 
 TEXTS = {

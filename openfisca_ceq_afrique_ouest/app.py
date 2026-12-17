@@ -32,7 +32,8 @@ Limites (v0, mise au point) :
   fixes (pas de répercussion sur les prix ni sur les quantités).
 
 Cas types (contrat d'openfisca-policy-app >= 0.9) : :mod:`openfisca_ceq_afrique_ouest.typical_households` ; actifs
-pour un pays dont le paquet a un module ``cas_types`` (Sénégal : openfisca-senegal >= 0.20), désactivés sinon
+pour un pays dont le paquet a un module ``cas_types`` (Sénégal : openfisca-senegal >= 0.20 ; Mali :
+openfisca-mali >= 2.5), désactivés sinon
 (l'onglet ne s'affiche pas).
 
 Le module s'importe sans données ni package pays (le registre du moteur le charge) ; les données ne
@@ -645,9 +646,10 @@ class TaxeIneqCountry(Country):
             Field("conjoint_smig", label("conjoint_smig"), "number", 0.0, min=0, max=50, step=0.5),
             Field("nombre_enfants", label("nombre_enfants"), "integer", 0, min=0, max=12),
             Field("pension_smig", label("pension_smig"), "number", 0.0, min=0, max=50, step=0.5),
-            Field("statut", label("statut"), "select", "celibataire",
-                  choices={s: self.label(f"typical.status.{s}", language) for s in typical.STATUSES}),
         )
+        if typical.CASES[self.legislation_country].status:
+            fields += (Field("statut", label("statut"), "select", "celibataire",
+                             choices={s: self.label(f"typical.status.{s}", language) for s in typical.STATUSES}),)
         flags = tuple(Field(key, fr if language != "en" else en, "checkbox", False) for key, fr, en in self._flags)
         return fields + flags
 

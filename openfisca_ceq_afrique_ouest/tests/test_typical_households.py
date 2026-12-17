@@ -109,3 +109,49 @@ def test_senegal_custom_household(senegal):
         country.typical_household({"couple": False, "nombre_enfants": -1}, options)
     household = country.typical_household({"couple": True, "conjoint_smig": 1, "nombre_enfants": 3}, options)
     assert household.values["couple"] and household.values["nombre_enfants"] == 3
+
+
+# --- Mali, sur données -----------------------------------------------------------------------------------------
+
+reason_mali = missing_data("mali") or missing_package("mali")
+
+
+@pytest.fixture(scope="module")
+def mali():
+    if reason_mali:
+        pytest.skip(reason_mali)
+    pytest.importorskip("openfisca_mali.cas_types")
+    engine = pytest.importorskip("openfisca_policy_app.engine.typical_households")
+    # adaptateur du lab (replis conventionnels : droits de douane avant 2015, TVA réduite avant 2012)
+    lab = pytest.importorskip("public_policy_lab_mali.app")
+    country = lab.Mali()
+    return country, engine, country.default_options()
+
+
+def test_mali_fields_without_status(mali):
+    country, _, _ = mali
+    keys = [field.key for field in country.typical_household_fields("fr")]
+    assert keys == ["couple", "conjoint_smig", "nombre_enfants", "pension_smig"]
+
+
+@pytest.mark.parametrize("reading", typical.READINGS)
+def test_mali_grid(mali, reading):
+    country, engine, options = mali
+    assert engine.supported(country)
+    axis = engine.wage_axis(country, options, "fr")
+    assert axis.reference == 28_460
+    for household in country.typical_households(options, "fr").values():
+        cascades = engine.grid_cascades(country, household, engine.wage_grid(axis.base, 10), options, reading,
+                                        language="fr")
+        assert len(cascades) == engine.N_POINTS
+
+
+def test_mali_disposable_income_is_ceq(mali):
+    country, engine, options = mali
+    household = country.typical_households(options, "fr")["couple_2_enfants"]
+    steps = engine.grid_cascades(country, household, [household.wage], options, "ceq")[0]
+    amounts = {s["key"]: s["amount"] for s in steps}
+    # à la main (openfisca-mali, tests/test_cas_types.py) : 1 024 560 − 68 236 − 57 436
+    assert amounts["gross"] + amounts["employee_contributions"] + amounts["income_tax"] == pytest.approx(
+        898_888, abs=2)
+    assert -0.3 < amounts["vat"] / 898_888 < 0
