@@ -3,7 +3,9 @@
 Les cas canoniques sont ceux du paquet pays (``openfisca_<pays>.cas_types`` : ``definitions()``,
 ``situation(nom, annee, tax_benefit_system, **modifications)``, ``smig_mensuel``, ``valider``), qui partagent
 un schéma : ``salaires_smig`` (personne de référence, conjoint éventuel), ``pension_smig``, ``nombre_enfants``,
-``statut`` (hors couple), plus des booléens propres au pays (Sénégal : ``cadre`` ; Mali : aucun, ni ``statut``).
+``statut`` (hors couple), plus des booléens propres au pays (Sénégal : ``cadre`` ; Mali et Côte d'Ivoire :
+aucun). Les valeurs du statut sont propres au pays (Mali : pas de statut ; Côte d'Ivoire : ``celibataire``
+ou ``veuf``).
 
 Cascade (montants annuels du ménage, FCFA), calculée en une simulation de N ménages (un par point de la grille)
 avec le système de référence de la variante (législation, cadre CEQ, conventions du rail) :
@@ -40,7 +42,7 @@ class CountryCases:
 
     module: str
     flags: tuple[tuple[str, str, str], ...] = ()
-    status: bool = True  # champ « statut » proposé (sans effet sur l'impôt du pays : False)
+    statuses: tuple[str, ...] = STATUSES  # valeurs du champ « statut » (vide : champ absent, sans effet)
 
 
 CASES = {
@@ -50,7 +52,9 @@ CASES = {
           "Reference person is an executive (IPRES executives' scheme)"),),
     ),
     # Mali : ni booléen propre, ni effet du statut (célibataire, veuf et divorcé ont la même réduction).
-    "mali": CountryCases("openfisca_mali.cas_types", status=False),
+    "mali": CountryCases("openfisca_mali.cas_types", statuses=()),
+    # Côte d'Ivoire : un divorcé a les parts d'un célibataire, un veuf avec enfants celles d'un couple marié.
+    "cote_d_ivoire": CountryCases("openfisca_cote_d_ivoire.cas_types", statuses=("celibataire", "veuf")),
 }
 
 TEXTS = {
@@ -68,6 +72,7 @@ TEXTS = {
         "typical.field.statut": "Statut (hors couple)",
         "typical.status.celibataire": "Célibataire",
         "typical.status.veuf_divorce": "Veuf ou divorcé",
+        "typical.status.veuf": "Veuf ou veuve",
         "typical.step.labour_cost": "Coût du travail et pensions",
         "typical.step.employer_contributions": "− Cotisations employeur",
         "typical.step.employer_pensions": "− Retraite (employeur)",
@@ -109,6 +114,7 @@ TEXTS = {
         "typical.field.statut": "Status (single adult)",
         "typical.status.celibataire": "Single",
         "typical.status.veuf_divorce": "Widowed or divorced",
+        "typical.status.veuf": "Widowed",
         "typical.step.labour_cost": "Labour cost and pensions",
         "typical.step.employer_contributions": "− Employer contributions",
         "typical.step.employer_pensions": "− Pensions (employer)",

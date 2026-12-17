@@ -155,3 +155,49 @@ def test_mali_disposable_income_is_ceq(mali):
     assert amounts["gross"] + amounts["employee_contributions"] + amounts["income_tax"] == pytest.approx(
         898_888, abs=2)
     assert -0.3 < amounts["vat"] / 898_888 < 0
+
+
+# --- Côte d'Ivoire, sur données --------------------------------------------------------------------------------
+
+reason_civ = missing_data("cote_d_ivoire") or missing_package("cote_d_ivoire")
+
+
+@pytest.fixture(scope="module")
+def cote_d_ivoire():
+    if reason_civ:
+        pytest.skip(reason_civ)
+    pytest.importorskip("openfisca_cote_d_ivoire.cas_types")
+    engine = pytest.importorskip("openfisca_policy_app.engine.typical_households")
+    lab = pytest.importorskip("public_policy_lab_cote_divoire.app")
+    country = lab.CoteDIvoire()
+    return country, engine, country.default_options()
+
+
+def test_cote_d_ivoire_status_choices(cote_d_ivoire):
+    country, _, _ = cote_d_ivoire
+    status = next(field for field in country.typical_household_fields("fr") if field.key == "statut")
+    assert list(status.choices) == ["celibataire", "veuf"]
+
+
+@pytest.mark.parametrize("reading", typical.READINGS)
+def test_cote_d_ivoire_grid(cote_d_ivoire, reading):
+    country, engine, options = cote_d_ivoire
+    assert engine.supported(country)
+    axis = engine.wage_axis(country, options, "fr")
+    assert axis.reference == 60_000
+    for household in country.typical_households(options, "fr").values():
+        cascades = engine.grid_cascades(country, household, engine.wage_grid(axis.base, 10), options, reading,
+                                        language="fr")
+        assert len(cascades) == engine.N_POINTS
+
+
+def test_cote_d_ivoire_disposable_income_is_ceq(cote_d_ivoire):
+    country, engine, options = cote_d_ivoire
+    household = country.typical_households(options, "fr")["couple_2_enfants"]
+    steps = engine.grid_cascades(country, household, [household.wage], options, "ceq")[0]
+    amounts = {s["key"]: s["amount"] for s in steps}
+    # à la main (openfisca-cote-d-ivoire, tests/test_cas_types.py) : 2 160 000 − 136 080 (CNPS) − 96 664
+    # (IGR, IS et CN)
+    assert amounts["gross"] + amounts["employee_contributions"] + amounts["income_tax"] == pytest.approx(
+        1_927_256, abs=2)
+    assert -0.3 < amounts["vat"] / 1_927_256 < 0
