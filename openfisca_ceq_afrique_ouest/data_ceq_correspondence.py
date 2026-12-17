@@ -84,7 +84,7 @@ other_model_by_harmonized_person_variable = {
     "cov_i_secteur_activite": "secteur_activite",
     "cov_i_secteur_calage": "secteur_calage",
     "cov_i_secteur_publique_prive": "secteur_public",
-    # "cov_i_sexe": "sexe",
+    "cov_i_sexe": "homme",
     "cov_i_statut_matrimonial": "statut_marital",
     "cov_i_type_ecole": "eleve_enseignement_public",
     "cov_m_urbain_rural": "urbain",

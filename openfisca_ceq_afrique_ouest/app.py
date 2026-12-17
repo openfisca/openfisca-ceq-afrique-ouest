@@ -31,6 +31,11 @@ Limites (v0, mise au point) :
 - la réforme s'applique aux paramètres à partir de l'année simulée (2011) ; les dépenses sont TTC et
   fixes (pas de répercussion sur les prix ni sur les quantités).
 
+Cas types (contrat d'openfisca-policy-app >= 0.9) : :mod:`openfisca_ceq_afrique_ouest.typical_households` ; actifs
+pour un pays dont le paquet a un module ``cas_types`` (Sénégal : openfisca-senegal >= 0.20 ; Mali :
+openfisca-mali >= 2.5 ; Côte d'Ivoire : openfisca-cote-d-ivoire >= 1.8), désactivés sinon
+(l'onglet ne s'affiche pas).
+
 Le module s'importe sans données ni package pays (le registre du moteur le charge) ; les données ne
 sont lues que par :meth:`TaxeIneqCountry.reference_system`, :meth:`TaxeIneqCountry.build_scenario` et
 :meth:`TaxeIneqCountry.data_fingerprint`.
@@ -63,6 +68,21 @@ except ImportError:  # 0.1.x : pas d'interface, sections ignorées
 
     ParameterSection = namedtuple("ParameterSection", "label parameters")
 from openfisca_policy_app.engine.country import BASELINE, REFORM
+
+try:  # openfisca-policy-app >= 0.9 (contrat Cas types)
+    from openfisca_policy_app.engine.typical_households import (
+        Field,
+        Step,
+        TypicalHousehold,
+        WageAxis,
+    )
+except ImportError:  # pas de panneau Cas types : les méthodes du contrat sont désactivées
+    Field = Step = TypicalHousehold = WageAxis = None
+
+from openfisca_ceq_afrique_ouest import typical_households as typical
+
+TYPICAL_METHODS = ("typical_households", "typical_household_fields", "typical_household", "typical_cascades",
+                   "typical_wage", "typical_readings")
 
 SURVEY_YEAR = 2011
 
@@ -432,8 +452,8 @@ _TEXTS = {
 
 def _catalog(name_fr: str, name_en: str) -> Catalog:
     return Catalog({
-        "fr": {"country.name": name_fr, **_TEXTS["fr"]},
-        "en": {"country.name": name_en, **_TEXTS["en"]},
+        "fr": {"country.name": name_fr, **_TEXTS["fr"], **typical.TEXTS["fr"]},
+        "en": {"country.name": name_en, **_TEXTS["en"], **typical.TEXTS["en"]},
     })
 
 
@@ -493,6 +513,12 @@ class TaxeIneqCountry(Country):
         self._reference_systems = {}
         self._fingerprint = None
         self.applied_fallbacks: list[ConventionalFallback] = []
+        self._typical_tables = {}
+        self._country_system = None
+        self._cases = typical.cases_module(self.legislation_country) if Step is not None else None
+        if self._cases is None:  # pas de cas types : l'onglet ne s'affiche pas (contrat non rempli)
+            for method in TYPICAL_METHODS:
+                setattr(self, method, None)
 
     # --- systèmes ---------------------------------------------------------------------------------
 
@@ -587,6 +613,118 @@ class TaxeIneqCountry(Country):
                                        for adjustment in self.population_adjustments],
         }
         return Scenario(simulations=simulations, period=str(year), native=native, extra=extra)
+
+    # --- cas types (contrat d'openfisca-policy-app >= 0.9, voir typical_households) ---------------------
+
+    @property
+    def _flags(self):
+        return typical.CASES[self.legislation_country].flags
+
+    def _smig(self, options) -> float:
+        """SMIG mensuel du paquet pays au 1er janvier de l'année simulée."""
+        if self._country_system is None:
+            from openfisca_ceq_afrique_ouest.survey_scenario import (
+                country_tax_benefit_system_class,
+            )
+
+            self._country_system = country_tax_benefit_system_class(self.legislation_country)()
+        return self._cases.smig_mensuel(self._country_system, self.year(options))
+
+    def typical_households(self, options, language=None) -> dict:
+        smig = self._smig(options)
+        return {name: TypicalHousehold(definition["libelle"],
+                                       typical.values_from_definition(definition, self._flags),
+                                       float(definition["salaires_smig"][0]) * smig)
+                for name, definition in self._cases.definitions().items()}
+
+    def typical_household_fields(self, language=None) -> tuple:
+        def label(key):
+            return self.label(f"typical.field.{key}", language)
+
+        fields = (
+            Field("couple", label("couple"), "checkbox", False),
+            Field("conjoint_smig", label("conjoint_smig"), "number", 0.0, min=0, max=50, step=0.5),
+            Field("nombre_enfants", label("nombre_enfants"), "integer", 0, min=0, max=12),
+            Field("pension_smig", label("pension_smig"), "number", 0.0, min=0, max=50, step=0.5),
+        )
+        statuses = typical.CASES[self.legislation_country].statuses
+        if statuses:
+            fields += (Field("statut", label("statut"), "select", statuses[0],
+                             choices={s: self.label(f"typical.status.{s}", language) for s in statuses}),)
+        flags = tuple(Field(key, fr if language != "en" else en, "checkbox", False) for key, fr, en in self._flags)
+        return fields + flags
+
+    def typical_household(self, values, options):
+        changes = typical.modifications(values, 1.0, self._flags)
+        self._cases.valider("cas personnalisé", {"libelle": "", **changes})  # lève ValueError
+        normalised = typical.values_from_definition(changes, self._flags)
+        return TypicalHousehold("typical.custom_case", normalised, 0.0)
+
+    def typical_wage(self, options):
+        return WageAxis("typical.axis", "typical.unit", reference=self._smig(options),
+                        reference_label="typical.smig", default_max=10)
+
+    def typical_readings(self, language=None) -> dict:
+        return {reading: self.label(f"typical.reading.{reading}", language) for reading in typical.READINGS}
+
+    def _typical_table(self, options, reform=None) -> dict:
+        """Ménages de l'enquête pour l'imputation (simulation de la variante, mise en cache sans réforme)."""
+        year = self.year(options)
+        if reform is not None:
+            scenario = self.build_scenario(options, reform)
+            return typical.survey_table(scenario.simulations[REFORM], str(year))
+        key = (self.variant(options), year)
+        if key not in self._typical_tables:
+            scenario = self.build_scenario(options, None)
+            self._typical_tables[key] = typical.survey_table(scenario.simulations[BASELINE], str(year))
+        return self._typical_tables[key]
+
+    def typical_cascades(self, household, wages, options, reading, reform=None) -> list:
+        from openfisca_core.simulation_builder import SimulationBuilder
+
+        if reading not in typical.READINGS:
+            raise ValueError(f"Lecture inconnue : {reading!r} (attendu : {', '.join(typical.READINGS)}).")
+        year = self.year(options)
+        smig = self._smig(options)
+        system = self.reference_system(options)
+        if reform is not None:
+            system = reform(system)
+        base = next(iter(self._cases.definitions()))
+        situations = [self._cases.situation(base, year, self._country_system,
+                                            **typical.modifications(household.values, wage / smig, self._flags))
+                      for wage in wages]
+        simulation = SimulationBuilder().build_from_entities(system, typical.merged_situation(situations))
+        a = typical.household_amounts(simulation, str(year))
+        values = household.values
+        shares = typical.impute(self._typical_table(options, reform), 1 + bool(values.get("couple")),
+                                int(values.get("nombre_enfants") or 0), True, a["disposable"])
+        imputed = f"typical.imputed.{shares['level']}"
+        cascades = []
+        for i in range(len(wages)):
+            def step(key, amount, measure="relative", **kwargs):
+                return Step(key, f"typical.step.{key}", float(amount), measure, **kwargs)
+
+            employee = (step("employee_pensions", -a["employee_pensions"][i]),
+                        step("employee_health", -a["employee_health"][i]))
+            steps = []
+            if reading == "labour_cost":
+                employer = (step("employer_pensions", -a["employer_pensions"][i]),
+                            step("employer_health", -a["employer_health"][i]),
+                            step("employer_other", -a["employer_other"][i]))
+                steps += [step("labour_cost", a["labour_cost"][i] + a["pensions"][i], "absolute"),
+                          step("employer_contributions", sum(s.amount for s in employer), components=employer),
+                          step("gross", 0.0, "total")]
+            else:
+                steps.append(step("gross", a["gross_wages"][i] + a["pensions"][i], "absolute"))
+            disposable = float(a["disposable"][i])
+            steps += [step("employee_contributions", sum(s.amount for s in employee), components=employee),
+                      step("income_tax", -a["income_tax"][i]),
+                      step("disposable", 0.0, "total"),
+                      step("vat", -shares["vat"][i] * disposable, imputed=imputed),
+                      step("customs", -shares["customs"][i] * disposable, imputed=imputed),
+                      step("consumable", 0.0, "total")]
+            cascades.append(steps)
+        return cascades
 
     # --- identité des données ---------------------------------------------------------------------
 
