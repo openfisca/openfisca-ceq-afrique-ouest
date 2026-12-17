@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openfisca-ceq-afrique-ouest"
-version = "0.3.0"
+version = "0.3.1"
 description = "Études CEQ d'incidence fiscale pour l'Afrique de l'Ouest (Sénégal, Mali, Côte d'Ivoire), appuyées sur le cœur openfisca-ceq."
 readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
@@ -34,7 +34,7 @@ app = [
 # ScaleTypeConvention, openfisca_ceq_afrique_ouest.app). Cas types : SMIG et cas canoniques des paquets pays
 # (Sénégal >= 0.20, Mali >= 2.5, Côte d'Ivoire >= 1.8).
 senegal = [
-    "openfisca-senegal >=0.20",
+    "openfisca-senegal >=0.21",
 ]
 mali = [
     "openfisca-mali >=2.5",
