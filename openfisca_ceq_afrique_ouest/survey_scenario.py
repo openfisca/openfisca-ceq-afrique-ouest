@@ -478,6 +478,9 @@ def build_ceq_data(country, year=None):
     )
     person.statut_marital = person.statut_marital.cat.codes
 
+    assert set(person.homme.astype(str).unique()) <= {"femme", "homme"}, person.homme.unique()
+    person.homme = person.homme.astype(str) == "homme"
+
     assert person.urbain.dtype == pd.CategoricalDtype(
         categories=["urbain", "rural"], ordered=True
     )

@@ -1,0 +1,111 @@
+"""Cas types (contrat d'openfisca-policy-app >= 0.9) : mécanique sans données, puis Sénégal sur données."""
+
+import numpy as np
+import pytest
+
+from openfisca_ceq_afrique_ouest import typical_households as typical
+from openfisca_ceq_afrique_ouest.tests.conftest import missing_data, missing_package
+
+FLAGS = (("cadre", "Cadre", "Executive"),)
+
+
+def test_values_and_modifications_round_trip():
+    definition = {"salaires_smig": [3, 1.5], "nombre_enfants": 2, "pension_smig": 0, "statut": "celibataire",
+                  "cadre": True}
+    values = typical.values_from_definition(definition, FLAGS)
+    assert values == {"couple": True, "conjoint_smig": 1.5, "nombre_enfants": 2, "pension_smig": 0.0,
+                      "statut": "celibataire", "cadre": True}
+    changes = typical.modifications(values, 4.0, FLAGS)
+    assert changes["salaires_smig"] == [4.0, 1.5]
+    single = typical.modifications({**values, "couple": False}, 2.0, FLAGS)
+    assert single["salaires_smig"] == [2.0]
+
+
+def test_merged_situation():
+    one = {"persons": {"reference": {"x": 1}, "enfant_1": {}},
+           "households": {"menage": {"personne_de_reference": ["reference"], "enfants": ["enfant_1"]}}}
+    merged = typical.merged_situation([one, one])
+    assert set(merged["persons"]) == {"reference_0", "enfant_1_0", "reference_1", "enfant_1_1"}
+    assert merged["households"]["menage_1"] == {"personne_de_reference": ["reference_1"], "enfants": ["enfant_1_1"]}
+
+
+def synthetic_table(n=1000):
+    rng = np.random.default_rng(0)
+    disposable = rng.lognormal(13, 1, n)
+    return {"weight": np.ones(n), "adults": rng.integers(1, 5, n), "children": rng.integers(0, 6, n),
+            "male": rng.random(n) < 0.7, "disposable": disposable, "vat": 0.1 * disposable,
+            "customs": 0.02 * disposable}
+
+
+def test_cell_widens():
+    table = synthetic_table()
+    _, level = typical.cell(table, 2, 1, True, k=10)
+    assert level == 0
+    mask, level = typical.cell(table, 2, 1, True, k=500)
+    assert level > 0 and mask.sum() >= 500
+    mask, level = typical.cell(table, 2, 1, True, k=10_000)
+    assert level == len(typical.LEVELS) - 1 and mask.all()
+
+
+def test_impute_shares():
+    shares = typical.impute(synthetic_table(), 2, 2, True, [1e5, 1e6])
+    assert shares["vat"] == pytest.approx([0.1, 0.1])
+    assert shares["customs"] == pytest.approx([0.02, 0.02])
+
+
+# --- Sénégal, sur données --------------------------------------------------------------------------------------
+
+reason = missing_data("senegal") or missing_package("senegal")
+
+
+@pytest.fixture(scope="module")
+def senegal():
+    if reason:
+        pytest.skip(reason)
+    pytest.importorskip("openfisca_senegal.cas_types")
+    engine = pytest.importorskip("openfisca_policy_app.engine.typical_households")
+    from openfisca_ceq_afrique_ouest.app import TaxeIneqCountry, _catalog
+
+    class Senegal(TaxeIneqCountry):
+        code = "sn"
+        legislation_country = "senegal"
+        iso = "SEN"
+        catalog = _catalog("Sénégal", "Senegal")
+
+    country = Senegal()
+    return country, engine, country.default_options()
+
+
+@pytest.mark.parametrize("reading", typical.READINGS)
+def test_senegal_grid(senegal, reading):
+    country, engine, options = senegal
+    assert engine.supported(country)
+    households = country.typical_households(options, "fr")
+    axis = engine.wage_axis(country, options, "fr")
+    assert axis.reference == pytest.approx(209.10 * 173.33)
+    for household in households.values():
+        cascades = engine.grid_cascades(country, household, engine.wage_grid(axis.base, 10), options, reading,
+                                        language="fr")
+        assert len(cascades) == engine.N_POINTS
+        disposable = [s["label"] for s in cascades[0]].index("Revenu disponible")
+        assert all(s["imputed"] for s in cascades[0][disposable + 1:] if s["measure"] != "total")
+
+
+def test_senegal_disposable_income_is_ceq(senegal):
+    """Le revenu disponible de la cascade (brut − cotisations salariales − impôt) est celui du cadre CEQ."""
+    country, engine, options = senegal
+    household = country.typical_households(options, "fr")["couple_2_enfants"]
+    steps = engine.grid_cascades(country, household, [household.wage], options, "ceq")[0]
+    amounts = {s["key"]: s["amount"] for s in steps}
+    # à la main (openfisca-senegal, tests/test_cas_types.py) : 1 304 759 − 87 466 − 39 227
+    assert amounts["gross"] + amounts["employee_contributions"] + amounts["income_tax"] == pytest.approx(
+        1_178_066, abs=2)
+    assert -0.3 < amounts["vat"] / 1_178_066 < 0
+
+
+def test_senegal_custom_household(senegal):
+    country, _, options = senegal
+    with pytest.raises(ValueError):
+        country.typical_household({"couple": False, "nombre_enfants": -1}, options)
+    household = country.typical_household({"couple": True, "conjoint_smig": 1, "nombre_enfants": 3}, options)
+    assert household.values["couple"] and household.values["nombre_enfants"] == 3

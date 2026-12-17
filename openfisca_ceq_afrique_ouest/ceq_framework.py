@@ -53,8 +53,16 @@ class categorie_cgu(Variable):
     # NaNs are -1
     value_type = int
     entity = entities.Person
+    default_value = -1  # hors CGU (comme openfisca-senegal) : 0 inverserait un revenu nul en 5 000 F
     definition_period = YEAR
     label = "Index de la catgeorie CGU de l'individu"
+
+
+class homme(Variable):
+    value_type = bool
+    entity = entities.Person
+    definition_period = YEAR
+    label = "L'individu est un homme (cov_i_sexe)"
 
 
 labor_type_by_index = {
@@ -225,6 +233,7 @@ AFRIQUE_OUEST_SURVEY_VARIABLES = [
     revenu_non_salarie_total,
     cadre,
     categorie_cgu,
+    homme,
     labor_type,
     secteur_public,
     secteur_activite,
