@@ -23,10 +23,10 @@ dependencies = [
 
 [project.optional-dependencies]
 # Adaptateur pays de l'app multi-pays (openfisca_ceq_afrique_ouest.app) ; openfisca-policy-app n'est pas
-# publié sur PyPI : source git (0.9.0 : contrat et panneau Cas types, implémentés par TaxeIneqCountry ; 0.8.2 : interface seulement depuis 0.4.0 — panneaux installés, calcul de fond, crochet extra_panels, origine barrée, charte des graphes ; moteur et contrat inchangés ; 0.4.0 : exige openfisca-ceq >= 3.0 ; 0.2 : openfisca-ceq >= 2.2, statistiques sur
-# tableaux) ; extra [shiny] : interface générique openfisca_policy_app.shiny (tag v0.9.0).
+# publié sur PyPI : source git (0.11.1 : réforme dans l'onglet Cas types (0.10.0), langue du visiteur (0.11.0), abscisses alignées ; 0.9.0 : contrat et panneau Cas types, implémentés par TaxeIneqCountry ; 0.8.2 : interface seulement depuis 0.4.0 — panneaux installés, calcul de fond, crochet extra_panels, origine barrée, charte des graphes ; moteur et contrat inchangés ; 0.4.0 : exige openfisca-ceq >= 3.0 ; 0.2 : openfisca-ceq >= 2.2, statistiques sur
+# tableaux) ; extra [shiny] : interface générique openfisca_policy_app.shiny (tag v0.11.1).
 app = [
-    "openfisca-policy-app[shiny] @ git+https://github.com/public-policy-labs/openfisca-policy-app@v0.9.0",
+    "openfisca-policy-app[shiny] @ git+https://github.com/public-policy-labs/openfisca-policy-app@v0.11.1",
 ]
 # Systèmes socio-fiscaux pays publiés sur PyPI et compatibles openfisca-core 43-44.
 # Sénégal : >= 0.18 (modèle de la branche ceq porté sur master, droit corrigé, barèmes CGU en montant de la
