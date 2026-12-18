@@ -726,6 +726,20 @@ class TaxeIneqCountry(Country):
             cascades.append(steps)
         return cascades
 
+    # --- contrat de données (openfisca-policy-app >= 0.12, outils de débogage seulement) ------------------
+
+    def lineage(self, options=None) -> tuple:
+        """Lignage des colonnes des enquêtes harmonisées (voir :func:`contrat_donnees.lignage`)."""
+        from openfisca_ceq_afrique_ouest.contrat_donnees import lignage
+
+        return lignage(self.legislation_country)
+
+    def targets(self, options=None) -> tuple:
+        """Recettes fiscales simulées et consommation finale des ménages (voir :func:`contrat_donnees.cibles`)."""
+        from openfisca_ceq_afrique_ouest.contrat_donnees import cibles
+
+        return cibles(self.legislation_country, self.survey_year)
+
     # --- identité des données ---------------------------------------------------------------------
 
     def data_files(self) -> dict[str, str]:
