@@ -22,11 +22,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Adaptateur pays de l'app multi-pays (openfisca_ceq_afrique_ouest.app) ; openfisca-policy-app n'est pas
-# publié sur PyPI : source git (0.11.1 : réforme dans l'onglet Cas types (0.10.0), langue du visiteur (0.11.0), abscisses alignées ; 0.9.0 : contrat et panneau Cas types, implémentés par TaxeIneqCountry ; 0.8.2 : interface seulement depuis 0.4.0 — panneaux installés, calcul de fond, crochet extra_panels, origine barrée, charte des graphes ; moteur et contrat inchangés ; 0.4.0 : exige openfisca-ceq >= 3.0 ; 0.2 : openfisca-ceq >= 2.2, statistiques sur
-# tableaux) ; extra [shiny] : interface générique openfisca_policy_app.shiny (tag v0.11.1).
+# Adaptateur pays de l'app multi-pays (openfisca_ceq_afrique_ouest.app). Plancher seulement : la version exacte
+# d'openfisca-policy-app est fixée au déploiement (uv.lock de chaque pays, public-policy-labs/deploy), pour qu'une
+# montée de l'app ne demande pas de PR ici. 0.11.1 : réforme dans l'onglet Cas types, langue du visiteur, abscisses
+# alignées ; 0.9.0 : contrat et panneau Cas types, implémentés par TaxeIneqCountry. Non publié sur PyPI : source git
+# pour le développement et la CI dans [tool.uv.sources] ; extra [shiny] : interface openfisca_policy_app.shiny.
 app = [
-    "openfisca-policy-app[shiny] @ git+https://github.com/public-policy-labs/openfisca-policy-app@v0.11.1",
+    "openfisca-policy-app[shiny] >=0.11.1,<1",
 ]
 # Systèmes socio-fiscaux pays publiés sur PyPI et compatibles openfisca-core 43-44.
 # Sénégal : >= 0.18 (modèle de la branche ceq porté sur master, droit corrigé, barèmes CGU en montant de la
@@ -64,3 +66,8 @@ include = ["openfisca_ceq_afrique_ouest*"]
 
 [tool.setuptools.package-data]
 openfisca_ceq_afrique_ouest = ["assets/*"]
+
+[tool.uv.sources]
+# Développement et CI (openfisca-policy-app n'est pas sur PyPI). uv lit aussi cette source quand le paquet est tiré
+# par git (adaptateurs public-policy-labs/*) ; le déploiement la remplace par override-dependencies.
+openfisca-policy-app = { git = "https://github.com/public-policy-labs/openfisca-policy-app", tag = "v0.12.1" }
