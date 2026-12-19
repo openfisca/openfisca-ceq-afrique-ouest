@@ -45,6 +45,7 @@ Les valeurs éditables affichées sont celles du rail par défaut.
   - Le test qui la vérifie protège la construction contre la perte ou la duplication de personnes. Ce n'est pas un contrôle externe : la projection ANSD 2011 donne 12 855 153.
 - **Statistiques** : les Gini sont calculés par `openfisca_ceq.tools.statistics`, pondérés par personne, sur le revenu par tête.
   - Ce sont des constats sans oracle : avant calage, sur la base de mise au point, 0,558 pour le revenu de marché et 0,543 pour le revenu disponible.
+- **Contrat de données** (openfisca-policy-app >= 0.12, lu par tbs-explorer seulement ; rien avant 0.12) : `lineage` décrit les colonnes des enquêtes harmonisées vers les variables (`data_ceq_correspondence`, colonnes absentes par pays signalées) ; `targets` rend les recettes simulées de la feuille `tableau_16` (lignes « YES ») et la consommation finale des ménages de la feuille `calage` (`openfisca_ceq_afrique_ouest.contrat_donnees`). Les montants de `tableau_16` sont en milliards malgré l'en-tête « Millions FCFA », et portent sur 2012 pour le Sénégal et 2015 pour la Côte d'Ivoire (enquêtes 2011 et 2014). Mesure du 18/12/2026 (rail légal, sans calage) : TVA −34 % (Sénégal), −25 % (Mali), −24 % (Côte d'Ivoire) ; douane −63 %, −81 %, −66 % ; accises nulles (non calculées) ; consommation des ménages −48 %, −39 %, 0 %.
 
 ## Tests
 
