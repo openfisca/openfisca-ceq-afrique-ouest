@@ -77,7 +77,9 @@ SEN_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("sen", 2021),
                                    durables=SEN_DURABLES)
 """Correspondance (lot 7, plan ``docs/notes/plan-ehcvm-taxineq.md``) vers la nomenclature de l'oracle
 ``TaxeIneq_prdt_SEN`` (ESPS 2011 : 168 ``prod_id``, pas ENV 2015/CIV). ``s12_possede`` vérifié sur la collection
-(``s12q02`` SEN 2021 : valeurs 'Oui'/'Non', casse comme CIV 2018)."""
+(``s12q02`` SEN 2021 : valeurs 'Oui'/'Non', casse comme CIV 2018). Dons reçus (modep ``Don``) EXCLUS depuis le
+24/12/2026 (décision de l'utilisateur, même mécanisme que le Mali : ``prod_id`` vide dans la correspondance,
+retrait compté sous ``sans_equivalent``) : 16 292 lignes, 449,1 Md FCFA pondérés."""
 
 
 MLI_DURABLES = (*range(51, 71), *range(72, 78), 79, 80, 81)

@@ -13,6 +13,7 @@ Pas d'oracle SEN (contrairement à la Côte d'Ivoire). Preuve en quatre temps (l
 Tous les tests sont SAUTÉS si la collection ``ehcvm_senegal_2021`` est introuvable.
 """
 
+import dataclasses
 import math
 
 import pandas as pd
@@ -33,7 +34,10 @@ GARDE_SEN_2021 = {
     # ancienne empreinte (pêche à 0, choix provisoire) : 3657895350480010592.
     # 24/12/2026 : bornage agricole [−2, 10] × dtot activé pour le SEN (ConfigPays.bornage_agricole) ; empreinte
     # avant bornage : 4947281293361359435.
-    "inc_hash": 7334434140217703298,
+    # 24/12/2026 (décision de l'utilisateur, analyse SEN dons/élevage) : élevage = ventes + lait transformé s17q40,
+    # charges sans achats d'animaux s17q09 (ConfigPays.elevage_lait_transforme / elevage_achats_animaux_en_charge) ;
+    # empreinte avant ces deux options (bornage seul) : 7334434140217703298.
+    "inc_hash": 4696030790284877000,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -67,7 +71,9 @@ GARDE_SEN_2021 = {
         # 24/12/2026 : bornage [−2, 10] × dtot de chaque volet du ménage (décision par pays, même règle que les
         # indépendants) : −99,86 → −82,66 Md ; 9 ménages bornés en élevage, 1 en pêche, 0 en cultures. Le solde
         # négatif reste : il n'est PAS porté par quelques extrêmes (voir test_sen_2021_agricoles_anomalie_signalee).
-        "rev_i_agricoles": -82662280265.83597,
+        # 24/12/2026 (options élevage SEN, même motif que inc_hash) : −82,66 → −78,90 Md (+ s17q40) → −32,01 Md
+        # (s17q09 hors charges) ; élevage borné −141,5 → −90,9 Md. Ancienne valeur : -82662280265.83597.
+        "rev_i_agricoles": -32006287969.3841,
         "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 61411835712.15364,
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 987011946226.2512,
         "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
@@ -168,7 +174,8 @@ def test_sen_2021_garde_totaux_et_empreinte():
     assert {c: int(n) for c, n in inc.isna().sum().items() if n} == ref["inc_nan"]
     assert _empreinte(inc) == ref["inc_hash"]
     assert set(journal) == {"independants_2021", "transferts_prives_2021", "cultures_2021", "elevage_2021", "peche_2021"}
-    assert (journal["elevage_2021"]["plafonnees"], journal["elevage_2021"]["planchees"]) == (2, 7)
+    # 24/12/2026 : 7 → 6 ménages planchés en élevage après retrait de s17q09 des charges.
+    assert (journal["elevage_2021"]["plafonnees"], journal["elevage_2021"]["planchees"]) == (2, 6)
 
 
 def test_sen_2021_agricoles_anomalie_signalee():
@@ -206,4 +213,34 @@ def test_sen_2021_agricoles_anomalie_signalee():
     assert total_elevage < 0  # ANOMALIE CONFIRMÉE : figé pour suivre toute évolution, pas pour la valider
     assert total_peche < 0  # pêche nette aussi négative (charges > ventes sur le périmètre déclaré)
     # Volets appelés SANS bornage : total brut figé (avant le bornage du 24/12/2026, voir GARDE_SEN_2021).
-    assert math.isclose(total_cultures + total_elevage + total_peche, -99861445667.09465, rel_tol=1e-9)
+    # 24/12/2026 : options élevage SEN (s17q40 en vente, s17q09 hors charges) : −99,86 → −39,50 Md (élevage brut
+    # −154,53 → −94,16 Md). Ancienne valeur : -99861445667.09465.
+    assert math.isclose(total_cultures + total_elevage + total_peche, -39495004424.23865, rel_tol=1e-9)
+
+
+def _elevage_brut(config):
+    dossier = repertoire_collection(config.enquete)
+    demo = r.demographie(config, dossier)
+    montants, _, _ = r.elevage(config, dossier, demo)
+    return float((montants * demo["pond_i"].astype("float64")).sum())
+
+
+def test_sen_2021_option_lait_transforme_sensible():
+    """24/12/2026 : ``elevage_lait_transforme`` (s17q40) activée pour le SEN ; la désactiver retire ~3,8 Md
+    pondérés de ventes (−94,16 → −97,93 Md, avant bornage). Échoue si l'option est désactivée dans SEN_2021."""
+    assert r.SEN_2021.elevage_lait_transforme
+    avec = _elevage_brut(r.SEN_2021)
+    sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_lait_transforme=False))
+    assert math.isclose(avec, -94163960025.444, rel_tol=1e-9)
+    assert 3.5e9 < avec - sans < 4.0e9
+
+
+def test_sen_2021_option_achats_animaux_hors_charges_sensible():
+    """24/12/2026 : ``elevage_achats_animaux_en_charge=False`` (s17q09, investissement en cheptel) pour le SEN ;
+    remettre les achats en charge coûte ~56,6 Md pondérés (−94,16 → −150,76 Md, avant bornage). Échoue si
+    l'option est désactivée dans SEN_2021."""
+    assert not r.SEN_2021.elevage_achats_animaux_en_charge
+    avec = _elevage_brut(r.SEN_2021)
+    sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_achats_animaux_en_charge=True))
+    assert math.isclose(avec, -94163960025.444, rel_tol=1e-9)
+    assert 55e9 < avec - sans < 58e9

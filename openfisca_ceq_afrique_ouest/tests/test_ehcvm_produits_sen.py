@@ -19,8 +19,11 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection, 
 REFERENCE = {
     # 24/12 : autoconsommation -> postes 201/202/203 (non marchands) et loyer imputé -> 143, comme l'oracle TaxIneq
     # SEN (avant : rattachée aux produits achetés ; 279988 lignes, empreinte 2857537722318732245).
-    "lignes": 283163, "hash": 220409798024454865,
-    "totaux": {"bien_durable": 6243.0, "depense": 32373157798.040184, "prod_id": 29239333.0},
+    # 24/12/2026 (décision de l'utilisateur) : dons reçus (modep « Don ») EXCLUS comme au Mali (16 292 lignes,
+    # 449,1 Md pondérés, motif sans_equivalent) ; avant : 283163 lignes, empreinte 220409798024454865,
+    # depense 32373157798.040184, prod_id 29239333.
+    "lignes": 277829, "hash": 7150887511040520165,
+    "totaux": {"bien_durable": 6243.0, "depense": 31062940958.129913, "prod_id": 28869875.0},
 }
 COLONNES = ["hh_id", "prod_id", "depense", "bien_durable"]
 
@@ -100,4 +103,20 @@ def test_produits_sen_2021_couverture_de_la_depense():
     # sans équivalent, hors fichier produits) ; limite : ne couvre pas la part s12 (pas de poids ménage dans
     # s12_me seul, jointure faite via ehcvm_welfare dans le builder).
     # 24/12 : 94,2 % depuis le rattachement du loyer imputé au poste 143 (86,5 % avant).
-    assert 0.93 < couverture < 0.95, couverture
+    # 24/12/2026 : 90,2 % depuis l'exclusion des dons (449,1 Md pondérés, comptés ici comme non rattachés).
+    assert 0.89 < couverture < 0.91, couverture
+
+
+def test_produits_sen_2021_dons_exclus():
+    """24/12/2026 : dons reçus exclus du fichier produits SEN (comme ``MLI_2021_PRODUITS``), retrait journalisé
+    sous ``sans_equivalent``/modep ``Don`` : 16 292 lignes, ~449,1 Md FCFA pondérés. Échoue si les lignes Don de la
+    correspondance SEN sont de nouveau rattachées (avant : 238 lignes, 3,3 Md)."""
+    if repertoire_collection(pr.SEN_2021_PRODUITS.enquete) is None:
+        pytest.skip("collection EHCVM Sénégal 2021 introuvable")
+    corr = pr.correspondance(pr.SEN_2021_PRODUITS)
+    assert corr.loc[(corr["source"] == "ehcvm_conso") & (corr["modep"] == "Don"), "prod_id"].isna().all()
+    dossier = verifier(pr.SEN_2021_PRODUITS.enquete)
+    retraits = pr.retraits_produits(pr.SEN_2021_PRODUITS, dossier, pr._perimetre(pr.SEN_2021_PRODUITS, dossier))
+    dons = retraits[(retraits["motif"] == "sans_equivalent") & (retraits["modep"] == "Don")]
+    assert int(dons["lignes"].sum()) == 16292
+    assert 449.0e9 < float(dons["montant_pondere"].sum()) < 449.1e9

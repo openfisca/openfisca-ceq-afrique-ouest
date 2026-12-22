@@ -105,6 +105,14 @@ class ConfigPays:
     """Borne la marge de chaque volet agricole (cultures, élevage, pêche) du ménage à ``[−2, 10] × dtot``, comme les
     indépendants (choix PAR PAYS, journalisé). CIV : non (aucune anomalie constatée, garde inchangée) ; SEN 2021 :
     oui (élevage −154,5 Md pondérés, cause non établie, décision du 24/12/2026)."""
+    elevage_lait_transforme: bool = False
+    """Ajoute aux ventes d'élevage le revenu annuel de la vente de lait caillé/beurre/fromage ``s17q40`` (propriétaire
+    ``s17q41__0``), absent de la règle CIV (la collection CIV 2021 n'a pas ``s17q38``-``s17q41``). Choix PAR PAYS :
+    SEN 2021 oui (décision du 24/12/2026) ; CIV/MLI non (garde inchangée, impact MLI calculé, non appliqué)."""
+    elevage_achats_animaux_en_charge: bool = True
+    """Compte les achats d'animaux ``s17q09`` dans les charges d'élevage (règle CIV). ``False`` : sortis des charges
+    (investissement en cheptel, la variation de cheptel n'étant pas mesurable en 2021). SEN 2021 : ``False``
+    (décision du 24/12/2026) ; CIV/MLI : ``True`` (garde inchangée)."""
     deflateur: Optional[str] = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
 
@@ -208,6 +216,10 @@ SEN_2021 = dataclasses.replace(
     CIV_2021,
     enquete=EnqueteEhcvm("sen", 2021),
     bornage_agricole=True,  # 24/12 : élevage −154,5 Md pondérés, cause non établie (voir le champ ConfigPays)
+    # 24/12 (analyse SEN dons/élevage, décision de l'utilisateur) : lait transformé vendu s17q40 ajouté aux ventes,
+    # achats d'animaux s17q09 sortis des charges (investissement en cheptel). Propre au SEN : CIV/MLI inchangés.
+    elevage_lait_transforme=True,
+    elevage_achats_animaux_en_charge=False,
     codes={
         "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
                    "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
@@ -518,11 +530,14 @@ def cultures(config, dossier, demo, borne=None):
 
 def elevage(config, dossier, demo, borne=None):
     """Ventes monétaires (animaux, viande, peaux, lait, œufs ; propriétaire de chaque vente) moins charges
-    monétaires agrégées au ménage ; charges en nature exclues (voir le module ivoirien)."""
+    monétaires agrégées au ménage ; charges en nature exclues (voir le module ivoirien). Options du pays :
+    ``elevage_lait_transforme`` (ventes + ``s17q40``) et ``elevage_achats_animaux_en_charge`` (``s17q09``)."""
     ids = ["grappe", "menage", "vague"]
     cols = ["s17q13", "s17q14", "s17q15__0", "s17q21", "s17q22__0", "s17q24a", "s17q26", "s17q27__0",
             "s17q30", "s17q35", "s17q36__0", "s17q43", "s17q46", "s17q47__0", "s17q09",
             "s17q50", "s17q51", "s17q54", "s17q55", "s17q57", "s17q59", "s17q61"]
+    if config.elevage_lait_transforme:
+        cols = cols + ["s17q40", "s17q41__0"]
     s17 = table(dossier, config.t("s17_me"), ids + cols)
     idx = pd.MultiIndex.from_frame(s17[ids])
 
@@ -536,12 +551,12 @@ def elevage(config, dossier, demo, borne=None):
         (z("s17q26"), s17["s17q27__0"]),
         (z("s17q35") * z("s17q30") * 30.0, s17["s17q36__0"]),
         (z("s17q46") * z("s17q43"), s17["s17q47__0"]),
-    ]:
+    ] + ([(z("s17q40"), s17["s17q41__0"])] if config.elevage_lait_transforme else []):
         vente = vente.copy()
         vente.index = idx
         ventes_items.append((vente, owner.to_numpy()))
     charges_menage = (
-        (z("s17q09") + z("s17q24a") + z("s17q51") * z("s17q50") + z("s17q55") * z("s17q54")
+        ((z("s17q09") if config.elevage_achats_animaux_en_charge else 0.0) + z("s17q24a") + z("s17q51") * z("s17q50") + z("s17q55") * z("s17q54")
          + z("s17q57") + z("s17q59") + z("s17q61"))
         .groupby([s17["grappe"], s17["menage"], s17["vague"]]).sum()
     )
