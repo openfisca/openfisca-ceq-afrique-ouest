@@ -1,0 +1,582 @@
+"""Tableau individuel ``TaxeIneq_inc_harm_<PAYS>`` depuis l'EHCVM 2021, générique par pays (étape A4, lot 2).
+
+Porté du builder ivoirien ``openfisca_cote_d_ivoire.data.ehcvm_2021`` (worktree ``wt-civ-ehcvm-2018``, commit
+e0a63ef, PR #104) : mêmes calculs, mêmes ordres d'opérations (la garde de non-régression CIV 2021 du lot 0 est
+reproduite à l'identique par ``tests/test_ehcvm_revenus_2021.py``). Les justifications détaillées des règles
+(hypothèse « net », plafonds, attribution des marges, barèmes s15) restent dans la docstring du module ivoirien,
+non recopiées ici.
+
+Ce qui dépend du pays est dans une :class:`ConfigPays` :
+
+- les **codes des modalités** catégorielles (``region``, ``milieu``, ``sexe``, ``lien``, ``mstat``, ``csp``,
+  ``s02q16``) sont des tables EXPLICITES (code = rang dans la liste + 1) ; une modalité observée absente de la
+  table arrête le calcul (:class:`ModaliteInconnue`). On ne s'appuie jamais sur l'ordre des catégories du parquet,
+  qui diffère d'un pays à l'autre (``s15q02`` : Non/Oui en CIV, Oui/Non au SEN et au MLI) ;
+- les **libellés** testés (``"Oui"``, secteurs publics, statuts d'occupation, modes d'acquisition…) ;
+- les **tables** de pêche (charges, ventes) : une table absente de la collection est DÉCLARÉE dans la config et
+  JOURNALISÉE (:data:`JOURNAL_ABSENCES`), jamais inventée ; si une table de ventes manque, le volet pêche entier
+  est omis (des charges sans ventes donneraient un déficit fictif) ;
+- les **codes s15** propres au pays (libellés attendus, règle d'unités par programme) et le fichier des barèmes.
+"""
+
+import logging
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+import numpy as np
+import pandas as pd
+
+from .socle import (
+    COLONNES_INC,
+    FREQUENCE_PAR_AN,
+    EnqueteEhcvm,
+    annualiser,
+    borner_par_conso,
+    marge_attribuee,
+    repertoire_collection,
+    table,
+    verifier,
+)
+
+LOG = logging.getLogger(__name__)
+
+DOSSIER_PARAMETRES = Path(__file__).parent / "parametres"
+
+JOURNAL_ABSENCES = {}
+"""Tables déclarées absentes et volets omis : ``{(pays, millesime): {volet: message}}``."""
+
+
+class ModaliteInconnue(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class TablePeche:
+    """Une table de pêche : ``montants`` sommés ligne à ligne ; ``proprietaire`` (ventes seulement)."""
+
+    racine: str
+    montants: tuple
+    proprietaire: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class ConfigPays:
+    """Ce qui distingue un pays dans le builder 2021 (voir la docstring du module)."""
+
+    enquete: EnqueteEhcvm
+    codes: dict
+    """Variable -> tuple ordonné des modalités (code = rang + 1)."""
+    oui: str = "Oui"
+    sectins_public: tuple = ()
+    activ7j_chomage: tuple = ()
+    activ7j_inactif: tuple = ()
+    activ7j_hors_champ: str = "Moins de 5 ans"
+    ecole_publique: str = "Gouvernement"
+    proprietaire: tuple = ()
+    modep_autoconso: str = "Autoconso"
+    coicop_autoconso: str = "food/bev"
+    modep_loyer_impute: str = "Loyer imputee"
+    chef_de_menage: str = "Chef de ménage"
+    facteur_hhid: int = 100
+    """``hhid`` = ``grappe × facteur_hhid + menage`` (vérifié pour CIV 2021 ; à vérifier pour chaque pays)."""
+    tables_absentes: frozenset = frozenset()
+    """Racines de tables déclarées absentes de la collection (``"s18_4_me"``…)."""
+    peche_charges: tuple = ()
+    peche_ventes: tuple = ()
+    s15_libelles: dict = field(default_factory=dict)
+    """Code s15 du pays -> début du libellé attendu dans la collection."""
+    s15_beneficie: str = "s15q05"
+    s15_individu: str = "Individu"
+    s15_unite_jour: str = "Jour"
+    s15_regles: dict = field(default_factory=dict)
+    """Code s15 imputé -> règle d'unités : ``receptions`` (``s15q09``), ``forfait`` (1), ``duree`` (mois)."""
+    s15_montant_plein: frozenset = frozenset()
+    """Codes dont chaque participant listé reçoit le montant plein (HIMO), au lieu d'une part."""
+    fichier_baremes: Optional[str] = None
+    deflateur: Optional[str] = None
+    """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
+
+    def t(self, racine):
+        return self.enquete.nom_table(racine)
+
+
+# --- Configuration Côte d'Ivoire 2021 (modalités lues dans la collection le 23/12/2026) -------------------------
+
+CIV_2021 = ConfigPays(
+    enquete=EnqueteEhcvm("civ", 2021),
+    codes={
+        "region": ("AUTONOME D'ABIDJAN", "HAUT-SASSANDRA", "poro", "gbeke", "INDENIE-DJUABLIN", "tonkpi",
+                   "yamoussoukro", "gontougo", "SAN-PEDRO", "kabadougou", "N'ZI", "marahoue", "SUD-COMOE",
+                   "worodougou", "LÔH-DJIBOUA", "AGNEBY-TIASSA", "gÔh", "cavally", "bafing", "bagoue", "belier",
+                   "bere", "bounkani", "folon", "gbÔkle", "GRANDS-PONTS", "guemon", "hambol", "iffou", "LA ME",
+                   "nawa", "tchologo", "moronou"),
+        "milieu": ("Urbain", "Rural"),
+        "sexe": ("Masculin", "Féminin"),
+        "lien": ("Chef de ménage", "Conjoint ( e )", "Fils, Fille", "Père, Mère", "Petit fils, petite fille",
+                 "Grand-parents", "Frère, sœur", "Neveu/Nièce", "Autres Parents du CM/Conjoint",
+                 "Personne non apparentée au CM/Conjoint", "Domestique ou parent du domestique"),
+        "mstat": ("Célibataire", "Marié(e) monogame", "Marié(e) polygame", "Union libre", "Veuf(ve)", "Divorcé(e)",
+                  "Séparé"),
+        "csp": ("Cadre supérieur", "Cadre moyen/agent de maîtrise", "Ouvrier ou employé qualifié",
+                "Ouvrier ou employé non qualifié", "Manœuvre, aide ménagère", "Stagiaire ou Apprenti rénuméré",
+                "Stagiaire ou Apprenti non rénuméré",
+                "Travailleur Familial contribuant pour une entreprise familial", "Travailleur pour compte propre",
+                "Patron/Employeur"),
+        "s02q16": ("1ére année", "2ème année", "3ème année", "4ème année", "5ème année", "6ème année", "7ème année",
+                   "8ème année", "9ème année"),
+    },
+    sectins_public=("Etat/Collectivités locales", "Entreprise publique/ parapublique",
+                    "Organisme international /Ambassade"),
+    activ7j_chomage=("Chomeur", "TF cherchant emploi"),
+    activ7j_inactif=("Inactif", "TF cherchant pas"),
+    proprietaire=("Propriétaire avec titre ou acte de propriété", "Propriétaire sans titre ou acte de propriété",
+                  "Copropriétaire avec titre ou acte", "Copropriétaire sans titre ni acte"),
+    peche_charges=(TablePeche("s18_2_me", ("s18q08",)),
+                   TablePeche("s18_3_me", ("s18q10", "s18q11", "s18q12", "s18q13"))),
+    peche_ventes=(TablePeche("s18_4_me", ("s18q19",), "s18q19a__0"),
+                  TablePeche("s18_5_me", ("s18q25",), "s18q25a__0")),
+    s15_libelles={
+        1: "Don de céréales", 2: "Don de farines", 3: "Don de nourriture pour les élèves",
+        4: "Nourriture contre travail", 5: "Supplément alimentaire", 6: "Travaux publics à haute intensité",
+        7: "Transferts en cash", 8: "Programme de prise en charge des femmes", 9: "Soins pour les enfants",
+        10: "Soutien à cause de la COVID", 11: "Don de moustiquaire", 12: "12", 13: "13", 14: "14",
+    },
+    s15_regles={7: "receptions", 10: "forfait", 6: "duree"},
+    s15_montant_plein=frozenset({6}),
+    fichier_baremes="baremes_transferts_publics_civ_2021.csv",
+    deflateur="def_spa",
+)
+
+# Esquisses NON VALIDÉES (lots 5-6) : seules les absences de tables de pêche constatées le 23/12/2026 sont
+# établies ; modalités, libellés s15 (SEN : plus de 16 programmes), barèmes et hhid restent à lire et vérifier.
+ESQUISSE_SEN_2021 = dict(enquete=EnqueteEhcvm("sen", 2021), tables_absentes=frozenset({"s18_4_me", "s18_5_me"}))
+ESQUISSE_MLI_2021 = dict(enquete=EnqueteEhcvm("mli", 2021),
+                         tables_absentes=frozenset({"s18_2_me", "s18_3_me", "s18_4_me", "s18_5_me"}),
+                         deflateur="m10")
+
+CONFIGS = {("civ", 2021): CIV_2021}
+
+
+# --- Outils -------------------------------------------------------------------------------------------------------
+
+def coder(serie, modalites, nom=""):
+    """Code 1-indexé par table EXPLICITE (rang dans ``modalites`` + 1), NaN conservé, float64.
+
+    Arrête si une modalité observée n'est pas dans la table (rien n'est codé en silence)."""
+    valeurs = serie.astype("object")
+    inconnues = set(valeurs.dropna().unique()) - set(modalites)
+    if inconnues:
+        raise ModaliteInconnue(f"{nom} : modalités absentes de la table explicite : {sorted(map(str, inconnues))}")
+    carte = {m: float(i + 1) for i, m in enumerate(modalites)}
+    return valeurs.map(carte).astype("float64")
+
+
+def _journaliser_absence(config, volet, message):
+    JOURNAL_ABSENCES.setdefault((config.enquete.pays, config.enquete.millesime), {})[volet] = message
+    LOG.warning("%s : %s", volet, message)
+
+
+# --- Démographie, consommation, logement, autoconsommation --------------------------------------------------------
+
+def demographie(config, dossier):
+    """Identifiants, poids, démographie et ménage, restreints au périmètre ``ehcvm_welfare``."""
+    cle = ["grappe", "menage", "vague"]
+    ind = table(dossier, config.t("ehcvm_individu"),
+                ["hhid", "grappe", "menage", "vague", "numind", "hhweight", "age", "sexe", "lien", "mstat",
+                 "region", "milieu", "csp", "sectins", "activ7j"])
+    wel = table(dossier, config.t("ehcvm_welfare"), ["hhid", "hhsize", "dtot"])
+    base = ind.merge(wel, on="hhid", how="inner", validate="m:1")
+
+    s01 = table(dossier, config.t("s01_me"), cle + ["membres__id", "s01q22", "s01q23", "s01q29", "s01q30"])
+    s02 = table(dossier, config.t("s02_me"), cle + ["membres__id", "s02q09", "s02q16"])
+    s04b = table(dossier, config.t("s04b_me"),
+                 cle + ["membres__id", "s04q38", "s04q43", "s04q43_unite", "s04q45", "s04q45_unite", "s04q47",
+                        "s04q47_unite"])
+    modules = s01.merge(s02, on=cle + ["membres__id"], how="outer", validate="1:1")
+    modules = modules.merge(s04b, on=cle + ["membres__id"], how="outer", validate="1:1")
+    base = base.merge(modules, left_on=cle + ["numind"], right_on=cle + ["membres__id"], how="left",
+                      validate="1:1")
+
+    def code(variable):
+        return coder(base[variable], config.codes[variable], variable)
+
+    out = pd.DataFrame(index=base.index)
+    for c in ["hhid", "grappe", "menage", "vague", "numind"]:
+        out[c] = base[c]
+    out["hh_id"] = base["hhid"].astype("int64").astype(str)
+    out["pers_id"] = out["hh_id"] + base["numind"].astype("int64").astype(str).str.zfill(2)
+    out["pond_i"] = base["hhweight"].astype("float64")
+    out["cov_m_taille"] = base["hhsize"].astype("float64")
+    out["cov_m_region"] = code("region")
+    out["cov_m_urbain_rural"] = code("milieu")
+    out["cov_i_age"] = base["age"].astype("float64")
+    out["cov_i_sexe"] = code("sexe")
+    out["cov_i_lien_cm"] = code("lien")
+    out["cov_i_statut_matrimonial"] = code("mstat")
+    out["cov_i_cadre"] = code("csp")
+
+    out["cov_i_no_pere"] = base["s01q23"].where(base["s01q22"] == config.oui)
+    out["cov_i_no_mere"] = base["s01q30"].where(base["s01q29"] == config.oui)
+    out["cov_i_classe_frequente"] = code("s02q16")
+    out["cov_i_type_ecole"] = np.where(
+        base["s02q09"].isna(), np.nan, np.where(base["s02q09"] == config.ecole_publique, 1.0, 0.0)
+    )
+
+    public = base["sectins"].isin(list(config.sectins_public))
+    out["cov_i_secteur_publique_prive"] = np.where(base["sectins"].isna(), np.nan, np.where(public, 1.0, 0.0))
+    cotise = base["s04q38"] == config.oui
+    formel = public | cotise.fillna(False)
+    a_un_emploi = base["sectins"].notna()
+    out["cov_i_secteur_formel_informel"] = np.where(a_un_emploi, np.where(formel, 1.0, 0.0), np.nan)
+
+    activ7j = base["activ7j"]
+    hors_champ = activ7j.isna() | (activ7j == config.activ7j_hors_champ)
+    out["cov_i_chomage"] = np.where(hors_champ, np.nan,
+                                     np.where(activ7j.isin(list(config.activ7j_chomage)), 1.0, 0.0))
+    out["cov_i_inactif"] = np.where(hors_champ, np.nan,
+                                     np.where(activ7j.isin(list(config.activ7j_inactif)), 1.0, 0.0))
+
+    for colonne in ["cov_i_categorie_CGU", "cov_i_secteur_calage", "cov_i_secteur_activite"]:
+        out[colonne] = np.nan
+
+    out["_salaire_total"] = annualiser(base["s04q43"], base["s04q43_unite"]) \
+        + annualiser(base["s04q45"], base["s04q45_unite"]) \
+        + annualiser(base["s04q47"], base["s04q47_unite"])
+    out["_salaire_formel"] = formel
+    out["_a_un_salaire"] = base["s04q43"].notna()
+    return out
+
+
+def consommation(config, dossier, demo):
+    """``cov_m_conso`` = ``dtot`` (nominal, annuel, non déflaté) ; ``cov_i_conso`` = ``dtot / hhsize``."""
+    wel = table(dossier, config.t("ehcvm_welfare"), ["hhid", "hhsize", "dtot"])
+    m = demo[["hhid"]].merge(wel, on="hhid", how="left", validate="m:1")
+    cov_m_conso = m["dtot"].astype("float64")
+    return cov_m_conso, cov_m_conso / m["hhsize"].astype("float64")
+
+
+def _agreger_conso_par_menage(config, dossier, modep, coicop=None):
+    c = table(dossier, config.t("ehcvm_conso"), ["hhid", "coicop", "modep", "depan"])
+    c = c[c["modep"].astype("string") == modep]
+    if coicop is not None:
+        c = c[c["coicop"].astype("string") == coicop]
+    return c.groupby("hhid")["depan"].sum()
+
+
+def _par_tete(config, dossier, demo, par_menage):
+    wel = table(dossier, config.t("ehcvm_welfare"), ["hhid", "hhsize"])
+    mw = demo[["hhid"]].merge(wel, on="hhid", how="left", validate="m:1")
+    total = mw["hhid"].map(par_menage).fillna(0.0)
+    return (total / mw["hhsize"].astype("float64")).to_numpy()
+
+
+def logement(config, dossier, demo):
+    """``cov_m_proprietaire`` (s11q04) et ``rev_i_loyers_imputes`` (loyer imputé d'``ehcvm_conso``, par tête)."""
+    s11 = table(dossier, config.t("s11_me"), ["grappe", "menage", "vague", "s11q04"])
+    s11["hhid"] = s11["grappe"].astype("int64") * config.facteur_hhid + s11["menage"].astype("int64")
+    proprietaire = s11["s11q04"].astype("string").isin(list(config.proprietaire))
+    occupation = s11[["hhid"]].copy()
+    occupation["cov_m_proprietaire"] = np.where(s11["s11q04"].isna(), np.nan, np.where(proprietaire, 1.0, 0.0))
+    m = demo[["hhid"]].merge(occupation, on="hhid", how="left", validate="m:1")
+    loyer = _agreger_conso_par_menage(config, dossier, config.modep_loyer_impute)
+    return m["cov_m_proprietaire"].to_numpy(), _par_tete(config, dossier, demo, loyer)
+
+
+def autoconsommation(config, dossier, demo):
+    """``rev_i_autoconsommation`` : autoconsommation alimentaire d'``ehcvm_conso``, par tête."""
+    auto = _agreger_conso_par_menage(config, dossier, config.modep_autoconso, coicop=config.coicop_autoconso)
+    return _par_tete(config, dossier, demo, auto)
+
+
+# --- Indépendants (s10) -------------------------------------------------------------------------------------------
+
+def independants(config, dossier, demo, journal=None):
+    """``rev_i_independants_taxe``/``_Ntaxe`` (s10b) : marge du mois × mois d'activité − patente − taxes, bornée
+    par la consommation, attribuée au propriétaire 1 ; taxe si NIF, RC ou patente > 0."""
+    cle = ["grappe", "menage", "vague"]
+    b = table(dossier, config.t("s10b_me"),
+              cle + ["s10q15__0", "s10q46", "s10q47", "s10q48", "s10q49", "s10q50", "s10q51", "s10q52", "s10q53",
+                     "s10q54", "s10q55", "s10q56", "s10q58", "s10q59", "s10q30", "s10q31"])
+    wel = table(dossier, config.t("ehcvm_welfare"), cle + ["dtot"])
+
+    def z(colonne):
+        return b[colonne].astype("float64").fillna(0.0)
+
+    revenu_mensuel = z("s10q46") + z("s10q48") + z("s10q50") \
+        - z("s10q47") - z("s10q49") - z("s10q51") - z("s10q52") - z("s10q53") - z("s10q54")
+    actif = b["s10q58"] == config.oui
+    nb_mois = b["s10q59"].astype("float64")
+    nb_mois = nb_mois.where(nb_mois.notna(), np.where(actif, 12.0, 0.0))
+    net_annuel = revenu_mensuel * nb_mois - z("s10q55") - z("s10q56")
+
+    dtot = b[cle].merge(wel, on=cle, how="left")["dtot"].astype("float64").to_numpy()
+    net_annuel = borner_par_conso(net_annuel.to_numpy(), dtot, f"independants_{config.enquete.millesime}",
+                                  journal=journal)
+    taxe = (b["s10q30"] == config.oui) | (b["s10q31"] == config.oui) | (z("s10q55") > 0)
+
+    b = b.copy()
+    b["numind"] = b["s10q15__0"]
+    b["net_taxe"] = np.where(taxe, net_annuel, 0.0)
+    b["net_ntaxe"] = np.where(taxe, 0.0, net_annuel)
+    avec_proprietaire = b.dropna(subset=["numind"]).copy()
+    avec_proprietaire["numind"] = avec_proprietaire["numind"].astype("int64")
+    non_apparies = int(b["numind"].isna().sum())
+
+    cles = demo[cle + ["numind"]].drop_duplicates()
+    jointes = avec_proprietaire.merge(cles.assign(_ok=1), on=cle + ["numind"], how="left")
+    non_apparies += int(jointes["_ok"].isna().sum())
+    agg = jointes[jointes["_ok"] == 1].groupby(cle + ["numind"])[["net_taxe", "net_ntaxe"]].sum().reset_index()
+    jointure = demo[cle + ["numind"]].merge(agg, on=cle + ["numind"], how="left", validate="1:1")
+    return (jointure["net_taxe"].fillna(0.0).to_numpy(), jointure["net_ntaxe"].fillna(0.0).to_numpy(), len(b),
+            non_apparies)
+
+
+# --- Agricoles : cultures (s16), élevage (s17), pêche (s18) ------------------------------------------------------
+
+def cultures(config, dossier, demo):
+    """Ventes ``s16dq06`` + ``s16dq10`` (propriétaire ``s16dq07``) moins charges ``s16bq09c`` agrégées au ménage."""
+    ids = ["grappe", "menage", "vague"]
+    d = table(dossier, config.t("s16d_me"), ids + ["s16dq06", "s16dq07", "s16dq10"])
+    b = table(dossier, config.t("s16b_me"), ids + ["s16bq09c"])
+    vente = d["s16dq06"].astype("float64").fillna(0.0) + d["s16dq10"].astype("float64").fillna(0.0)
+    vente.index = pd.MultiIndex.from_frame(d[ids])
+    charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
+    return marge_attribuee(ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, demo)
+
+
+def elevage(config, dossier, demo):
+    """Ventes monétaires (animaux, viande, peaux, lait, œufs ; propriétaire de chaque vente) moins charges
+    monétaires agrégées au ménage ; charges en nature exclues (voir le module ivoirien)."""
+    ids = ["grappe", "menage", "vague"]
+    cols = ["s17q13", "s17q14", "s17q15__0", "s17q21", "s17q22__0", "s17q24a", "s17q26", "s17q27__0",
+            "s17q30", "s17q35", "s17q36__0", "s17q43", "s17q46", "s17q47__0", "s17q09",
+            "s17q50", "s17q51", "s17q54", "s17q55", "s17q57", "s17q59", "s17q61"]
+    s17 = table(dossier, config.t("s17_me"), ids + cols)
+    idx = pd.MultiIndex.from_frame(s17[ids])
+
+    def z(colonne):
+        return s17[colonne].astype("float64").fillna(0.0)
+
+    ventes_items = []
+    for vente, owner in [
+        (z("s17q13") - z("s17q14"), s17["s17q15__0"]),
+        (z("s17q21"), s17["s17q22__0"]),
+        (z("s17q26"), s17["s17q27__0"]),
+        (z("s17q35") * z("s17q30") * 30.0, s17["s17q36__0"]),
+        (z("s17q46") * z("s17q43"), s17["s17q47__0"]),
+    ]:
+        vente = vente.copy()
+        vente.index = idx
+        ventes_items.append((vente, owner.to_numpy()))
+    charges_menage = (
+        (z("s17q09") + z("s17q24a") + z("s17q51") * z("s17q50") + z("s17q55") * z("s17q54")
+         + z("s17q57") + z("s17q59") + z("s17q61"))
+        .groupby([s17["grappe"], s17["menage"], s17["vague"]]).sum()
+    )
+    return marge_attribuee(ids, ventes_items, charges_menage, demo)
+
+
+def _somme_lignes(t, colonnes):
+    total = t[colonnes[0]].astype("float64").fillna(0.0)
+    for c in colonnes[1:]:
+        total = total + t[c].astype("float64").fillna(0.0)
+    return total
+
+
+def peche(config, dossier, demo):
+    """Ventes de la pêche (tables ``peche_ventes`` de la config) moins charges (``peche_charges``, agrégées au
+    ménage). Tables déclarées absentes : journalisées ; si une table de VENTES manque, volet omis (zéros)."""
+    ids = ["grappe", "menage", "vague"]
+    ventes_absentes = [v.racine for v in config.peche_ventes if v.racine in config.tables_absentes]
+    if not config.peche_ventes or ventes_absentes:
+        _journaliser_absence(config, "peche", f"ventes absentes ({ventes_absentes or 'non déclarées'}) : volet "
+                                              "pêche omis (0), charges non soustraites")
+        return np.zeros(len(demo)), 0, 0
+    charges_menage = None
+    for spec in config.peche_charges:
+        if spec.racine in config.tables_absentes:
+            _journaliser_absence(config, f"peche_charges_{spec.racine}", "table absente : charges non soustraites")
+            continue
+        t = table(dossier, config.t(spec.racine), ids + list(spec.montants))
+        charges = _somme_lignes(t, spec.montants).groupby([t[c] for c in ids]).sum()
+        charges_menage = charges if charges_menage is None else charges_menage.add(charges, fill_value=0.0)
+    if charges_menage is None:
+        charges_menage = pd.Series(dtype="float64", index=pd.MultiIndex.from_tuples([], names=ids))
+    ventes_items = []
+    for spec in config.peche_ventes:
+        t = table(dossier, config.t(spec.racine), ids + list(spec.montants) + [spec.proprietaire])
+        vente = _somme_lignes(t, spec.montants)
+        vente.index = pd.MultiIndex.from_frame(t[ids])
+        ventes_items.append((vente, t[spec.proprietaire].to_numpy()))
+    return marge_attribuee(ids, ventes_items, charges_menage, demo)
+
+
+def agricoles(config, dossier, demo):
+    """Cultures + élevage + pêche ; rend ``(montants, n_menages_avec_vente_cultures, n_sans_vente_cultures)``."""
+    m_cultures, n_avec, n_sans = cultures(config, dossier, demo)
+    m_elevage, _, _ = elevage(config, dossier, demo)
+    m_peche, _, _ = peche(config, dossier, demo)
+    return m_cultures + m_elevage + m_peche, n_avec, n_sans
+
+
+# --- Transferts ---------------------------------------------------------------------------------------------------
+
+def transferts_prives_recus(config, dossier, demo, journal=None):
+    """``rev_i_autres_transferts`` (s13_2) : montant × versements par an (« Irrégulier » = 1), borné à 10 × dtot,
+    attribué au bénéficiaire ``s13q11``. Rend ``(montants, lignes, lignes non appariées)``."""
+    cle = ["grappe", "menage", "vague"]
+    s13 = table(dossier, config.t("s13_2_me"), cle + ["s13q11", "s13q22a", "s13q22b"])
+    s13 = s13.dropna(subset=["s13q11"]).copy()
+    s13["numind"] = s13["s13q11"].astype("int64")
+    facteur = s13["s13q22b"].astype("string").map(FREQUENCE_PAR_AN)
+    s13["montant_annuel"] = s13["s13q22a"].astype("float64").fillna(0.0) * facteur.fillna(1.0)
+    wel = table(dossier, config.t("ehcvm_welfare"), cle + ["dtot"])
+    dtot = s13[cle].merge(wel, on=cle, how="left")["dtot"]
+    s13["montant_annuel"] = borner_par_conso(s13["montant_annuel"].to_numpy(), dtot.astype("float64").to_numpy(),
+                                             f"transferts_prives_{config.enquete.millesime}", plancher=False,
+                                             journal=journal)
+    cles = demo[cle + ["numind"]].drop_duplicates()
+    apparies = s13.merge(cles.assign(_ok=1), on=cle + ["numind"], how="left")
+    non_apparies = int(apparies["_ok"].isna().sum())
+    agg = apparies[apparies["_ok"] == 1].groupby(cle + ["numind"])["montant_annuel"].sum().reset_index()
+    jointure = demo[cle + ["numind"]].merge(agg, on=cle + ["numind"], how="left", validate="1:1")
+    return jointure["montant_annuel"].fillna(0.0).to_numpy(), len(s13), non_apparies
+
+
+def baremes_transferts_publics(config):
+    """Barèmes des programmes s15 fournis par le pays (``code_s15``, ``traitement``, ``montant_unitaire``,
+    ``plafond_unites``…). CIV 2021 : copie de ``openfisca_cote_d_ivoire/data/parametres`` (e0a63ef)."""
+    if config.fichier_baremes is None:
+        raise ValueError(f"{config.enquete} : aucun fichier de barèmes s15 déclaré")
+    return pd.read_csv(DOSSIER_PARAMETRES / config.fichier_baremes)
+
+
+def s15_beneficiaires(config, dossier, demo):
+    """Lignes s15 « bénéficié » du périmètre, avec le code du pays (contrôlé par libellé, pas par rang)."""
+    cle = ["grappe", "menage", "vague"]
+    s15 = table(dossier, config.t("s15_me"),
+                cle + ["s15q01", config.s15_beneficie, "s15q07", "s15q08__0", "s15q08__1", "s15q08__2", "s15q08__3",
+                       "s15q09", "s15q10a", "s15q10b"])
+    carte = {}
+    for libelle in s15["s15q01"].astype("object").dropna().unique():
+        codes = [c for c, debut in config.s15_libelles.items() if str(libelle).startswith(debut)]
+        if len(codes) != 1:
+            raise ModaliteInconnue(f"s15q01 : « {libelle} » correspond à {codes or 'aucun'} code(s) du pays")
+        carte[libelle] = codes[0]
+    s15["code"] = s15["s15q01"].astype("object").map(carte).astype("int64")
+    s15 = s15[s15[config.s15_beneficie] == config.oui]
+    menages = demo[cle].drop_duplicates()
+    return s15.merge(menages, on=cle, how="inner")
+
+
+def imputer_transferts_publics(config, s15, baremes, demo):
+    """Barème × unités (règle par code : ``config.s15_regles``) ; attribution : niveau ménage ou individuel sans
+    bénéficiaire -> chef ; individuel -> parts égales, sauf ``s15_montant_plein`` ; orphelins -> chef."""
+    baremes = baremes.set_index("code_s15")
+    imputes = baremes.index[baremes["traitement"] == "impute"]
+    s15 = s15[s15["code"].isin(imputes)].copy()
+    sans_regle = set(imputes) - set(config.s15_regles)
+    if sans_regle:
+        raise ValueError(f"codes s15 imputés sans règle d'unités dans la config : {sorted(sans_regle)}")
+
+    unitaire = s15["code"].map(baremes["montant_unitaire"]).astype("float64")
+    plafond = s15["code"].map(baremes["plafond_unites"]).astype("float64")
+    receptions = s15["s15q09"].astype("float64").fillna(1.0)
+    duree_mois = np.where(s15["s15q10b"].astype("string") == config.s15_unite_jour,
+                          s15["s15q10a"].astype("float64") / 30.0, s15["s15q10a"].astype("float64"))
+    duree_mois = pd.Series(duree_mois, index=s15.index).fillna(1.0)
+    par_regle = {"receptions": receptions, "forfait": pd.Series(1.0, index=s15.index), "duree": duree_mois}
+    codes = list(config.s15_regles)
+    unites = np.select([s15["code"] == c for c in codes], [par_regle[config.s15_regles[c]] for c in codes],
+                       default=np.nan)
+    s15["montant"] = unitaire * np.minimum(unites, plafond)
+
+    colonnes_ind = [f"s15q08__{i}" for i in range(4)]
+    cle = ["grappe", "menage", "vague"]
+    individus = demo[cle + ["numind"]].assign(_ok=1)
+    lignes = []
+    for _, ligne in s15.iterrows():
+        listes = [int(ligne[c]) for c in colonnes_ind if pd.notna(ligne[c])]
+        if ligne["s15q07"] == config.s15_individu and listes:
+            part = ligne["montant"] if ligne["code"] in config.s15_montant_plein else ligne["montant"] / len(listes)
+            lignes += [(ligne["grappe"], ligne["menage"], ligne["vague"], n, part) for n in listes]
+        else:
+            lignes.append((ligne["grappe"], ligne["menage"], ligne["vague"], None, ligne["montant"]))
+    attrib = pd.DataFrame(lignes, columns=cle + ["numind", "montant"])
+
+    code_chef = float(config.codes["lien"].index(config.chef_de_menage) + 1)
+    chefs = demo.loc[demo["cov_i_lien_cm"] == code_chef, cle + ["numind"]]
+    au_chef = attrib["numind"].isna()
+    attrib.loc[au_chef, "numind"] = attrib[au_chef].drop(columns="numind").merge(
+        chefs, on=cle, how="left", validate="m:1")["numind"].to_numpy()
+    attrib = attrib.merge(individus, on=cle + ["numind"], how="left")
+    orphelins = attrib["_ok"].isna()
+    if orphelins.any():
+        LOG.info("transferts publics : %d bénéficiaires listés hors périmètre, montant rendu au chef",
+                 int(orphelins.sum()))
+        attrib.loc[orphelins, "numind"] = attrib[orphelins].drop(columns=["numind", "_ok"]).merge(
+            chefs, on=cle, how="left", validate="m:1")["numind"].to_numpy()
+    agg = attrib.groupby(cle + ["numind"])["montant"].sum().reset_index()
+    agg["numind"] = agg["numind"].astype(demo["numind"].dtype)
+    jointure = demo[cle + ["numind"]].merge(agg, on=cle + ["numind"], how="left", validate="1:1")
+    return jointure["montant"].fillna(0.0).to_numpy(), s15[cle + ["code", "montant"]]
+
+
+def transferts_publics(config, dossier, demo):
+    """``rev_i_transferts_publics`` : barèmes du pays × bénéficiaires déclarés de s15, sans calage."""
+    return imputer_transferts_publics(config, s15_beneficiaires(config, dossier, demo),
+                                      baremes_transferts_publics(config), demo)
+
+
+# --- Assemblage ---------------------------------------------------------------------------------------------------
+
+def construire(config, dossier=None, journal=None):
+    """Tableau individuel ``TaxeIneq_inc_harm`` (39 colonnes :data:`~.socle.COLONNES_INC`)."""
+    dossier = verifier(config.enquete) if dossier is None else dossier
+    demo = demographie(config, dossier)
+    cov_m_conso, cov_i_conso = consommation(config, dossier, demo)
+
+    s05 = table(dossier, config.t("s05_me"),
+                ["grappe", "menage", "vague", "membres__id", "s05q01", "s05q02", "s05q03", "s05q04", "s05q05",
+                 "s05q06", "s05q07", "s05q08", "s05q09", "s05q10", "s05q11", "s05q12", "s05q13", "s05q14"])
+    s05 = s05.rename(columns={"membres__id": "numind"})
+    cle = demo[["grappe", "menage", "vague", "numind"]].merge(
+        s05, on=["grappe", "menage", "vague", "numind"], how="left", validate="1:1"
+    )
+
+    def montant(oui_col, montant_col):
+        return np.where(cle[oui_col] == config.oui, cle[montant_col].astype("float64").fillna(0.0), 0.0)
+
+    salaire_total = demo["_salaire_total"]
+    formel = demo["_salaire_formel"]
+    a_un_salaire = demo["_a_un_salaire"]
+
+    out = demo.drop(
+        columns=["hhid", "grappe", "menage", "vague", "numind", "_salaire_total", "_salaire_formel", "_a_un_salaire"]
+    ).copy()
+    cov_m_proprietaire, rev_i_loyers_imputes = logement(config, dossier, demo)
+    rev_i_independants_taxe, rev_i_independants_Ntaxe, _, _ = independants(config, dossier, demo, journal)
+    out["cov_m_conso"] = cov_m_conso.to_numpy()
+    out["cov_i_conso"] = cov_i_conso.to_numpy()
+    out["cov_m_conso_incl_equipement"] = cov_m_conso.to_numpy()
+    out["cov_m_proprietaire"] = cov_m_proprietaire
+    out["rev_i_salaires_formels"] = np.where(a_un_salaire, np.where(formel, salaire_total, 0.0), 0.0)
+    out["rev_i_salaires_informels"] = np.where(a_un_salaire, np.where(~formel, salaire_total, 0.0), 0.0)
+    out["rev_i_pensions"] = montant("s05q01", "s05q02") + montant("s05q03", "s05q04") \
+        + montant("s05q05", "s05q06") + montant("s05q07", "s05q08")
+    out["rev_i_locatifs"] = montant("s05q09", "s05q10")
+    out["rev_i_autres_revenus_capital"] = montant("s05q11", "s05q12")
+    out["rev_i_autres"] = montant("s05q13", "s05q14")
+    out["rev_i_autres_transferts"] = transferts_prives_recus(config, dossier, demo, journal)[0]
+    out["rev_i_loyers_imputes"] = rev_i_loyers_imputes
+    out["rev_i_autoconsommation"] = autoconsommation(config, dossier, demo)
+    out["rev_i_independants_taxe"] = rev_i_independants_taxe
+    out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
+    out["rev_i_agricoles"] = agricoles(config, dossier, demo)[0]
+    out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
+    return out[COLONNES_INC]
+
+
+__all__ = ["CIV_2021", "CONFIGS", "ConfigPays", "ModaliteInconnue", "TablePeche", "construire", "coder",
+           "repertoire_collection"]
