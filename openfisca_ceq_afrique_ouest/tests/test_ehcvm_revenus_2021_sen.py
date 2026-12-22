@@ -24,6 +24,7 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import (
     COLONNES_INC,
     repertoire_collection,
     table,
+    verifier,
 )
 
 pytestmark = pytest.mark.skipif(
@@ -43,7 +44,9 @@ GARDE_SEN_2021 = {
     # empreinte avant ces deux options (bornage seul) : 7334434140217703298.
     # 24/12/2026 (décision A, analyse MLI) : ventes d'élevage à propriétaire absent du registre (23 lignes)
     # rattachées au chef (ConfigPays.proprietaire_hors_registre) ; empreinte avant : 4696030790284877000.
-    "inc_hash": 6295223624699097595,
+    # 25/12/2026 (décision de l'utilisateur) : dons en nature dans rev_i_autres (ConfigPays.dons_en_nature_dans_revenus) ;
+    # empreinte avant : 6295223624699097595.
+    "inc_hash": 2367020767654546053,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -83,7 +86,7 @@ GARDE_SEN_2021 = {
         # ventes pondérées) : −32,01 → −29,80 Md ; aucune ligne s10/cultures/pêche concernée. Ancienne valeur :
         # -32006287969.3841.
         "rev_i_agricoles": -29799357973.72729,
-        "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 61411835712.15364,
+        "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 519704148508.0894,  # 25/12/2026 : + dons (avant 61411835712.15364)
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 987011946226.2512,
         "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
         "rev_i_locatifs": 147477418781.551, "rev_i_loyers_imputes": 870854495070.0435,
@@ -269,3 +272,23 @@ def test_sen_2021_option_proprietaire_hors_registre_sensible():
     sans = _elevage_brut(dataclasses.replace(r.SEN_2021, proprietaire_hors_registre=None))
     assert math.isclose(sans, -94163960025.444, rel_tol=1e-9)
     assert 2.0e9 < avec - sans < 2.4e9
+
+
+def test_sen_2021_dons_en_nature_dans_rev_i_autres():
+    """25/12/2026 (décision de l'utilisateur) : dons en nature reçus (``modep`` Don d'``ehcvm_conso``) versés dans
+    ``rev_i_autres`` par tête, séparés des salaires ; ils sont exclus du fichier produits (``don_exclu``). Total
+    ménage 449,06 Md pondérés, 458,29 Md après partage par ``hhsize`` sur les membres du registre (même règle que
+    l'autoconsommation ; 830 ménages où registre ≠ hhsize). Échoue si l'option est désactivée dans SEN_2021."""
+    cfg = r.SEN_2021
+    assert cfg.dons_en_nature_dans_revenus
+    dossier = verifier(cfg.enquete)
+    demo = r.demographie(cfg, dossier)
+    r.JOURNAL_CORRECTIONS.pop(("sen", 2021), None)
+    dons = r.dons_en_nature(cfg, dossier, demo)
+    assert r.JOURNAL_CORRECTIONS[("sen", 2021)]["dons_en_nature"]["lignes"] == 4481  # ménages ayant reçu un don
+    assert math.isclose(float((dons * demo["pond_i"]).sum()), 458292312795.9358, rel_tol=1e-9)
+    par_menage = r._agreger_conso_par_menage(cfg, dossier, cfg.modep_don)
+    poids = table(dossier, cfg.t("ehcvm_welfare"), ["hhid", "hhweight"]).set_index("hhid")["hhweight"]
+    assert math.isclose(float((par_menage * poids.reindex(par_menage.index)).sum()), 449061619169.70154, rel_tol=1e-9)
+    sans = dataclasses.replace(cfg, dons_en_nature_dans_revenus=False)
+    assert r.dons_en_nature(sans, dossier, demo).sum() == dons.sum()  # le calcul ne dépend pas de l'option

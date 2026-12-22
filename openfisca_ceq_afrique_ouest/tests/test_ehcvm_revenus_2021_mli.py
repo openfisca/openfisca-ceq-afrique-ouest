@@ -25,6 +25,7 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import (
     COLONNES_INC,
     repertoire_collection,
     table,
+    verifier,
 )
 
 pytestmark = pytest.mark.skipif(
@@ -39,7 +40,9 @@ GARDE_MLI_2021 = {
     # hors registre rattachés au chef, doublon s10q49 neutralisé, lait > 2000 l/animal/jour lu en annuel (seuil 50 → 2000 le
     # 24/12 : à 50, 13 lignes à prix journalier plausible étaient lues à tort en annuel), s17q40 ajouté.
     # Empreinte avant A-D : 162997300043258162.
-    "inc_hash": 4250047314673476929,  # seuil lait 2000 (au seuil 50 : 1210719885537128322)
+    # 25/12/2026 (décision de l'utilisateur ; do-file 2011 2b-gen-inc-data.do l. 617-709) : dons en nature dans
+    # rev_i_autres ; empreinte avant : 4250047314673476929.
+    "inc_hash": 4544149753613000026,  # avant dons, seuil lait 2000 : 4250047314673476929 (au seuil 50 : 1210719885537128322)
     "inc_nan": {
         "cov_i_cadre": 28867, "cov_i_categorie_CGU": 43472, "cov_i_chomage": 6306,
         "cov_i_classe_frequente": 34266, "cov_i_inactif": 6306, "cov_i_no_mere": 18749,
@@ -70,7 +73,7 @@ GARDE_MLI_2021 = {
         # Avant bornage : 104,62 Md (voir test_mli_2021_agricoles_ordres_de_grandeur). Ancienne valeur :
         # 130023144013.24768.
         "rev_i_agricoles": 105973488096.59071,  # seuil lait 2000 (avant : 92707054415.34274 au seuil 50)
-        "rev_i_autres": 33105546604.406265, "rev_i_pensions": 126310325938.46051,
+        "rev_i_autres": 551369533181.8827,  # 25/12/2026 : + dons (avant 33105546604.406265) "rev_i_pensions": 126310325938.46051,
         "rev_i_locatifs": 38675068035.66446, "rev_i_autres_revenus_capital": 18962920056.952877,
         "rev_i_transferts_publics": 0.0, "rev_i_autres_transferts": 320110448352.5237,
         "rev_i_autoconsommation": 703196498283.9451, "rev_i_loyers_imputes": 527229041292.69507,
@@ -242,3 +245,23 @@ def test_mli_2021_option_lait_transforme_sensible():
     avec = _volet(r.MLI_2021, "elevage")
     sans = _volet(dataclasses.replace(r.MLI_2021, elevage_lait_transforme=False), "elevage")
     assert 0.15e9 < avec - sans < 0.25e9
+
+
+def test_mli_2021_dons_en_nature_dans_rev_i_autres():
+    """25/12/2026 (décision de l'utilisateur) : dons en nature reçus (``modep`` Don d'``ehcvm_conso``) versés dans
+    ``rev_i_autres`` par tête, séparés des salaires ; ils sont exclus du fichier produits (``don_exclu``). Total
+    ménage 518,26 Md pondérés, 518,26 Md après partage par ``hhsize`` sur les membres du registre (même règle que
+    l'autoconsommation ; registre = hhsize partout au Mali). Échoue si l'option est désactivée dans MLI_2021."""
+    cfg = r.MLI_2021
+    assert cfg.dons_en_nature_dans_revenus
+    dossier = verifier(cfg.enquete)
+    demo = r.demographie(cfg, dossier)
+    r.JOURNAL_CORRECTIONS.pop(("mli", 2021), None)
+    dons = r.dons_en_nature(cfg, dossier, demo)
+    assert r.JOURNAL_CORRECTIONS[("mli", 2021)]["dons_en_nature"]["lignes"] == 4725  # ménages ayant reçu un don
+    assert math.isclose(float((dons * demo["pond_i"]).sum()), 518263986577.47644, rel_tol=1e-9)
+    par_menage = r._agreger_conso_par_menage(cfg, dossier, cfg.modep_don)
+    poids = table(dossier, cfg.t("ehcvm_welfare"), ["hhid", "hhweight"]).set_index("hhid")["hhweight"]
+    assert math.isclose(float((par_menage * poids.reindex(par_menage.index)).sum()), 518263986577.47644, rel_tol=1e-9)
+    sans = dataclasses.replace(cfg, dons_en_nature_dans_revenus=False)
+    assert r.dons_en_nature(sans, dossier, demo).sum() == dons.sum()  # le calcul ne dépend pas de l'option
