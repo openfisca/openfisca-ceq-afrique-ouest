@@ -1,7 +1,7 @@
 """Preuve du lot 3 (plan ``docs/notes/plan-ehcvm-taxineq.md``, entrée « A4 lot 3 ») : le tableau individuel EHCVM
 2018 construit par le module GÉNÉRIQUE (:mod:`openfisca_ceq_afrique_ouest.data.ehcvm.revenus_2018`, config
 ``CIV_2018``) reproduit EXACTEMENT la garde de non-régression ivoirienne 2018
-(``openfisca_cote_d_ivoire/tests/data/test_ehcvm_garde.py``, commit 0bcd775, PR #104) : lignes, 39 totaux pondérés
+(``openfisca_cote_d_ivoire/tests/data/test_ehcvm_garde.py``, commit 0bcd775 mis à jour par ab8f4c5, PR #104) : lignes, 39 totaux pondérés
 à 1e-9, NaN, empreinte ``hash_pandas_object`` exacte. Valeurs copiées EN DUR depuis ce fichier (pas importées :
 ``openfisca_cote_d_ivoire`` n'est pas une dépendance de ce dépôt).
 
@@ -18,7 +18,7 @@ from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2018 as m
 from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
 
 INC_LIGNES = 61116
-INC_HASH = 4266690994931738294
+INC_HASH = 9166794416083875148  # 23/12, correction activ7j 2018 (était 4266690994931738294)
 INC_NAN = {
     "cov_i_cadre": 35798, "cov_i_categorie_CGU": 61116, "cov_i_chomage": 10463, "cov_i_classe_frequente": 46230,
     "cov_i_inactif": 10463, "cov_i_no_mere": 32814, "cov_i_no_pere": 37355, "cov_i_secteur_activite": 61116,
@@ -28,7 +28,7 @@ INC_NAN = {
 INC_TOTAUX = {
     "cov_i_age": 578077660.1498365, "cov_i_cadre": 77689040.20742798, "cov_i_categorie_CGU": 0.0,
     "cov_i_chomage": 373176.75371456146, "cov_i_classe_frequente": 19773654.47455883,
-    "cov_i_conso": 13231340579849.098, "cov_i_inactif": 10891219.910801888, "cov_i_lien_cm": 81983690.64153957,
+    "cov_i_conso": 13231340579849.098, "cov_i_inactif": 12641597.202357292, "cov_i_lien_cm": 81983690.64153957,
     "cov_i_no_mere": 31533773.718266487, "cov_i_no_pere": 10469329.064695358, "cov_i_secteur_activite": 0.0,
     "cov_i_secteur_calage": 0.0, "cov_i_secteur_formel_informel": 782608.4286193848,
     "cov_i_secteur_publique_prive": 367165.0125961304, "cov_i_sexe": 38842347.95481968,

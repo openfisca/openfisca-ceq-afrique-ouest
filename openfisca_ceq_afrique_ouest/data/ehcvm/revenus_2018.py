@@ -77,11 +77,9 @@ CIV_2018 = replace(
                    "8ème année", "10ème année"),
         # 2018 saute directement de la 8ème à la « 10ème année » (pas de 9ème, vérifié sur la collection).
     },
-    activ7j_inactif=("Inactif", "TF cherchant pas"),
-    # Repris TEL QUEL du code CIV 2018 d'origine (commit e0a63ef) : la vraie modalité 2018 est « TF ne cherchant
-    # pas » (vérifié sur la collection), différente de cette chaîne — un écart jamais corrigé dans le code source,
-    # donc JAMAIS apparié (tous les « TF ne cherchant pas » restent à 0, pas 1). Reproduit tel quel pour la garde ;
-    # signalé comme écart de donnée CIV 2018 à corriger hors de ce lot (ne change pas le comportement du code 2021).
+    activ7j_inactif=("Inactif", "TF ne cherchant pas"),
+    # Libellé 2018 « TF ne cherchant pas » (2021 : « TF cherchant pas »), vérifié sur la collection ; corrigé le
+    # 23/12/2026 en même temps que openfisca-cote-d-ivoire #104 (ab8f4c5) : 5 383 individus passent de 0 à 1.
     activ7j_hors_champ="Moins de 5 ans",  # inchangé (défaut), rappelé pour la lisibilité du diff avec activ7j_inactif
     colonne_membre="s01q00a",
     racine_s04="s04_me",
