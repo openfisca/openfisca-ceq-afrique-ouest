@@ -97,6 +97,27 @@ class ConfigPays:
     deflateur: Optional[str] = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
 
+    # --- Champs ajoutés au lot 3 (millésime 2018, rétrocompatibles : défauts = valeurs 2021 déjà en vigueur) -------
+    colonne_membre: str = "membres__id"
+    """Colonne « numéro d'individu dans le ménage » des modules ``s01``/``s02``/``s04*``/``s05`` (2018 : ``s01q00a``)."""
+    racine_s04: str = "s04b_me"
+    """Table des salaires (2018 : module unique ``s04_me``, pas de split ``s04a/b/c``)."""
+    racine_s10: str = "s10b_me"
+    """Table des indépendants (2018 : ``s10_2_me``, mêmes numéros de question)."""
+    racine_s13: str = "s13_2_me"
+    """Table des versements de transferts privés reçus (2018 : ``s13a_2_me``)."""
+    col_s13_beneficiaire: str = "s13q11"
+    col_s13_montant: str = "s13q22a"
+    col_s13_frequence: str = "s13q22b"
+    """Noms des colonnes bénéficiaire/montant/fréquence de ``racine_s13`` (2018 : ``s13aq06``/``s13aq17a``/``s13aq17b``)."""
+    s15_col_individu: str = "s15q07"
+    s15_col_benef_prefix: str = "s15q08"
+    s15_col_receptions: str = "s15q09"
+    s15_col_duree_valeur: str = "s15q10a"
+    s15_col_duree_unite: str = "s15q10b"
+    """Noms des colonnes s15 renumérotées par pays/millésime (2018 CIV : ``s15q03``/``s15q04``/``s15q05``/``s15q06a``/
+    ``s15q06b``) ; renommées en interne aux noms canoniques 2021 (``s15q07``...) dès :func:`s15_beneficiaires`."""
+
     def t(self, racine):
         return self.enquete.nom_table(racine)
 
@@ -188,11 +209,13 @@ def demographie(config, dossier):
     wel = table(dossier, config.t("ehcvm_welfare"), ["hhid", "hhsize", "dtot"])
     base = ind.merge(wel, on="hhid", how="inner", validate="m:1")
 
-    s01 = table(dossier, config.t("s01_me"), cle + ["membres__id", "s01q22", "s01q23", "s01q29", "s01q30"])
-    s02 = table(dossier, config.t("s02_me"), cle + ["membres__id", "s02q09", "s02q16"])
-    s04b = table(dossier, config.t("s04b_me"),
-                 cle + ["membres__id", "s04q38", "s04q43", "s04q43_unite", "s04q45", "s04q45_unite", "s04q47",
-                        "s04q47_unite"])
+    col_m = config.colonne_membre
+    s01 = table(dossier, config.t("s01_me"), cle + [col_m, "s01q22", "s01q23", "s01q29", "s01q30"]) \
+        .rename(columns={col_m: "membres__id"})
+    s02 = table(dossier, config.t("s02_me"), cle + [col_m, "s02q09", "s02q16"]).rename(columns={col_m: "membres__id"})
+    s04b = table(dossier, config.t(config.racine_s04),
+                 cle + [col_m, "s04q38", "s04q43", "s04q43_unite", "s04q45", "s04q45_unite", "s04q47",
+                        "s04q47_unite"]).rename(columns={col_m: "membres__id"})
     modules = s01.merge(s02, on=cle + ["membres__id"], how="outer", validate="1:1")
     modules = modules.merge(s04b, on=cle + ["membres__id"], how="outer", validate="1:1")
     base = base.merge(modules, left_on=cle + ["numind"], right_on=cle + ["membres__id"], how="left",
@@ -257,7 +280,11 @@ def consommation(config, dossier, demo):
 
 
 def _agreger_conso_par_menage(config, dossier, modep, coicop=None):
-    c = table(dossier, config.t("ehcvm_conso"), ["hhid", "coicop", "modep", "depan"])
+    """``coicop`` absente de ``ehcvm_conso`` en 2018 (voir docstring du module) : colonne lue seulement si un
+    filtre ``coicop`` est demandé (``coicop is not None``), jamais en 2018 où toutes les lignes ``Autoconso`` sont
+    déjà alimentaires."""
+    colonnes = ["hhid", "modep", "depan"] + (["coicop"] if coicop is not None else [])
+    c = table(dossier, config.t("ehcvm_conso"), colonnes)
     c = c[c["modep"].astype("string") == modep]
     if coicop is not None:
         c = c[c["coicop"].astype("string") == coicop]
@@ -295,7 +322,7 @@ def independants(config, dossier, demo, journal=None):
     """``rev_i_independants_taxe``/``_Ntaxe`` (s10b) : marge du mois × mois d'activité − patente − taxes, bornée
     par la consommation, attribuée au propriétaire 1 ; taxe si NIF, RC ou patente > 0."""
     cle = ["grappe", "menage", "vague"]
-    b = table(dossier, config.t("s10b_me"),
+    b = table(dossier, config.t(config.racine_s10),
               cle + ["s10q15__0", "s10q46", "s10q47", "s10q48", "s10q49", "s10q50", "s10q51", "s10q52", "s10q53",
                      "s10q54", "s10q55", "s10q56", "s10q58", "s10q59", "s10q30", "s10q31"])
     wel = table(dossier, config.t("ehcvm_welfare"), cle + ["dtot"])
@@ -426,7 +453,10 @@ def transferts_prives_recus(config, dossier, demo, journal=None):
     """``rev_i_autres_transferts`` (s13_2) : montant × versements par an (« Irrégulier » = 1), borné à 10 × dtot,
     attribué au bénéficiaire ``s13q11``. Rend ``(montants, lignes, lignes non appariées)``."""
     cle = ["grappe", "menage", "vague"]
-    s13 = table(dossier, config.t("s13_2_me"), cle + ["s13q11", "s13q22a", "s13q22b"])
+    s13 = table(dossier, config.t(config.racine_s13),
+                cle + [config.col_s13_beneficiaire, config.col_s13_montant, config.col_s13_frequence])
+    s13 = s13.rename(columns={config.col_s13_beneficiaire: "s13q11", config.col_s13_montant: "s13q22a",
+                             config.col_s13_frequence: "s13q22b"})
     s13 = s13.dropna(subset=["s13q11"]).copy()
     s13["numind"] = s13["s13q11"].astype("int64")
     facteur = s13["s13q22b"].astype("string").map(FREQUENCE_PAR_AN)
@@ -455,9 +485,16 @@ def baremes_transferts_publics(config):
 def s15_beneficiaires(config, dossier, demo):
     """Lignes s15 « bénéficié » du périmètre, avec le code du pays (contrôlé par libellé, pas par rang)."""
     cle = ["grappe", "menage", "vague"]
+    pre = config.s15_col_benef_prefix
     s15 = table(dossier, config.t("s15_me"),
-                cle + ["s15q01", config.s15_beneficie, "s15q07", "s15q08__0", "s15q08__1", "s15q08__2", "s15q08__3",
-                       "s15q09", "s15q10a", "s15q10b"])
+                cle + ["s15q01", config.s15_beneficie, config.s15_col_individu, f"{pre}__0", f"{pre}__1",
+                       f"{pre}__2", f"{pre}__3", config.s15_col_receptions, config.s15_col_duree_valeur,
+                       config.s15_col_duree_unite])
+    s15 = s15.rename(columns={
+        config.s15_col_individu: "s15q07", config.s15_col_receptions: "s15q09",
+        config.s15_col_duree_valeur: "s15q10a", config.s15_col_duree_unite: "s15q10b",
+        **{f"{pre}__{i}": f"s15q08__{i}" for i in range(4)},
+    })
     carte = {}
     for libelle in s15["s15q01"].astype("object").dropna().unique():
         codes = [c for c, debut in config.s15_libelles.items() if str(libelle).startswith(debut)]
@@ -537,10 +574,11 @@ def construire(config, dossier=None, journal=None):
     demo = demographie(config, dossier)
     cov_m_conso, cov_i_conso = consommation(config, dossier, demo)
 
+    col_m = config.colonne_membre
     s05 = table(dossier, config.t("s05_me"),
-                ["grappe", "menage", "vague", "membres__id", "s05q01", "s05q02", "s05q03", "s05q04", "s05q05",
+                ["grappe", "menage", "vague", col_m, "s05q01", "s05q02", "s05q03", "s05q04", "s05q05",
                  "s05q06", "s05q07", "s05q08", "s05q09", "s05q10", "s05q11", "s05q12", "s05q13", "s05q14"])
-    s05 = s05.rename(columns={"membres__id": "numind"})
+    s05 = s05.rename(columns={col_m: "numind"})
     cle = demo[["grappe", "menage", "vague", "numind"]].merge(
         s05, on=["grappe", "menage", "vague", "numind"], how="left", validate="1:1"
     )
