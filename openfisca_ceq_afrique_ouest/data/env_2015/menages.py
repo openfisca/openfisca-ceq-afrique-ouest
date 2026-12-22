@@ -19,8 +19,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from openfisca_ceq_afrique_ouest.data.env_2015._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data.env_2015._stata import etiquettes, f32, lire, recode
+from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
+from openfisca_ceq_afrique_ouest.data._stata import etiquettes, f32, lire, recode
 from openfisca_ceq_afrique_ouest.data.env_2015.enquete import hhid
 
 SECTEURS = pd.read_csv(

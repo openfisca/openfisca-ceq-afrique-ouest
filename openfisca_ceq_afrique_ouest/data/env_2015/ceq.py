@@ -15,8 +15,8 @@ from importlib.resources import files
 import numpy as np
 import pandas as pd
 
-from openfisca_ceq_afrique_ouest.data.env_2015._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data.env_2015._stata import f32, rowtotal
+from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
+from openfisca_ceq_afrique_ouest.data._stata import f32, rowtotal
 
 COLONNES_REVENUS = [
     "hh_id", "pers_id", "pond_i", "rev_i_pensions", "rev_i_locatifs", "rev_i_autres_revenus_capital",

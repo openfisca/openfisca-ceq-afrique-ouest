@@ -16,8 +16,10 @@ et après, voir le compte rendu du portage) :
   socle `_lignage.py` ; statuts en anglais (`verified`, `conditional`) ; `lignage.json` produit au format
   `openfisca-lineage` v2 (relisible par `read_lineage`) ;
 - partie « graphe des variables » (décorateur `variable`, `Graphe` : calcul en ordre topologique, tranches, Mermaid,
-  fiche) : sans équivalent dans openfisca-data-manager 7.4, gardée dans `_graphe.py` ; de même
-  `lignage.verifier_etapes` et `lignage.markdown` ;
+  fiche) : sans équivalent dans openfisca-data-manager 7.4, gardée dans `data/_graphe.py` (commun avec l'EMOP 2011
+  MLI) ; de même `verifier_etapes` et `markdown` (`data/_controles_lignage.py`, communs) ;
+- gestes Stata : `data/_stata.py`, commun aux trois enquêtes TaxIneq (ENV 2015, EMOP 2011, ESPS 2011) depuis le
+  portage du 24/12 (empreintes des 14 tables identiques après la fusion) ;
 - `cov_i_sexe -> homme` ajouté aux cibles déclarées (le test de conformité à `data_ceq_correspondence` était sauté
   dans le dépôt ivoirien, faute de ce paquet).
 

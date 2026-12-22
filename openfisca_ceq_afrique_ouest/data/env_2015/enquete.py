@@ -12,7 +12,7 @@ vérifier la réplique : le code qui les lit est porté du do-file sans comparai
 
 from pathlib import Path
 
-from openfisca_ceq_afrique_ouest.data.env_2015._stata import f32
+from openfisca_ceq_afrique_ouest.data._stata import f32
 
 FICHIERS_WB = [
     "Section 0.dta",

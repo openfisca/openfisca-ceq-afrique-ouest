@@ -6,5 +6,6 @@ commande (``python -m openfisca_ceq_afrique_ouest.data.env_2015``).
 Portée depuis la branche ``data-enquete-2015`` d'openfisca-cote-d-ivoire (``openfisca_cote_d_ivoire/data/``) : les
 modèles pays ne chargent plus d'enquête. Modules : :mod:`.enquete` (fichiers de l'ENV, ex ``env_2015.py``),
 :mod:`.menages` (1a), :mod:`.revenus` (1b), :mod:`.consommation` (1c), :mod:`.ceq` (1d), :mod:`.lignage` (ex
-``lignage_env_2015.py``), :mod:`._graphe` (graphe des variables), :mod:`._stata` (gestes Stata).
+``lignage_env_2015.py``) ; communs aux enquêtes : :mod:`.._graphe` (graphe des variables), :mod:`.._stata`
+(gestes Stata), :mod:`.._controles_lignage`.
 """

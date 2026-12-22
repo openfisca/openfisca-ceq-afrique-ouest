@@ -30,8 +30,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from openfisca_ceq_afrique_ouest.data.env_2015._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data.env_2015._stata import (
+from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
+from openfisca_ceq_afrique_ouest.data._stata import (
     f32,
     lire,
     log_positif,

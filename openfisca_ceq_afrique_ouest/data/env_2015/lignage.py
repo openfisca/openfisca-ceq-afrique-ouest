@@ -16,17 +16,14 @@ dépendent sont vérifiées conditionnellement aux valeurs du run (statut ``cond
 
 Les colonnes sont déclarées avec :mod:`openfisca_data_manager.lineage` (``Column``, ``Lineage`` : contrôles
 ``orphans``, ``check_references``, ``check_targets``, comparaison ``compare``, rendu ``to_json``). Deux contrôles
-n'y ont pas d'équivalent et restent ici : :func:`verifier_etapes` (entrées déclarées = tranche amont du graphe de
-l'étape) et :func:`markdown` (rendu de ``LIGNAGE.md``).
+n'y ont pas d'équivalent : :func:`verifier_etapes` (entrées déclarées = tranche amont du graphe de l'étape) et
+:func:`markdown` (rendu de ``LIGNAGE.md``), communs aux enquêtes dans :mod:`.._controles_lignage`.
 """
 
 from openfisca_ceq_afrique_ouest.data.env_2015 import ceq, consommation, menages, revenus
-import importlib
-import inspect
+from openfisca_data_manager.lineage import Column, Lineage
 
-from openfisca_data_manager.lineage import STATUSES, Column, Lineage
-
-from openfisca_ceq_afrique_ouest.data.env_2015._graphe import Graphe
+from openfisca_ceq_afrique_ouest.data import _controles_lignage
 
 REVENUS = "TaxeIneq_inc_harm_CIV.dta"
 CONSOMMATION = "TaxeIneq_prdt_CIV.dta"
@@ -212,61 +209,14 @@ LIGNAGE = Lineage(
 )
 
 
-# --- contrôles et rendu sans équivalent dans openfisca_data_manager.lineage ---
+# --- contrôles et rendu sans équivalent dans openfisca_data_manager.lineage (communs : ..._controles_lignage) ---
 
 
 def verifier_etapes(lignage=LIGNAGE):
-    """Chaque étape existe, et chaque variable brute déclarée apparaît dans le code de son étape ; si l'étape est
-    une variable du graphe (:func:`._graphe.variable`), ses entrées déclarées sont exactement la tranche amont de
-    son nœud dans le graphe de son module. Rend la liste des incohérences (vide si tout va bien)."""
-    problemes = []
-    graphes = {}
-    for c in lignage.columns:
-        module, _, nom = c.step.partition(":")
-        try:
-            fonction = getattr(importlib.import_module(module), nom)
-        except (ImportError, AttributeError):
-            problemes.append(f"{c.name} : étape introuvable {c.step}")
-            continue
-        if getattr(fonction, "__variable_lignage__", False):
-            if module not in graphes:
-                graphes[module] = Graphe(importlib.import_module(module))
-            attendues = set(graphes[module].entrees_de(nom))
-            declarees = {e.split(":", 1)[1] for e in c.inputs if ":" in e}
-            if declarees != attendues:
-                problemes.append(
-                    f"{c.name} : entrées déclarées ≠ tranche amont de {c.step} "
-                    f"(en trop : {sorted(declarees - attendues)}, manquantes : {sorted(attendues - declarees)})"
-                )
-            continue
-        code = inspect.getsource(fonction)
-        for entree in c.inputs:
-            if ":" in entree and entree.split(":", 1)[1] not in code:
-                problemes.append(f"{c.name} : {entree.split(':', 1)[1]} absente du code de {c.step}")
-    return problemes
+    """Voir :func:`openfisca_ceq_afrique_ouest.data._controles_lignage.verifier_etapes`."""
+    return _controles_lignage.verifier_etapes(lignage)
 
 
 def markdown(lignage=LIGNAGE, titre="Lignage des fichiers TaxIneq de l'ENV 2015"):
     """Rendu Markdown du lignage (``LIGNAGE.md``)."""
-    lignes = [f"# {titre}", "", "Statuts : " + " ; ".join(f"`{k}` = {v}" for k, v in STATUSES.items()) + ".", ""]
-    for fichier in lignage.files():
-        colonnes = lignage.file(fichier).values()
-        compte = {s: sum(c.status == s for c in colonnes) for s in STATUSES}
-        lignes += [
-            f"## {fichier}",
-            "",
-            ", ".join(f"{s} : {n}" for s, n in compte.items() if n) + ".",
-            "",
-            "| colonne | statut | entrées | étape | cibles | script de départ | précision |",
-            "|---|---|---|---|---|---|---|",
-        ]
-        for c in colonnes:
-            precision = "; ".join(
-                p for p in (f"tolérance relative {c.tolerance:g}" if c.tolerance else "", c.condition, c.note) if p
-            )
-            lignes.append(
-                f"| `{c.name}` | {c.status} | {', '.join(c.inputs)} | `{c.step}` | "
-                f"{', '.join(c.targets) or '(non lue)'} | {c.reference} | {precision} |"
-            )
-        lignes.append("")
-    return "\n".join(lignes)
+    return _controles_lignage.markdown(lignage, titre)
