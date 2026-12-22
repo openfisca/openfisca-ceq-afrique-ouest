@@ -37,7 +37,9 @@ GARDE_SEN_2021 = {
     # 24/12/2026 (décision de l'utilisateur, analyse SEN dons/élevage) : élevage = ventes + lait transformé s17q40,
     # charges sans achats d'animaux s17q09 (ConfigPays.elevage_lait_transforme / elevage_achats_animaux_en_charge) ;
     # empreinte avant ces deux options (bornage seul) : 7334434140217703298.
-    "inc_hash": 4696030790284877000,
+    # 24/12/2026 (décision A, analyse MLI) : ventes d'élevage à propriétaire absent du registre (23 lignes)
+    # rattachées au chef (ConfigPays.proprietaire_hors_registre) ; empreinte avant : 4696030790284877000.
+    "inc_hash": 6295223624699097595,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -73,7 +75,10 @@ GARDE_SEN_2021 = {
         # négatif reste : il n'est PAS porté par quelques extrêmes (voir test_sen_2021_agricoles_anomalie_signalee).
         # 24/12/2026 (options élevage SEN, même motif que inc_hash) : −82,66 → −78,90 Md (+ s17q40) → −32,01 Md
         # (s17q09 hors charges) ; élevage borné −141,5 → −90,9 Md. Ancienne valeur : -82662280265.83597.
-        "rev_i_agricoles": -32006287969.3841,
+        # 24/12/2026 (décision A) : 23 ventes d'élevage à propriétaire hors registre rattachées au chef (4,57 Md de
+        # ventes pondérées) : −32,01 → −29,80 Md ; aucune ligne s10/cultures/pêche concernée. Ancienne valeur :
+        # -32006287969.3841.
+        "rev_i_agricoles": -29799357973.72729,
         "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 61411835712.15364,
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 987011946226.2512,
         "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
@@ -215,7 +220,9 @@ def test_sen_2021_agricoles_anomalie_signalee():
     # Volets appelés SANS bornage : total brut figé (avant le bornage du 24/12/2026, voir GARDE_SEN_2021).
     # 24/12/2026 : options élevage SEN (s17q40 en vente, s17q09 hors charges) : −99,86 → −39,50 Md (élevage brut
     # −154,53 → −94,16 Md). Ancienne valeur : -99861445667.09465.
-    assert math.isclose(total_cultures + total_elevage + total_peche, -39495004424.23865, rel_tol=1e-9)
+    # 24/12/2026 (décision A, propriétaires hors registre au chef) : −39,50 → −37,29 Md. Ancienne valeur :
+    # -39495004424.23865.
+    assert math.isclose(total_cultures + total_elevage + total_peche, -37288074428.58186, rel_tol=1e-9)
 
 
 def _elevage_brut(config):
@@ -231,7 +238,7 @@ def test_sen_2021_option_lait_transforme_sensible():
     assert r.SEN_2021.elevage_lait_transforme
     avec = _elevage_brut(r.SEN_2021)
     sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_lait_transforme=False))
-    assert math.isclose(avec, -94163960025.444, rel_tol=1e-9)
+    assert math.isclose(avec, -91957030029.78722, rel_tol=1e-9)  # 24/12/2026 : A (avant : −94,16 Md)
     assert 3.5e9 < avec - sans < 4.0e9
 
 
@@ -242,5 +249,19 @@ def test_sen_2021_option_achats_animaux_hors_charges_sensible():
     assert not r.SEN_2021.elevage_achats_animaux_en_charge
     avec = _elevage_brut(r.SEN_2021)
     sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_achats_animaux_en_charge=True))
-    assert math.isclose(avec, -94163960025.444, rel_tol=1e-9)
+    assert math.isclose(avec, -91957030029.78722, rel_tol=1e-9)  # 24/12/2026 : A (avant : −94,16 Md)
     assert 55e9 < avec - sans < 58e9
+
+
+def test_sen_2021_option_proprietaire_hors_registre_sensible():
+    """24/12/2026 (décision A) : ventes d'élevage dont le propriétaire est absent du registre (23 lignes) rattachées
+    au chef, journalisées ; sans l'option leur part de marge est perdue (élevage brut −91,96 → −94,16 Md). Les
+    2 805 lignes s10b sans propriétaire (s10q15__0 NaN) sont vides (marge nulle) et ne sont pas concernées."""
+    assert r.SEN_2021.proprietaire_hors_registre == "chef"
+    r.JOURNAL_CORRECTIONS.pop(("sen", 2021), None)
+    avec = _elevage_brut(r.SEN_2021)
+    journal = r.JOURNAL_CORRECTIONS[("sen", 2021)]["hors_registre_elevage"]
+    assert (journal["lignes"], journal["sans_chef"]) == (23, 0)
+    sans = _elevage_brut(dataclasses.replace(r.SEN_2021, proprietaire_hors_registre=None))
+    assert math.isclose(sans, -94163960025.444, rel_tol=1e-9)
+    assert 2.0e9 < avec - sans < 2.4e9

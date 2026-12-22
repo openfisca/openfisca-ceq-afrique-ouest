@@ -14,6 +14,7 @@ par colonnes) :
 Tous les tests sont SAUTÉS si la collection ``ehcvm_mali_2021`` est introuvable.
 """
 
+import dataclasses
 import math
 
 import pandas as pd
@@ -30,7 +31,11 @@ pytestmark = pytest.mark.skipif(
 # de portage du code, soit une évolution de la collection locale : JAMAIS ajusté sans regarder.
 GARDE_MLI_2021 = {
     "inc_lignes": 43472,
-    "inc_hash": 162997300043258162,
+    # 24/12/2026 (décisions A-D de l'utilisateur, analyse MLI, voir MLI_2021 dans revenus_2021.py) : propriétaires
+    # hors registre rattachés au chef, doublon s10q49 neutralisé, lait > 2000 l/animal/jour lu en annuel (seuil 50 → 2000 le
+    # 24/12 : à 50, 13 lignes à prix journalier plausible étaient lues à tort en annuel), s17q40 ajouté.
+    # Empreinte avant A-D : 162997300043258162.
+    "inc_hash": 4250047314673476929,  # seuil lait 2000 (au seuil 50 : 1210719885537128322)
     "inc_nan": {
         "cov_i_cadre": 28867, "cov_i_categorie_CGU": 43472, "cov_i_chomage": 6306,
         "cov_i_classe_frequente": 34266, "cov_i_inactif": 6306, "cov_i_no_mere": 18749,
@@ -52,12 +57,15 @@ GARDE_MLI_2021 = {
         "cov_i_secteur_formel_informel": 295540.9634523991, "cov_i_secteur_publique_prive": 202137.022347722,
         "cov_i_secteur_calage": 0.0, "cov_i_secteur_activite": 0.0,
         "rev_i_salaires_formels": 378385512750.4723, "rev_i_salaires_informels": 366175369324.6242,
-        # Négatif (−7,5 Md) : 73 déficits planchés à −2 × dtot (journal ``independants_2021``) dominent les
-        # entreprises « taxées » (NIF/RC/patente) ; signalé, non corrigé.
-        "rev_i_independants_taxe": -7453843226.457611, "rev_i_independants_Ntaxe": 420562231048.60266,
-        # Cultures 40,25 Md + élevage borné 89,77 Md + pêche 0 (omise). Avant bornage : 576,57 Md (voir
-        # test_mli_2021_agricoles_ordres_de_grandeur).
-        "rev_i_agricoles": 130023144013.24768,
+        # Avant le 24/12/2026 : −7,45 Md (taxé) / 420,56 Md (non taxé), dont 130 lignes à propriétaire hors registre
+        # écartées en silence. 24/12/2026 : A (rattachement au chef) −7,45 → −75,93 / 403,39 ; B (doublon s10q49,
+        # 114 lignes) → −30,97 / 451,62. Le taxé reste négatif : 63 déficits planchés à −2 × dtot (achats > CA
+        # déclarés, V, non corrigé).
+        "rev_i_independants_taxe": -30971799614.59813, "rev_i_independants_Ntaxe": 451615328022.59216,
+        # 24/12/2026 (A, C, D) : cultures 40,25 → 49,77 Md (A) + élevage borné 89,77 → 56,20 Md (seuil lait 2000) + pêche 0 (omise).
+        # Avant bornage : 104,62 Md (voir test_mli_2021_agricoles_ordres_de_grandeur). Ancienne valeur :
+        # 130023144013.24768.
+        "rev_i_agricoles": 105973488096.59071,  # seuil lait 2000 (avant : 92707054415.34274 au seuil 50)
         "rev_i_autres": 33105546604.406265, "rev_i_pensions": 126310325938.46051,
         "rev_i_locatifs": 38675068035.66446, "rev_i_autres_revenus_capital": 18962920056.952877,
         "rev_i_transferts_publics": 0.0, "rev_i_autres_transferts": 320110448352.5237,
@@ -129,21 +137,22 @@ def test_mli_2021_s15_beneficiaires_sans_bareme():
 
 
 def test_mli_2021_agricoles_ordres_de_grandeur():
-    """Motif du bornage MLI (différent du SEN) : SANS bornage, l'élevage vaut +536,3 Md pondérés, dont l'essentiel
-    pour un ménage (grappe 478, ménage 8 : ventes de lait 1 050 000 FCFA × s17q30 × 30, marge 377,7 M FCFA,
-    217 × dtot). Avec bornage [−2, 10] × dtot : élevage 89,8 Md (2 plafonnés, 4 planchés), cultures 40,3 Md
-    inchangées (aucun ménage hors bornes)."""
+    """Motif initial du bornage MLI : élevage +536,3 Md pondérés sans bornage, dont l'essentiel pour un ménage
+    (grappe 478, ménage 8 : lait vendu 1 050 000 FCFA « par jour » × s17q30 × 30). 24/12/2026 : après les options
+    A-D (lait > 2000 l/animal/jour lu en annuel notamment), l'élevage SANS bornage vaut 68,11 Md ; le bornage
+    [−2, 10] × dtot (maintenu, décision ultérieure) le ramène à 56,20 Md (seuil lait 2000 ; 42,94 au seuil 50) ; cultures
+    49,77 Md (A : ventes à propriétaire hors registre rattachées au chef), aucune ligne bornée."""
     dossier = repertoire_collection(r.MLI_2021.enquete)
     demo = r.demographie(r.MLI_2021, dossier)
     poids = demo["pond_i"].astype("float64")
     m_cultures, _, _ = r.cultures(r.MLI_2021, dossier, demo)
     m_elevage, _, _ = r.elevage(r.MLI_2021, dossier, demo)
-    assert math.isclose(float((m_cultures * poids).sum()), 40252788323.75925, rel_tol=1e-9)
-    assert math.isclose(float((m_elevage * poids).sum()), 536321420923.3503, rel_tol=1e-9)
+    assert math.isclose(float((m_cultures * poids).sum()), 49769257040.88414, rel_tol=1e-9)
+    assert math.isclose(float((m_elevage * poids).sum()), 68112407206.785095, rel_tol=1e-9)
     journal = {}
     m_borne, _, _ = r.elevage(r.MLI_2021, dossier, demo, r._borne_agricole(r.MLI_2021, dossier, "e", journal))
-    assert math.isclose(float((m_borne * poids).sum()), 89770355689.48845, rel_tol=1e-9)
-    assert (journal["e"]["plafonnees"], journal["e"]["planchees"]) == (2, 4)
+    assert math.isclose(float((m_borne * poids).sum()), 56204231055.70657, rel_tol=1e-9)
+    assert (journal["e"]["plafonnees"], journal["e"]["planchees"]) == (1, 4)
 
 
 def test_mli_2021_garde_totaux_et_empreinte():
@@ -163,3 +172,69 @@ def test_mli_2021_garde_totaux_et_empreinte():
     assert _empreinte(inc) == ref["inc_hash"]
     # Pas de journal pêche : volet omis avant tout bornage.
     assert set(journal) == {"independants_2021", "transferts_prives_2021", "cultures_2021", "elevage_2021"}
+
+
+# --- Sensibilité des options du 24/12/2026 (chaque test échoue si l'option est désactivée dans MLI_2021) ---------
+
+def _independants(config):
+    dossier = repertoire_collection(config.enquete)
+    demo = r.demographie(config, dossier)
+    taxe, ntaxe, _, _ = r.independants(config, dossier, demo, {})
+    poids = demo["pond_i"].astype("float64")
+    return float((taxe * poids).sum()), float((ntaxe * poids).sum())
+
+
+def _volet(config, nom):
+    dossier = repertoire_collection(config.enquete)
+    demo = r.demographie(config, dossier)
+    montants, _, _ = getattr(r, nom)(config, dossier, demo)
+    return float((montants * demo["pond_i"].astype("float64")).sum())
+
+
+def test_mli_2021_option_proprietaire_hors_registre_sensible():
+    """A : 130 lignes s10 (−54,5 Md pondérés après B) et 60 ventes de cultures à propriétaire absent du registre
+    rattachées au chef, journalisées ; sans l'option, ces déficits taxés sont écartés en silence et le taxé
+    remonte (valeur avec option figée à 1e-9)."""
+    assert r.MLI_2021.proprietaire_hors_registre == "chef"
+    r.JOURNAL_CORRECTIONS.pop(("mli", 2021), None)
+    taxe, _ = _independants(r.MLI_2021)
+    journal = r.JOURNAL_CORRECTIONS[("mli", 2021)]
+    assert (journal["hors_registre_independants"]["lignes"], journal["hors_registre_independants"]["sans_chef"]) \
+        == (130, 0)
+    assert math.isclose(taxe, -30971799614.59813, rel_tol=1e-9)
+    sans, _ = _independants(dataclasses.replace(r.MLI_2021, proprietaire_hors_registre=None))
+    assert sans - taxe > 40e9
+    cultures = _volet(r.MLI_2021, "cultures")
+    assert r.JOURNAL_CORRECTIONS[("mli", 2021)]["hors_registre_cultures"]["lignes"] == 60
+    assert 9e9 < cultures - _volet(dataclasses.replace(r.MLI_2021, proprietaire_hors_registre=None), "cultures") < 10e9
+
+
+def test_mli_2021_option_doublon_s10q49_sensible():
+    """B : s10q49 neutralisé (114 lignes, = s10q47 > 0 avec s10q48 = 0) ; le désactiver ramène le taxé à −75,93 Md."""
+    assert r.MLI_2021.s10_doublon_matieres_neutralise
+    r.JOURNAL_CORRECTIONS.pop(("mli", 2021), None)
+    avec, _ = _independants(r.MLI_2021)
+    assert r.JOURNAL_CORRECTIONS[("mli", 2021)]["doublon_s10q49"]["lignes"] == 114
+    sans, _ = _independants(dataclasses.replace(r.MLI_2021, s10_doublon_matieres_neutralise=False))
+    assert math.isclose(sans, -75926264018.0, rel_tol=1e-3)
+    assert 44e9 < avec - sans < 46e9
+
+
+def test_mli_2021_option_lait_annuel_sensible():
+    """C : lait > 2000 l/animal/jour (s17q31a) lu en annuel : 2 lignes journalisées (478/8, 118/5 ; au seuil 50,
+    13 lignes à prix journalier plausible étaient touchées à tort) ; désactivé, l'élevage brut remonte de 68,11 à
+    ~539 Md."""
+    assert r.MLI_2021.elevage_lait_seuil_annuel == 2000.0
+    r.JOURNAL_CORRECTIONS.pop(("mli", 2021), None)
+    avec = _volet(r.MLI_2021, "elevage")
+    assert r.JOURNAL_CORRECTIONS[("mli", 2021)]["lait_annuel"]["lignes"] == 2
+    sans = _volet(dataclasses.replace(r.MLI_2021, elevage_lait_seuil_annuel=None), "elevage")
+    assert 465e9 < sans - avec < 476e9
+
+
+def test_mli_2021_option_lait_transforme_sensible():
+    """D : s17q40 (lait caillé/beurre) ajouté aux ventes ; désactivé, l'élevage brut perd ~0,19 Md."""
+    assert r.MLI_2021.elevage_lait_transforme
+    avec = _volet(r.MLI_2021, "elevage")
+    sans = _volet(dataclasses.replace(r.MLI_2021, elevage_lait_transforme=False), "elevage")
+    assert 0.15e9 < avec - sans < 0.25e9

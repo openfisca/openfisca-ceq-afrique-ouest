@@ -54,6 +54,13 @@ menages, menages_pond)}`` — ``menages`` = nombre de ménages ayant répondu «
 = somme de ``hhweight`` sur ces ménages."""
 
 
+JOURNAL_CORRECTIONS = {}
+"""Corrections optionnelles appliquées (options de :class:`ConfigPays`), par volet : ``{(pays, millesime): {nom:
+{"lignes": n, "montant": ..., "montant_pondere": ...}}}`` — noms ``hors_registre_<volet>`` (propriétaires absents
+du registre rattachés au chef), ``doublon_s10q49`` (matières premières neutralisées), ``lait_annuel``. Rien
+n'est corrigé en silence."""
+
+
 class ModaliteInconnue(ValueError):
     pass
 
@@ -113,6 +120,18 @@ class ConfigPays:
     """Compte les achats d'animaux ``s17q09`` dans les charges d'élevage (règle CIV). ``False`` : sortis des charges
     (investissement en cheptel, la variation de cheptel n'étant pas mesurable en 2021). SEN 2021 : ``False``
     (décision du 24/12/2026) ; CIV/MLI : ``True`` (garde inchangée)."""
+    proprietaire_hors_registre: Optional[str] = None
+    """Lignes d'indépendants (s10, ``s10q15__0``) et de ventes agricoles dont le propriétaire déclaré n'est PAS dans le
+    registre des membres (``ehcvm_individu``) : ``None`` (règle CIV) = écartées à la jointure ; ``"chef"`` = montant
+    rattaché au chef de ménage, journalisé par volet (:data:`JOURNAL_CORRECTIONS`). Propriétaire NON renseigné
+    (NaN) : inchangé dans les deux cas. MLI/SEN 2021 : ``"chef"`` ; CIV : ``None`` (décision du 24/12/2026)."""
+    s10_doublon_matieres_neutralise: bool = False
+    """Neutralise ``s10q49`` (matières premières) quand ``s10q49 = s10q47 > 0`` et ``s10q48 = 0`` (aucun produit
+    transformé vendu : achat compté deux fois, analyse MLI du 24/12/2026). MLI 2021 seul ; journalisé."""
+    elevage_lait_seuil_annuel: Optional[float] = None
+    """Au-delà de ce nombre de litres par animal et par jour (``s17q31a``), la vente de lait ``s17q35`` est lue comme
+    un montant ANNUEL (non multiplié par ``s17q30 × 30``). ``None`` : règle CIV. MLI 2021 : 50 (décision du
+    24/12/2026, ménages 478/8 et 118/5 ; journalisé)."""
     deflateur: Optional[str] = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
 
@@ -220,6 +239,10 @@ SEN_2021 = dataclasses.replace(
     # achats d'animaux s17q09 sortis des charges (investissement en cheptel). Propre au SEN : CIV/MLI inchangés.
     elevage_lait_transforme=True,
     elevage_achats_animaux_en_charge=False,
+    # 24/12 (décision A, analyse MLI) : propriétaires absents du registre rattachés au chef (journalisé). Effet SEN :
+    # 0 ligne s10 (les 2 805 lignes s10b sans propriétaire sont vides : s10q15__0 NaN, marge nulle), 23 ventes
+    # d'élevage (rev_i_agricoles −32,01 → −29,80 Md pondérés).
+    proprietaire_hors_registre="chef",
     codes={
         "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
                    "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
@@ -293,6 +316,20 @@ MLI_2021 = dataclasses.replace(
     # pour un autre (grappe 1247, ménage 9 : 100 M FCFA pour 30 bovins vendus, 85 × dtot) — montants implausibles
     # (erreur d'unité probable, non prouvée). Voir test_mli_2021_agricoles_ordres_de_grandeur.
     bornage_agricole=True,
+    # 24/12 (décisions A-D de l'utilisateur, analyse MLI ; un changement à la fois, effets en Md FCFA pondérés) :
+    # A. 130 lignes s10 et 194 ventes agricoles à propriétaire absent du registre rattachées au chef : indépendants
+    #    taxés −7,45 → −75,93, non taxés 420,56 → 403,39 ; cultures 40,25 → 49,77 ; élevage brut 536,32 → 539,13,
+    #    borné 89,77 → 92,58.
+    # B. s10q49 neutralisé quand = s10q47 > 0 et s10q48 = 0 (114 lignes) : taxés −75,93 → −30,97, non taxés → 451,62.
+    # C. lait > 2000 l/animal/jour (s17q31a) lu en annuel : 2 lignes (478/8, 118/5 : montants annuels saisis « par
+    #    jour », multiples exacts de 365). Seuil d'abord fixé à 50 (15 lignes) puis porté à 2000 le 24/12 : 13 des 15
+    #    lignes au-delà de 50 l ont un prix implicite journalier plausible (≈ 400-500 FCFA/l).
+    # D. lait transformé s17q40 (+0,19 Md). Après A-D : élevage brut 68,11, borné 56,20 ; rev_i_agricoles 105,97.
+    # Bornage MAINTENU (décision ultérieure) : il ne retire plus que 11,9 Md.
+    proprietaire_hors_registre="chef",
+    s10_doublon_matieres_neutralise=True,
+    elevage_lait_seuil_annuel=2000.0,
+    elevage_lait_transforme=True,
     codes={
         "region": ("Kayes", "Koulikoro", "Sikasso", "Segou", "Mopti", "Tombouctou", "Gao", "Kidal", "Bamako"),
         "milieu": ("Urbain", "Rural"),
@@ -472,6 +509,59 @@ def autoconsommation(config, dossier, demo):
     return _par_tete(config, dossier, demo, auto)
 
 
+# --- Corrections optionnelles (journalisées) -----------------------------------------------------------------------
+
+def _journaliser_correction(config, nom, lignes, montant, montant_pondere, cumuler=False, **autres):
+    """Inscrit une correction dans :data:`JOURNAL_CORRECTIONS` (remplace l'entrée, ou l'augmente si ``cumuler``)."""
+    journal = JOURNAL_CORRECTIONS.setdefault((config.enquete.pays, config.enquete.millesime), {})
+    if not cumuler:
+        journal.pop(nom, None)
+    entree = journal.setdefault(nom, {"lignes": 0, "montant": 0.0, "montant_pondere": 0.0})
+    entree["lignes"] += int(lignes)
+    entree["montant"] += float(montant)
+    entree["montant_pondere"] += float(montant_pondere)
+    for cle, valeur in autres.items():
+        entree[cle] = entree.get(cle, 0) + valeur
+    LOG.info("%s : %s", nom, entree)
+
+
+def _rattacheur(config, demo, volet):
+    """Fonction ``(lignes, colonnes) -> lignes`` qui remplace le ``numind`` des propriétaires absents du registre
+    (``demo``) par celui du chef de ménage, et journalise lignes et montants (``colonnes`` sommées) sous
+    ``hors_registre_<volet>`` ; ``None`` si le pays garde la règle CIV (``proprietaire_hors_registre is None``)."""
+    if config.proprietaire_hors_registre is None:
+        return None
+    if config.proprietaire_hors_registre != "chef":
+        raise ValueError(f"proprietaire_hors_registre inconnu : {config.proprietaire_hors_registre!r}")
+    JOURNAL_CORRECTIONS.setdefault((config.enquete.pays, config.enquete.millesime), {}).pop(
+        f"hors_registre_{volet}", None)
+    cle = ["grappe", "menage", "vague"]
+    code_chef = float(config.codes["lien"].index(config.chef_de_menage) + 1)
+    chefs = demo.loc[demo["cov_i_lien_cm"] == code_chef, cle + ["numind"]].rename(columns={"numind": "_chef"})
+    membres = demo[cle + ["numind"]].drop_duplicates().assign(_ok=1)
+    poids = demo[cle + ["pond_i"]].drop_duplicates(subset=cle)
+
+    def rattacher(lignes, colonnes):
+        lignes = lignes.reset_index(drop=True)
+        hors = lignes[cle + ["numind"]].merge(membres, on=cle + ["numind"], how="left")["_ok"].isna().to_numpy()
+        if not hors.any():
+            _journaliser_correction(config, f"hors_registre_{volet}", 0, 0.0, 0.0, cumuler=True, sans_chef=0)
+            return lignes
+        cibles = lignes.loc[hors, cle].merge(chefs, on=cle, how="left", validate="m:1")
+        cibles = cibles.merge(poids, on=cle, how="left")
+        chef = cibles["_chef"].to_numpy(dtype="float64")
+        montant = lignes.loc[hors, colonnes].astype("float64").sum(axis=1).to_numpy()
+        avec_chef = ~np.isnan(chef)
+        index_hors = np.flatnonzero(hors)
+        lignes.loc[index_hors[avec_chef], "numind"] = chef[avec_chef].astype("int64")
+        _journaliser_correction(
+            config, f"hors_registre_{volet}", int(avec_chef.sum()), montant[avec_chef].sum(),
+            (montant * cibles["pond_i"].to_numpy(dtype="float64"))[avec_chef].sum(),
+            cumuler=True, sans_chef=int((~avec_chef).sum()))
+        return lignes
+    return rattacher
+
+
 # --- Indépendants (s10) -------------------------------------------------------------------------------------------
 
 def independants(config, dossier, demo, journal=None):
@@ -486,8 +576,16 @@ def independants(config, dossier, demo, journal=None):
     def z(colonne):
         return b[colonne].astype("float64").fillna(0.0)
 
+    matieres = z("s10q49")
+    if config.s10_doublon_matieres_neutralise:
+        doublon = (matieres == z("s10q47")) & (matieres > 0) & (z("s10q48") == 0)
+        poids_l = b[cle].merge(table(dossier, config.t("ehcvm_welfare"), cle + ["hhweight"]), on=cle,
+                               how="left")["hhweight"].astype("float64").fillna(0.0).to_numpy()
+        _journaliser_correction(config, "doublon_s10q49", int(doublon.sum()), matieres[doublon].sum(),
+                                (matieres * poids_l)[doublon.to_numpy()].sum())
+        matieres = matieres.where(~doublon, 0.0)
     revenu_mensuel = z("s10q46") + z("s10q48") + z("s10q50") \
-        - z("s10q47") - z("s10q49") - z("s10q51") - z("s10q52") - z("s10q53") - z("s10q54")
+        - z("s10q47") - matieres - z("s10q51") - z("s10q52") - z("s10q53") - z("s10q54")
     actif = b["s10q58"] == config.oui
     nb_mois = b["s10q59"].astype("float64")
     nb_mois = nb_mois.where(nb_mois.notna(), np.where(actif, 12.0, 0.0))
@@ -504,6 +602,9 @@ def independants(config, dossier, demo, journal=None):
     b["net_ntaxe"] = np.where(taxe, 0.0, net_annuel)
     avec_proprietaire = b.dropna(subset=["numind"]).copy()
     avec_proprietaire["numind"] = avec_proprietaire["numind"].astype("int64")
+    rattacher = _rattacheur(config, demo, "independants")
+    if rattacher is not None:
+        avec_proprietaire = rattacher(avec_proprietaire, ["net_taxe", "net_ntaxe"])
     non_apparies = int(b["numind"].isna().sum())
 
     cles = demo[cle + ["numind"]].drop_duplicates()
@@ -525,7 +626,8 @@ def cultures(config, dossier, demo, borne=None):
     vente = d["s16dq06"].astype("float64").fillna(0.0) + d["s16dq10"].astype("float64").fillna(0.0)
     vente.index = pd.MultiIndex.from_frame(d[ids])
     charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
-    return marge_attribuee(ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, demo, borne)
+    return marge_attribuee(ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, demo, borne,
+                           _rattacheur(config, demo, "cultures"))
 
 
 def elevage(config, dossier, demo, borne=None):
@@ -538,18 +640,29 @@ def elevage(config, dossier, demo, borne=None):
             "s17q50", "s17q51", "s17q54", "s17q55", "s17q57", "s17q59", "s17q61"]
     if config.elevage_lait_transforme:
         cols = cols + ["s17q40", "s17q41__0"]
+    if config.elevage_lait_seuil_annuel is not None:
+        cols = cols + ["s17q31a"]
     s17 = table(dossier, config.t("s17_me"), ids + cols)
     idx = pd.MultiIndex.from_frame(s17[ids])
 
     def z(colonne):
         return s17[colonne].astype("float64").fillna(0.0)
 
+    lait = z("s17q35") * z("s17q30") * 30.0
+    if config.elevage_lait_seuil_annuel is not None:
+        annuel = (z("s17q31a") > config.elevage_lait_seuil_annuel) & (z("s17q35") != 0)
+        poids_l = s17[ids].merge(table(dossier, config.t("ehcvm_welfare"), ids + ["hhweight"]), on=ids,
+                                 how="left")["hhweight"].astype("float64").fillna(0.0).to_numpy()
+        retire = (lait - z("s17q35")).where(annuel, 0.0)
+        _journaliser_correction(config, "lait_annuel", int(annuel.sum()), retire.sum(), (retire * poids_l).sum())
+        lait = lait.where(~annuel, z("s17q35"))
+
     ventes_items = []
     for vente, owner in [
         (z("s17q13") - z("s17q14"), s17["s17q15__0"]),
         (z("s17q21"), s17["s17q22__0"]),
         (z("s17q26"), s17["s17q27__0"]),
-        (z("s17q35") * z("s17q30") * 30.0, s17["s17q36__0"]),
+        (lait, s17["s17q36__0"]),
         (z("s17q46") * z("s17q43"), s17["s17q47__0"]),
     ] + ([(z("s17q40"), s17["s17q41__0"])] if config.elevage_lait_transforme else []):
         vente = vente.copy()
@@ -560,7 +673,7 @@ def elevage(config, dossier, demo, borne=None):
          + z("s17q57") + z("s17q59") + z("s17q61"))
         .groupby([s17["grappe"], s17["menage"], s17["vague"]]).sum()
     )
-    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne)
+    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne, _rattacheur(config, demo, "elevage"))
 
 
 def _somme_lignes(t, colonnes):
@@ -595,7 +708,7 @@ def peche(config, dossier, demo, borne=None):
         vente = _somme_lignes(t, spec.montants)
         vente.index = pd.MultiIndex.from_frame(t[ids])
         ventes_items.append((vente, t[spec.proprietaire].to_numpy()))
-    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne)
+    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne, _rattacheur(config, demo, "peche"))
 
 
 def _borne_agricole(config, dossier, famille, journal):

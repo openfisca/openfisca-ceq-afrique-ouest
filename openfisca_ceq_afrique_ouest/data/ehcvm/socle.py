@@ -165,13 +165,16 @@ def borner_par_conso(montant, dtot, famille, plancher=True, journal=None):
     return borne
 
 
-def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None):
+def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None, rattacher=None):
     """Règle commune cultures/élevage/pêche : ``marge_menage`` = somme des ventes monétaires (``ventes_items``,
     liste de ``(vente, numind_proprietaire)`` alignés sur leur table source) moins ``charges_menage`` (série
     indexée par ``ids``, agrégée au niveau ménage faute d'identification individuelle des charges dans tous les
     modules EHCVM). Attribution au prorata de la part de chaque individu dans les ventes du ménage ; à parts
     égales entre les membres (``/hhsize``) pour les ménages à charges positives mais sans vente identifiée.
     ``borne`` (optionnel) : fonction ``menages -> marge bornée`` appliquée à la marge du ménage avant attribution.
+    ``rattacher`` (optionnel) : fonction ``(lignes, colonnes) -> lignes`` appliquée aux lignes de vente à
+    propriétaire renseigné (``ids + numind + vente``) ; sert à rattacher au chef de ménage les propriétaires absents
+    du registre des membres, dont la part serait sinon perdue (choix du pays, journalisé par l'appelant).
     Rend ``(montants alignés sur demo, n_menages_avec_vente, n_menages_sans_vente)``.
     """
     # Total des ventes du ménage : TOUTES les lignes de vente (numérateur de l'attribution exclu si le
@@ -186,6 +189,8 @@ def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None):
         t2["numind"] = numind
         t2 = t2[t2["vente"] != 0].dropna(subset=["numind"]).copy()
         t2["numind"] = t2["numind"].astype("int64")
+        if rattacher is not None:
+            t2 = rattacher(t2, ["vente"])
         frames_attribuable.append(t2.groupby(ids + ["numind"])["vente"].sum().reset_index())
     ventes_menage_total = pd.concat(frames_total, axis=1).sum(axis=1).rename("ventes_menage").reset_index() \
         if frames_total else pd.DataFrame(columns=ids + ["ventes_menage"])
