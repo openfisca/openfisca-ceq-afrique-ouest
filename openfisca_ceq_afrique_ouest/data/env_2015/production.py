@@ -20,9 +20,16 @@ import json
 from importlib.metadata import version
 from pathlib import Path
 
-from openfisca_ceq_afrique_ouest.data.env_2015 import ceq, consommation, menages, revenus
+from openfisca_data_manager.lineage import MARKDOWN_LABELS_FR
+
+from openfisca_ceq_afrique_ouest.data.env_2015 import (
+    ceq,
+    consommation,
+    menages,
+    revenus,
+)
 from openfisca_ceq_afrique_ouest.data.env_2015 import enquete as env_2015
-from openfisca_ceq_afrique_ouest.data.env_2015.lignage import LIGNAGE, MODULES, markdown
+from openfisca_ceq_afrique_ouest.data.env_2015.lignage import LIGNAGE, MODULES, TITRE
 
 FICHIER_CONSOMMATION = "TaxeIneq_prdt_CIV.dta"
 FICHIER_REVENUS = "TaxeIneq_inc_harm_CIV.dta"
@@ -123,16 +130,16 @@ def main(argv=None):
     p.add_argument("--sans", action="append", default=[], help="Variable écartée de la vue")
     args = parser.parse_args(argv)
     if args.commande == "lignage":
-        titre = "Lignage des fichiers TaxIneq de l'ENV 2015"
-        print(markdown(LIGNAGE, titre) if args.format == "md" else LIGNAGE.to_json(), end="")
+        rendu = LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR) if args.format == "md" else LIGNAGE.to_json()
+        print(rendu, end="")
         return
     if args.commande == "graphe":
         graphe = MODULES[args.etape].GRAPHE
-        print(graphe.mermaid(args.cibles or None, compact=not args.complet, sans=args.sans,
-                             contracter=args.contracter, garder=SORTIES[args.etape]), end="")
+        print(graphe.to_mermaid(args.cibles or None, compact=not args.complet, without=args.sans,
+                                contract=args.contracter, keep=SORTIES[args.etape]), end="")
         return
     if args.commande == "fiche":
-        print(MODULES[args.etape].GRAPHE.fiche(args.variable, args.sans))
+        print(MODULES[args.etape].GRAPHE.describe(args.variable, args.sans))
         return
     try:
         fiche = produire(args.wb, args.afd, args.sortie)

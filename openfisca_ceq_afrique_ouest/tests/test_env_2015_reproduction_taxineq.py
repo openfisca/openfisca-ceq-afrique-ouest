@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from openfisca_ceq_afrique_ouest.data.env_2015._stata import lire
+from openfisca_ceq_afrique_ouest.data._stata import lire
 
 ENQUETE = os.environ.get("OPENFISCA_COTE_D_IVOIRE_ENV_2015")
 TAXINEQ = os.environ.get("OPENFISCA_COTE_D_IVOIRE_TAXINEQ")

@@ -15,16 +15,17 @@ et après, voir le compte rendu du portage) :
 - partie « colonnes » du lignage : `openfisca_data_manager.lineage` (`Column`, `Lineage`) au lieu de la copie du
   socle `_lignage.py` ; statuts en anglais (`verified`, `conditional`) ; `lignage.json` produit au format
   `openfisca-lineage` v2 (relisible par `read_lineage`) ;
-- partie « graphe des variables » (décorateur `variable`, `Graphe` : calcul en ordre topologique, tranches, Mermaid,
-  fiche) : sans équivalent dans openfisca-data-manager 7.4, gardée dans `_graphe.py` ; de même
-  `lignage.verifier_etapes` et `lignage.markdown` ;
+- partie « graphe des variables » (décorateur `variable`, `VariableGraph` : calcul en ordre topologique, tranches,
+  Mermaid, fiche) et contrôles `check_steps`, `to_markdown` : `openfisca_data_manager.lineage` depuis 7.6 (copies
+  locales `data/_graphe.py` et `data/_controles_lignage.py` retirées ; `LIGNAGE.md` rendu avec `MARKDOWN_LABELS_FR`,
+  identique) ;
+- gestes Stata : `data/_stata.py`, commun aux trois enquêtes TaxIneq (ENV 2015, EMOP 2011, ESPS 2011) depuis le
+  portage du 24/12 (empreintes des 14 tables identiques après la fusion) ;
 - `cov_i_sexe -> homme` ajouté aux cibles déclarées (le test de conformité à `data_ceq_correspondence` était sauté
   dans le dépôt ivoirien, faute de ce paquet).
 
 ## Reports
 
-- Porter dans openfisca-data-manager le graphe des variables (`_graphe.py`), le contrôle `verifier_etapes` et le rendu
-  Markdown, puis retirer les copies locales.
 - Alimentation (`aliment_apureT.dta`) toujours absente : colonnes qui en dépendent vérifiées conditionnellement.
 - Les tests unitaires EHCVM 2018/2021 de la branche ivoirienne (invariants sur données : conservation, exclusivité,
   couverture) ne sont pas portés, sauf les gardes sans données des correspondances

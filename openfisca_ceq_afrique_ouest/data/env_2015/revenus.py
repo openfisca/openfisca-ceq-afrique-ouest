@@ -29,9 +29,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
-from openfisca_ceq_afrique_ouest.data.env_2015._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data.env_2015._stata import (
+from openfisca_ceq_afrique_ouest.data._stata import (
     f32,
     lire,
     log_positif,
@@ -42,7 +42,10 @@ from openfisca_ceq_afrique_ouest.data.env_2015._stata import (
     rowtotal,
     total_par,
 )
-from openfisca_ceq_afrique_ouest.data.env_2015.enquete import ALIMENTATION_AFD, CORRECT_NBRDAY
+from openfisca_ceq_afrique_ouest.data.env_2015.enquete import (
+    ALIMENTATION_AFD,
+    CORRECT_NBRDAY,
+)
 from openfisca_ceq_afrique_ouest.data.env_2015.enquete import hhid as identifiant_menage
 
 FICHIER_INDIVIDUS = "baseindividu.vf.dta"
@@ -461,7 +464,7 @@ def rev_i_autocons(inc_autocons_hh, hhsize, retenu):
     return f32(inc_autocons_hh[retenu] / hhsize[retenu])
 
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 
 
 def entrees(afd, menages, alimentation=True):
@@ -486,7 +489,7 @@ def cibles(alimentation=True):
 
 def calculer(afd, menages, alimentation=True, cibles_=None, cache=None):
     """Toutes les variables nécessaires aux cibles (``{nom: valeur}``, intermédiaires comprises)."""
-    return GRAPHE.calculer(cibles_ or cibles(alimentation), entrees(afd, menages, alimentation), cache)
+    return GRAPHE.compute(cibles_ or cibles(alimentation), entrees(afd, menages, alimentation), cache)
 
 
 def construire(afd, menages, alimentation=True):

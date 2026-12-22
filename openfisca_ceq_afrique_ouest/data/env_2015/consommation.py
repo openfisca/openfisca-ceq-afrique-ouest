@@ -19,9 +19,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
-from openfisca_ceq_afrique_ouest.data.env_2015._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data.env_2015._stata import (
+from openfisca_ceq_afrique_ouest.data._stata import (
     f32,
     lire,
     log_positif,
@@ -433,7 +433,7 @@ def consommation(depenses_corrigees):
     return totaliser(depenses_corrigees)
 
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 
 
 def entrees(wb, afd, menages, individus, alimentation=True):
@@ -463,7 +463,7 @@ def entrees(wb, afd, menages, individus, alimentation=True):
 def calculer(wb, afd, menages, individus, alimentation=True, cibles=None, cache=None):
     """Toutes les variables nécessaires aux ``cibles`` (``{nom: valeur}``, intermédiaires comprises)."""
     cibles = cibles or ["consommation" if alimentation else "depenses_corrigees"]
-    return GRAPHE.calculer(cibles, entrees(wb, afd, menages, individus, alimentation), cache)
+    return GRAPHE.compute(cibles, entrees(wb, afd, menages, individus, alimentation), cache)
 
 
 def construire(wb, afd, menages, individus, alimentation=True):
