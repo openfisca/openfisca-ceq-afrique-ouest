@@ -1,6 +1,6 @@
 """Contrôles et rendu d'un lignage de colonnes sans équivalent dans openfisca_data_manager.lineage (7.4).
 
-Communs aux préparations d'enquête portées des modèles pays (ENV 2015 CIV, EMOP 2011 MLI) : :func:`verifier_etapes`
+Communs aux préparations d'enquête portées des modèles pays (ENV 2015 CIV, EMOP 2011 MLI, ESPS 2011 SEN) : :func:`verifier_etapes`
 (entrées déclarées = tranche amont du graphe de l'étape, :mod:`._graphe`) et :func:`markdown` (rendu de
 ``LIGNAGE.md``). Repris de socle-socio-fiscal/src/socle/lignage.py (``Lignage.verifier_etapes``,
 ``Lignage.markdown``) sur le vocabulaire anglais de :class:`openfisca_data_manager.lineage.Lineage`. À retirer quand

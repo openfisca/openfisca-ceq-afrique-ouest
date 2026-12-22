@@ -5,5 +5,8 @@ Réplique des do-files Stata du projet TaxIneq (AFD, 2020). Voir :mod:`.producti
 
 Portée depuis la branche ``data-enquete-2011`` d'openfisca-senegal (``openfisca_senegal/data/``) : les modèles pays
 ne chargent plus d'enquête. Modules : :mod:`.enquete` (fichiers et codes de l'ESPS, ex ``esps_2011.py``),
-:mod:`.consommation`, :mod:`.revenus`, :mod:`.production` ; gestes Stata dans :mod:`.._stata` (commun aux enquêtes).
+:mod:`.consommation`, :mod:`.revenus` (fonctions-variables, graphe dérivé du code), :mod:`.production`,
+:mod:`.lignage` (ex ``lignage_esps_2011.py`` de la branche ``lignage-pilote``, sur openfisca_data_manager.lineage au
+lieu de la copie ``_lignage.py`` du socle) ; communs aux enquêtes : :mod:`.._graphe` (graphe des variables),
+:mod:`.._stata` (gestes Stata), :mod:`.._controles_lignage`.
 """

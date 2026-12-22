@@ -5,7 +5,8 @@ d'openfisca-cote-d-ivoire, commit 04dccad), gardée ici parce qu'openfisca_data_
 les colonnes (Column, Lineage, build_graph) : il n'a ni décorateur de variable, ni calcul en ordre topologique avec
 cache. La partie « colonnes » du lignage est prise dans openfisca_data_manager.lineage (voir :mod:`.lignage`).
 Commun aux préparations d'enquête du paquet (ENV 2015 CIV, EMOP 2011 MLI : la copie ``_lignage.py`` de la branche
-``data-enquete-2011`` d'openfisca-mali est identique à celle de la CIV). À retirer quand openfisca-data-manager
+``data-enquete-2011`` d'openfisca-mali est identique à celle de la CIV ; ESPS 2011 SEN, branche ``lignage-pilote``
+d'openfisca-senegal). À retirer quand openfisca-data-manager
 fournira ce graphe de variables.
 """
 
