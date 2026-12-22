@@ -3,7 +3,14 @@
 import numpy as np
 import pandas as pd
 
-from openfisca_ceq_afrique_ouest.data._stata import chaine, corriger_aberrants, f32, le, lt, rowtotal
+from openfisca_ceq_afrique_ouest.data._stata import (
+    chaine,
+    corriger_aberrants,
+    f32,
+    le,
+    lt,
+    rowtotal,
+)
 
 
 def test_manquant_plus_grand_que_tout():

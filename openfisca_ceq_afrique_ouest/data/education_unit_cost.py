@@ -1,9 +1,9 @@
 import importlib.resources
 import logging
-import pandas as pd
 import os
-import slugify
 
+import pandas as pd
+import slugify
 
 # Les coûts unitaires d'éducation sont un asset propre à l'étude Afrique de l'Ouest.
 assets_directory = str(
@@ -25,7 +25,7 @@ def build_unit_cost_by_category_by_country():
     df["harmonized_category"] = df.harmonized_category.apply(
         lambda x: slugify.slugify(x, separator="_")
     )
-    unit_cost_by_category_by_country = dict()
+    unit_cost_by_category_by_country = {}
     for country in df["country"].unique():
         country_df = df.query("country == @country")
         unit_cost_by_category = dict(
@@ -39,8 +39,7 @@ def build_unit_cost_by_category_by_country():
 
         deleted_variables = ["total"]
         for deleted_variable in deleted_variables:
-            if deleted_variable in unit_cost_by_category:
-                del unit_cost_by_category[deleted_variable]
+            unit_cost_by_category.pop(deleted_variable, None)
 
         if "secondary_and_higher_education" in unit_cost_by_category:
             unit_cost_by_category["secondary"] = unit_cost_by_category["higher"] = (

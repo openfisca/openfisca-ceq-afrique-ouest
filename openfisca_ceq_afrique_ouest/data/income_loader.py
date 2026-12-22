@@ -1,10 +1,8 @@
 import logging
+
 import pandas as pd
 
-
 from openfisca_ceq_afrique_ouest.data import config_parser, year_by_country
-
-
 from openfisca_ceq_afrique_ouest.data.personne_de_reference import (
     designer_personne_de_reference,
 )
@@ -17,7 +15,6 @@ from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     non_ceq_input_by_harmonized_variable,
     variables_by_entity,
 )
-
 
 log = logging.getLogger(__name__)
 
@@ -43,8 +40,8 @@ missing_revenus_by_country = {
 
 def build_income_dataframes(country):
     year = year_by_country[country]
-    income_data_path = config_parser.get(country, "revenus_harmonises_{}".format(year))
-    model_variable_by_person_variable = dict()
+    income_data_path = config_parser.get(country, f"revenus_harmonises_{year}")
+    model_variable_by_person_variable = {}
     variables = [
         ceq_input_by_harmonized_variable,
         ceq_intermediate_by_harmonized_variable,
@@ -65,7 +62,7 @@ def build_income_dataframes(country):
         if variable.startswith("rev"):
             assert (
                 income[variable].notnull().any()
-            ), "{} income variable for {} is all null".format(variable, country)
+            ), f"{variable} income variable for {country} is all null"
 
     assert set(model_variable_by_person_variable.keys()).difference(
         set(missing_revenus_by_country.get(country, []))
@@ -81,28 +78,28 @@ def build_income_dataframes(country):
         v: k for k, v in model_by_data_role_index_variable.items()
     }
 
-    dataframe_by_entity = dict()
+    dataframe_by_entity = {}
     for entity, variables in variables_by_entity.items():
-        data_entity_id = data_by_model_id_variable["{}_id".format(entity)]
+        data_entity_id = data_by_model_id_variable[f"{entity}_id"]
         data_entity_weight = data_by_model_weight_variable["person_weight"]
 
         filtered_variables = list(
             set(variables).difference(set(missing_revenus_by_country.get(country, [])))
         )
 
-        data_group_entity_ids = list()
-        data_group_entity_role_index = list()
+        data_group_entity_ids = []
+        data_group_entity_role_index = []
         if entity == "person":
-            for group_entity in variables_by_entity.keys():
+            for group_entity in variables_by_entity:
                 if group_entity == "person":
                     continue
 
                 data_group_entity_ids += [
-                    data_by_model_id_variable["{}_id".format(group_entity)]
+                    data_by_model_id_variable[f"{group_entity}_id"]
                 ]
                 data_group_entity_role_index += [
                     data_by_model_role_index_variable[
-                        "{}_role_index".format(group_entity)
+                        f"{group_entity}_role_index"
                     ]
                 ]
 
@@ -118,7 +115,7 @@ def build_income_dataframes(country):
 
         if entity != "person":
             person_weight_variable = data_by_model_weight_variable["person_weight"]
-            group_id_variable = data_by_model_id_variable["{}_id".format(group_entity)]
+            group_id_variable = data_by_model_id_variable[f"{group_entity}_id"]
             household_weight = dataframe.groupby(group_id_variable)[
                 person_weight_variable
             ].mean()
@@ -129,15 +126,13 @@ def build_income_dataframes(country):
             )
             problematic_group_id = (
                 weight_by_group_ok.reset_index()
-                .query("~{}".format(person_weight_variable))[group_id_variable]
+                .query(f"~{person_weight_variable}")[group_id_variable]
                 .tolist()
             )
-            assert weight_by_group_ok.all(), "Problematic weights:\n{}".format(
-                dataframe.loc[dataframe[group_id_variable].isin(problematic_group_id)]
-            )
+            assert weight_by_group_ok.all(), f"Problematic weights:\n{dataframe.loc[dataframe[group_id_variable].isin(problematic_group_id)]}"
 
             dataframe = dataframe.groupby(
-                data_by_model_id_variable["{}_id".format(group_entity)]
+                data_by_model_id_variable[f"{group_entity}_id"]
             ).sum()
             del dataframe[data_by_model_weight_variable["person_weight"]]
             dataframe["household_weight"] = household_weight.values

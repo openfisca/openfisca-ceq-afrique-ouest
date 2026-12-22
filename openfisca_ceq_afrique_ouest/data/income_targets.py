@@ -1,13 +1,11 @@
 import logging
+
 import pandas as pd
-
-
-from openfisca_ceq_afrique_ouest.data import config_parser
 from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
     country_code_by_country,
 )
-from openfisca_ceq_afrique_ouest.data import year_by_country
 
+from openfisca_ceq_afrique_ouest.data import config_parser, year_by_country
 
 log = logging.getLogger(__name__)
 
@@ -36,7 +34,7 @@ def read_target(country, variable):
     target = target.values[0] * 1e9
     del code_country, target_variable, year
     log.info(
-        "{} target for {} is {} Billion CFA".format(variable, country, target / 1e9)
+        f"{variable} target for {country} is {target / 1e9} Billion CFA"
     )
     return target
 

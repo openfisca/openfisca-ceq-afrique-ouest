@@ -216,7 +216,18 @@ def construire_produits(config, achats_durables="s12"):
     return produits(config, dossier, _perimetre(config, dossier), achats_durables)
 
 
-__all__ = ["CIV_2018_PRODUITS", "CIV_2021_PRODUITS", "ConfigProduits", "DURABLES", "MLI_2021_PRODUITS",
-           "MLI_DURABLES", "SEN_2021_PRODUITS",
-           "SEN_DURABLES", "SOURCES_ACHATS_DURABLES", "construire_produits", "correspondance", "produits",
-           "retraits_produits"]
+__all__ = [
+    "CIV_2018_PRODUITS",
+    "CIV_2021_PRODUITS",
+    "DURABLES",
+    "MLI_2021_PRODUITS",
+    "MLI_DURABLES",
+    "SEN_2021_PRODUITS",
+    "SEN_DURABLES",
+    "SOURCES_ACHATS_DURABLES",
+    "ConfigProduits",
+    "construire_produits",
+    "correspondance",
+    "produits",
+    "retraits_produits",
+]

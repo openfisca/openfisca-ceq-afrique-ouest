@@ -19,7 +19,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from openfisca_ceq_afrique_ouest.data.esps_2011.lignage import CONSOMMATION, LIGNAGE, REVENUS
+from openfisca_ceq_afrique_ouest.data.esps_2011.lignage import (
+    CONSOMMATION,
+    LIGNAGE,
+    REVENUS,
+)
 
 ENQUETE = os.environ.get("OPENFISCA_SENEGAL_ESPS_2011")
 ORACLE = os.environ.get("OPENFISCA_SENEGAL_TAXINEQ")

@@ -21,7 +21,11 @@ import pandas as pd
 import pytest
 
 from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2021 as r
-from openfisca_ceq_afrique_ouest.data.ehcvm.socle import COLONNES_INC, repertoire_collection, table
+from openfisca_ceq_afrique_ouest.data.ehcvm.socle import (
+    COLONNES_INC,
+    repertoire_collection,
+    table,
+)
 
 pytestmark = pytest.mark.skipif(
     repertoire_collection(r.MLI_2021.enquete) is None, reason="collection EHCVM Mali 2021 introuvable"

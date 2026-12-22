@@ -53,7 +53,7 @@ notebooks = [
 ]
 dev = [
     "pytest >=8.3.3",
-    "ruff >=0.1.0",
+    "ruff >=0.15,<1",
 ]
 docs = [
     "mkdocs >=1.5",
@@ -73,3 +73,17 @@ openfisca_ceq_afrique_ouest = ["assets/*", "data/ehcvm/parametres/*.csv", "data/
 # Développement et CI (openfisca-policy-app n'est pas sur PyPI). uv lit aussi cette source quand le paquet est tiré
 # par git (adaptateurs public-policy-labs/*) ; le déploiement la remplace par override-dependencies.
 openfisca-policy-app = { git = "https://github.com/public-policy-labs/openfisca-policy-app", tag = "v0.12.1" }
+
+[tool.ruff]
+# Périmètre et règles figés : une nouvelle version de ruff ne doit pas faire réapparaître de signalements.
+include = ["openfisca_ceq_afrique_ouest/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "BLE", "C4", "I", "PERF", "RUF", "SIM", "UP"]
+# Typographie française voulue (− × espace insécable) ; concaténation de listes laissée au choix.
+ignore = ["RUF001", "RUF002", "RUF003", "RUF005", "B905", "PERF401"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest.importorskip doit précéder l'import du paquet.
+"openfisca_ceq_afrique_ouest/tests/test_legislation.py" = ["E402"]
+"openfisca_ceq_afrique_ouest/tests/test_contrat_donnees.py" = ["E402"]

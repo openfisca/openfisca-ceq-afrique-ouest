@@ -1,13 +1,12 @@
 import logging
+
 import pandas as pd
 import slugify
-
-
-from openfisca_ceq_afrique_ouest.data import config_parser, year_by_country
 from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
     build_label_by_code_coicop,
 )
 
+from openfisca_ceq_afrique_ouest.data import config_parser, year_by_country
 
 log = logging.getLogger(__name__)
 
@@ -20,7 +19,7 @@ def build_consumption_items_list(country):
         consumption_items.prod_id = (
             consumption_items.prod_id.astype(float).astype(int).astype(str)
         )
-    except Exception:
+    except (ValueError, TypeError):
         consumption_items.prod_id = consumption_items.prod_id.astype(str)
     return consumption_items
 
@@ -43,11 +42,11 @@ def load_expenditures(country):
         expenditures_variables.remove("prix")
 
     year = year_by_country[country]
-    expenditures_data_path = config_parser.get(country, "consommation_{}".format(year))
+    expenditures_data_path = config_parser.get(country, f"consommation_{year}")
     expenditures = pd.read_stata(expenditures_data_path)
     try:
         expenditures.prod_id = expenditures.prod_id.astype(int).astype(str)
-    except Exception:
+    except (ValueError, TypeError):
         expenditures.prod_id = expenditures.prod_id.astype(str)
 
     country_expenditures_variables = set(expenditures_variables).difference(
@@ -56,10 +55,7 @@ def load_expenditures(country):
 
     assert country_expenditures_variables <= set(
         expenditures.columns
-    ), "{}: missing variables {}".format(
-        country,
-        set(expenditures_variables).difference(set(expenditures.columns)),
-    )
+    ), f"{country}: missing variables {set(expenditures_variables).difference(set(expenditures.columns))}"
 
     # Checks
     consumption_items = build_consumption_items_list(country)
@@ -70,12 +66,12 @@ def load_expenditures(country):
     if missing_products_in_legislation:
         log.info(
             "Missing product in legislation: \n {}".format(
-                (
+                
                     expenditures.reset_index()
                     .query("prod_id in @missing_products_in_legislation")
                     .filter(items=["label", "prod_id"])
                     .drop_duplicates()
-                )
+                
             )
         )
 
@@ -85,12 +81,12 @@ def load_expenditures(country):
     if missing_products_in_expenditures:
         log.info(
             "Missing product in expenditures: \n {}".format(
-                (
+                
                     expenditures.reset_index()
                     .query("prod_id in @missing_products_in_expenditures")
                     .filter(items=["label", "prod_id"])
                     .drop_duplicates()
-                )
+                
             )
         )
 
@@ -124,6 +120,6 @@ def load_expenditures(country):
     ]
     if irregular_columns:
         log.info(
-            "Irregular colums in household expenditures: {}".format(irregular_columns)
+            f"Irregular colums in household expenditures: {irregular_columns}"
         )
     return household_expenditures

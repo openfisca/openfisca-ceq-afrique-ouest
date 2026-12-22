@@ -13,23 +13,21 @@ qui est en réalité propre à l'étude CEQ-Afrique :
 
 import logging
 
-from openfisca_core.model_api import Enum, not_, select, Variable, YEAR
-from openfisca_core.reforms import Reform
-
 from openfisca_ceq import entities
 from openfisca_ceq.tools.tax_benefit_system_ceq_completion import (
-    add_ceq_framework,
     add_ceq_education_unit_cost,
+    add_ceq_framework,
 )
+from openfisca_core.model_api import YEAR, Enum, Variable, not_, select
+from openfisca_core.reforms import Reform
 
+from openfisca_ceq_afrique_ouest.data.education_unit_cost import (
+    build_unit_cost_by_category_by_country,
+)
 from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     multi_country_custom_ceq_variables,
     non_ceq_input_by_harmonized_variable,
 )
-from openfisca_ceq_afrique_ouest.data.education_unit_cost import (
-    build_unit_cost_by_category_by_country,
-)
-
 
 log = logging.getLogger(__name__)
 

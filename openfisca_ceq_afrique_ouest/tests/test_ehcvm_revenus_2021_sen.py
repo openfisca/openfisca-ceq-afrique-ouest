@@ -20,7 +20,11 @@ import pandas as pd
 import pytest
 
 from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2021 as r
-from openfisca_ceq_afrique_ouest.data.ehcvm.socle import COLONNES_INC, repertoire_collection, table
+from openfisca_ceq_afrique_ouest.data.ehcvm.socle import (
+    COLONNES_INC,
+    repertoire_collection,
+    table,
+)
 
 pytestmark = pytest.mark.skipif(
     repertoire_collection(r.SEN_2021.enquete) is None, reason="collection EHCVM Sénégal 2021 introuvable"
@@ -152,7 +156,7 @@ def test_sen_2021_s15_beneficiaires_sans_bareme():
     dossier = repertoire_collection(r.SEN_2021.enquete)
     demo = r.demographie(r.SEN_2021, dossier)
     r.JOURNAL_S15.pop(("sen", 2021), None)
-    montants, lignes = r.transferts_publics(r.SEN_2021, dossier, demo)
+    montants, _lignes = r.transferts_publics(r.SEN_2021, dossier, demo)
     assert pd.isna(montants).all()
     agg = r.JOURNAL_S15[("sen", 2021)]
     # 16 des 17 programmes ont au moins un bénéficiaire déclaré (le 17e, VIH, code 10, n'en a aucun : absent de

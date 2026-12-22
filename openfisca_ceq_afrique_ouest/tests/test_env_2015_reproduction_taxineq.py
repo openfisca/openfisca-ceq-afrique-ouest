@@ -157,7 +157,11 @@ def test_fichiers_ceq_conditionnels(etapes, consommation_conditionnelle):
     assert ecarts(oracle, inc_harm, ["pers_id"], [c for c in oracle.columns if c != "pers_id"]) == {}
     assert ecarts(resultat("TaxeIneq_prdt_CIV.dta"), prdt, ["hh_id", "prod_id"], ["depense", "bien_durable"]) == {}
     # même comparaison, pilotée par le statut déclaré de chaque colonne
-    from openfisca_ceq_afrique_ouest.data.env_2015.lignage import CONSOMMATION, LIGNAGE, REVENUS
+    from openfisca_ceq_afrique_ouest.data.env_2015.lignage import (
+        CONSOMMATION,
+        LIGNAGE,
+        REVENUS,
+    )
 
     assert LIGNAGE.orphans(REVENUS, oracle.columns) == []
     assert LIGNAGE.compare(REVENUS, oracle, inc_harm, ["pers_id"]) == {}
@@ -165,7 +169,10 @@ def test_fichiers_ceq_conditionnels(etapes, consommation_conditionnelle):
 
 
 def test_production_arretee_sans_alimentation(tmp_path):
-    from openfisca_ceq_afrique_ouest.data.env_2015.enquete import ALIMENTATION_AFD, FichiersAbsents
+    from openfisca_ceq_afrique_ouest.data.env_2015.enquete import (
+        ALIMENTATION_AFD,
+        FichiersAbsents,
+    )
     from openfisca_ceq_afrique_ouest.data.env_2015.production import produire
 
     enquete = Path(ENQUETE)

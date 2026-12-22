@@ -24,8 +24,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from openfisca_ceq_afrique_ouest.data.emop_2011.lignage import CONSOMMATION, LIGNAGE, REVENUS
-from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import REVENUS_ACTIVITE_PRINCIPALE
+from openfisca_ceq_afrique_ouest.data.emop_2011.lignage import (
+    CONSOMMATION,
+    LIGNAGE,
+    REVENUS,
+)
+from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import (
+    REVENUS_ACTIVITE_PRINCIPALE,
+)
 
 ENQUETE = os.environ.get("OPENFISCA_MALI_EMOP_2011")
 ORACLE = os.environ.get("OPENFISCA_MALI_TAXINEQ")
