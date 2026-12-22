@@ -19,6 +19,7 @@ Ce qui dépend du pays est dans une :class:`ConfigPays` :
 - les **codes s15** propres au pays (libellés attendus, règle d'unités par programme) et le fichier des barèmes.
 """
 
+import dataclasses
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,6 +46,12 @@ DOSSIER_PARAMETRES = Path(__file__).parent / "parametres"
 
 JOURNAL_ABSENCES = {}
 """Tables déclarées absentes et volets omis : ``{(pays, millesime): {volet: message}}``."""
+
+JOURNAL_S15 = {}
+"""Programmes s15 DÉCLARÉS SANS BARÈME sourcé (``config.fichier_baremes is None``) : bénéficiaires seulement,
+aucun montant imposé (``rev_i_transferts_publics`` reste NaN). ``{(pays, millesime): DataFrame(code, libelle,
+menages, menages_pond)}`` — ``menages`` = nombre de ménages ayant répondu « Oui » (non pondéré), ``menages_pond``
+= somme de ``hhweight`` sur ces ménages."""
 
 
 class ModaliteInconnue(ValueError):
@@ -169,14 +176,73 @@ CIV_2021 = ConfigPays(
     deflateur="def_spa",
 )
 
-# Esquisses NON VALIDÉES (lots 5-6) : seules les absences de tables de pêche constatées le 23/12/2026 sont
-# établies ; modalités, libellés s15 (SEN : plus de 16 programmes), barèmes et hhid restent à lire et vérifier.
-ESQUISSE_SEN_2021 = dict(enquete=EnqueteEhcvm("sen", 2021), tables_absentes=frozenset({"s18_4_me", "s18_5_me"}))
+# Esquisses NON VALIDÉES (lot 6) : modalités, libellés s15 et hhid restent à lire et vérifier pour le Mali.
 ESQUISSE_MLI_2021 = dict(enquete=EnqueteEhcvm("mli", 2021),
                          tables_absentes=frozenset({"s18_2_me", "s18_3_me", "s18_4_me", "s18_5_me"}),
                          deflateur="m10")
 
-CONFIGS = {("civ", 2021): CIV_2021}
+
+# --- Configuration Sénégal 2021 (modalités lues dans la collection ehcvm_senegal_2021 le 23/12/2026, A4 lot 5) ----
+#
+# hhid = grappe × 100 + menage (vérifié : identique à ``facteur_hhid`` par défaut, 7 120 ménages, hhid unique, un
+# seul (grappe, menage) par vague — pas de panel). Toutes les tables lues par le builder CIV 2021 existent sous le
+# même nom et avec les mêmes colonnes au Sénégal (s04b_me, s10b_me, s13_2_me, s11_me, s16b/s16d_me, s17_me,
+# ehcvm_conso avec modep/coicop identiques), SAUF s18_4_me/s18_5_me (ventes de pêche), absentes de la collection.
+# Constat (non exploité ici, faute de temps : question ouverte) : s18_2_me et s18_3_me contiennent chacune une
+# colonne de vente (s18q19/s18q19a__0, s18q25/s18q25a__0) au lieu des seules charges attendues par la structure
+# CIV — la pêche sénégalaise semble organisée en 2 modules (charges+ventes fusionnées) plutôt qu'en 4 (CIV :
+# 2 modules de charges, 2 modules de ventes séparés) ; non vérifié, à creuser avant de trancher définitivement
+# l'option « charges seules » de la question ouverte aux coauteurs.
+SEN_2021 = dataclasses.replace(
+    CIV_2021,
+    enquete=EnqueteEhcvm("sen", 2021),
+    codes={
+        "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
+                   "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
+        "milieu": ("Urbain", "Rural"),
+        "sexe": ("Masculin", "Féminin"),
+        "lien": ("Chef de ménage", "Conjoint ( e )", "Fils, Fille", "Père, Mère", "Petit fils, petite fille",
+                 "Grand-parents", "Frère, sœur", "Neveu/Nièce", "Autres Parents du CM/Conjoint",
+                 "Personne non apparentée au CM/Conjoint", "Domestique ou parent du domestique"),
+        "mstat": ("Célibataire", "Marié(e) monogame", "Marié(e) polygame", "Union libre", "Veuf(ve)",
+                  "Divorcé(e)", "Séparé(e)"),
+        "csp": ("Cadre supérieur", "Cadre moyen/agent de maîtrise", "Ouvrier ou employé qualifié",
+                "Ouvrier ou employé non qualifié", "Manœuvre, aide ménagère", "Stagiaire ou Apprenti rénuméré",
+                "Stagiaire ou Apprenti non rénuméré",
+                "Travailleur Familial contribuant pour une entreprise familial", "Travailleur pour compte propre",
+                "Patron"),
+        "s02q16": ("1ére année", "2ème année", "3ème année", "4ème année", "5ème année", "6ème année",
+                   "7ème année", "8ème année", "9ème année", "10ème année"),
+    },
+    sectins_public=("Etat/Collectivités locales", "Entreprise publique/ parapublique",
+                    "Organisme international /Ambassade"),
+    activ7j_chomage=("Chomeur", "TF cherchant emploi"),
+    activ7j_inactif=("Inactif", "TF cherchant pas"),
+    proprietaire=("Propriétaire avec titre ou acte de propriété", "Propriétaire sans titre ou acte de propriété",
+                  "Copropriétaire avec titre ou acte", "Copropriétaire sans titre ni acte"),
+    tables_absentes=frozenset({"s18_4_me", "s18_5_me"}),
+    # Volet pêche omis (choix provisoire, question ouverte aux coauteurs) : ni charges ni ventes déclarées
+    # séparément (voir le constat ci-dessus sur s18_2_me/s18_3_me, non exploité).
+    peche_charges=(),
+    peche_ventes=(),
+    s15_libelles={
+        1: "Bourses de Sécurité Familiales", 2: "Cesarienne Gratuite", 3: "Dialyse Gratuite",
+        4: "Don de céréales (mil, sorgho, maïs, blé)", 5: "Don de farines de céréales (semoule)",
+        6: "Don de moustiquaire imprégnée", 7: "Don de nourriture pour les élèves à l'école",
+        8: "Nourriture contre travail", 9: "Plan Sesame", 10: "Soins gratuits pour la VIH",
+        11: "Soins gratuits pour la tuberculose", 12: "Soins gratuits pour le paludisme",
+        13: "Soins gratuits pour les enfants de moins de 5 ans", 14: "Soutien à cause de la COVID-19",
+        15: "Supplément alimentaire pour les enfants malnutrits",
+        16: "Transferts en cash du gouvernement/ONG etc",
+        17: "Travaux publics à haute intensité de main-d'oeuvre (Cash for work)",
+    },
+    s15_regles={},
+    s15_montant_plein=frozenset(),
+    fichier_baremes=None,
+    deflateur="def_spa",
+)
+
+CONFIGS = {("civ", 2021): CIV_2021, ("sen", 2021): SEN_2021}
 
 
 # --- Outils -------------------------------------------------------------------------------------------------------
@@ -560,10 +626,32 @@ def imputer_transferts_publics(config, s15, baremes, demo):
     return jointure["montant"].fillna(0.0).to_numpy(), s15[cle + ["code", "montant"]]
 
 
+def _journaliser_beneficiaires_sans_bareme(config, s15, demo):
+    """Déclare les bénéficiaires de chaque programme s15 SANS imputer de montant (aucun barème sourcé) :
+    remplit :data:`JOURNAL_S15`, journalise un avertissement, rend le tableau agrégé par code."""
+    cle = ["grappe", "menage", "vague"]
+    poids = demo[cle + ["pond_i"]].drop_duplicates(subset=cle)
+    j = s15.merge(poids, on=cle, how="left")
+    agg = j.groupby("code").agg(menages=("code", "size"), menages_pond=("pond_i", "sum")).reset_index()
+    agg["libelle"] = agg["code"].map(config.s15_libelles)
+    agg = agg.sort_values("code").reset_index(drop=True)
+    JOURNAL_S15[(config.enquete.pays, config.enquete.millesime)] = agg
+    LOG.warning("s15 : %d programmes déclarés SANS barème sourcé (bénéficiaires seulement, rev_i_transferts_publics "
+               "= NaN) : %s", len(agg), agg["code"].tolist())
+    return agg
+
+
 def transferts_publics(config, dossier, demo):
-    """``rev_i_transferts_publics`` : barèmes du pays × bénéficiaires déclarés de s15, sans calage."""
-    return imputer_transferts_publics(config, s15_beneficiaires(config, dossier, demo),
-                                      baremes_transferts_publics(config), demo)
+    """``rev_i_transferts_publics`` : barèmes du pays × bénéficiaires déclarés de s15, sans calage.
+
+    Si le pays n'a AUCUN fichier de barèmes sourcé (``config.fichier_baremes is None``) : aucun montant imposé
+    (colonne rendue entièrement NaN), les bénéficiaires de chaque programme sont seulement JOURNALISÉS
+    (:data:`JOURNAL_S15`) — jamais de montant inventé."""
+    s15 = s15_beneficiaires(config, dossier, demo)
+    if config.fichier_baremes is None:
+        _journaliser_beneficiaires_sans_bareme(config, s15, demo)
+        return np.full(len(demo), np.nan), s15[["grappe", "menage", "vague", "code"]]
+    return imputer_transferts_publics(config, s15, baremes_transferts_publics(config), demo)
 
 
 # --- Assemblage ---------------------------------------------------------------------------------------------------
@@ -616,5 +704,5 @@ def construire(config, dossier=None, journal=None):
     return out[COLONNES_INC]
 
 
-__all__ = ["CIV_2021", "CONFIGS", "ConfigPays", "ModaliteInconnue", "TablePeche", "construire", "coder",
-           "repertoire_collection"]
+__all__ = ["CIV_2021", "SEN_2021", "CONFIGS", "ConfigPays", "ModaliteInconnue", "TablePeche", "construire", "coder",
+           "repertoire_collection", "JOURNAL_S15"]
