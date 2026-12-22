@@ -65,7 +65,7 @@ docs = [
 include = ["openfisca_ceq_afrique_ouest*"]
 
 [tool.setuptools.package-data]
-openfisca_ceq_afrique_ouest = ["assets/*", "data/ehcvm/parametres/*.csv"]
+openfisca_ceq_afrique_ouest = ["assets/*", "data/ehcvm/parametres/*.csv", "data/env_2015/parametres/*.csv"]
 
 [tool.uv.sources]
 # Développement et CI (openfisca-policy-app n'est pas sur PyPI). uv lit aussi cette source quand le paquet est tiré
