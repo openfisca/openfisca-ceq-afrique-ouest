@@ -97,7 +97,7 @@ def test_produits_sen_2021_couverture_de_la_depense():
                  ["hhid", "depan", "hhweight"])
     total_conso_pondere = float((conso["depan"] * conso["hhweight"]).sum())
     sans_equivalent_pondere = float(
-        retraits.loc[retraits["motif"] == "sans_equivalent", "montant_pondere"].sum())
+        retraits.loc[retraits["motif"].isin(["sans_equivalent", "don_exclu"]), "montant_pondere"].sum())
     couverture = 1 - sans_equivalent_pondere / total_conso_pondere
     # Figé au lot 7 : ~86,5 % de la valeur pondérée de ehcvm_conso rattachée (le solde, VU et quelques codpr
     # sans équivalent, hors fichier produits) ; limite : ne couvre pas la part s12 (pas de poids ménage dans
@@ -109,7 +109,7 @@ def test_produits_sen_2021_couverture_de_la_depense():
 
 def test_produits_sen_2021_dons_exclus():
     """24/12/2026 : dons reçus exclus du fichier produits SEN (comme ``MLI_2021_PRODUITS``), retrait journalisé
-    sous ``sans_equivalent``/modep ``Don`` : 16 292 lignes, ~449,1 Md FCFA pondérés. Échoue si les lignes Don de la
+    sous ``don_exclu`` (motif distinct depuis le 25/12/2026, ``sans_equivalent`` avant) : 16 292 lignes, ~449,1 Md FCFA pondérés. Échoue si les lignes Don de la
     correspondance SEN sont de nouveau rattachées (avant : 238 lignes, 3,3 Md)."""
     if repertoire_collection(pr.SEN_2021_PRODUITS.enquete) is None:
         pytest.skip("collection EHCVM Sénégal 2021 introuvable")
@@ -117,6 +117,8 @@ def test_produits_sen_2021_dons_exclus():
     assert corr.loc[(corr["source"] == "ehcvm_conso") & (corr["modep"] == "Don"), "prod_id"].isna().all()
     dossier = verifier(pr.SEN_2021_PRODUITS.enquete)
     retraits = pr.retraits_produits(pr.SEN_2021_PRODUITS, dossier, pr._perimetre(pr.SEN_2021_PRODUITS, dossier))
-    dons = retraits[(retraits["motif"] == "sans_equivalent") & (retraits["modep"] == "Don")]
+    dons = retraits[retraits["motif"] == "don_exclu"]
+    assert set(dons["modep"]) == {"Don"}
+    assert not ((retraits["motif"] == "sans_equivalent") & (retraits["modep"] == "Don")).any()
     assert int(dons["lignes"].sum()) == 16292
     assert 449.0e9 < float(dons["montant_pondere"].sum()) < 449.1e9

@@ -78,6 +78,25 @@ def test_marge_attribuee():
     assert (avec, sans) == (1, 1)
 
 
+def test_marge_attribuee_residu():
+    """25/12/2026 (Q6) : ménage 1, ventes 60 (individu 1) + 40 (propriétaire inconnu), charges 50 -> marge 50,
+    individu 1 reçoit 30, résidu 20 ; ménage 2, ventes nettes −10 (individu 1), charges 5 -> marge −15, part
+    nulle, résidu −15. ``perdu`` : résidus non versés ; ``tete`` : répartis par tête, somme = marges."""
+    ids = ["hh"]
+    demo = pd.DataFrame({"hh": [1, 1, 2, 2, 2], "numind": [1, 2, 1, 2, 3]})
+    ventes = pd.Series([60.0, 40.0, -10.0], index=pd.Index([1, 1, 2], name="hh"))
+    charges = pd.Series([50.0, 5.0], index=pd.Index([1, 2], name="hh"))
+    journal = {}
+    perdu, _, _ = marge_attribuee(ids, [(ventes, [1, None, 1])], charges, demo, journal=journal)
+    assert perdu.tolist() == [30.0, 0.0, 0.0, 0.0, 0.0]
+    assert journal["menages"] == 2 and journal["residu"] == 5.0
+    tete, _, _ = marge_attribuee(ids, [(ventes, [1, None, 1])], charges, demo, residu="tete")
+    assert tete.tolist() == [40.0, 10.0, -5.0, -5.0, -5.0]
+    assert tete.sum() == 50.0 - 15.0
+    with pytest.raises(ValueError):
+        marge_attribuee(ids, [(ventes, [1, None, 1])], charges, demo, residu="chef")
+
+
 @pytest.mark.parametrize("enquete", ENQUETES, ids=lambda e: f"{e.pays}{e.millesime}")
 def test_tables_du_builder_dans_les_collections(enquete):
     dossier = repertoire_collection(enquete)

@@ -441,7 +441,7 @@ def contribuable(impot_upi):
 
 
 @variable
-def cov_i_categorie_CGU(cov_i_secteur_activite, sect, contribuable):  # noqa: N802 (nom de la colonne du fichier livré)
+def cov_i_categorie_CGU(cov_i_secteur_activite, sect, contribuable):
     sortie = vide(sect.index)
     for categorie, code_sect in (
         (CGU_COMMERCE_PRODUCTION_A, SECT_CGU_COMMERCE_A),
@@ -453,7 +453,7 @@ def cov_i_categorie_CGU(cov_i_secteur_activite, sect, contribuable):  # noqa: N8
 
 
 @variable
-def cov_i_taxe_Ntaxe(contribuable, cov_i_secteur_activite):  # noqa: N802 (nom de la colonne du fichier livré)
+def cov_i_taxe_Ntaxe(contribuable, cov_i_secteur_activite):
     """« secteur 3 à 6 » : seuls les codes 3 (salarié informel) et 4 (indépendant) existent."""
     concerne = entre(cov_i_secteur_activite, SALARIE_INFORMEL, 6)
     valeurs = np.where((contribuable == 1) & concerne, 1, np.where((contribuable == 0) & concerne, 0, np.nan))
@@ -699,13 +699,13 @@ def cov_m_urbain_rural(a07b, a08, menage_a07b, menage_a08, menage_milieu):
 
 
 @variable
-def transferts_sociaux(a07b, a08, menage_a07b, menage_a08, menage_P2):  # noqa: N803 (nom du groupe de l'enquête)
+def transferts_sociaux(a07b, a08, menage_a07b, menage_a08, menage_P2):
     """P2_1..P2_8 : montants reçus des programmes sociaux (nutrition, emploi des jeunes, bourses…)."""
     return au_menage(a07b, a08, menage_a07b, menage_a08, rowtotal(*[menage_P2[c] for c in menage_P2.columns]))
 
 
 @variable
-def autoconsommation(a07b, a08, menage_a07b, menage_a08, menage_I8):  # noqa: N803 (nom du groupe de l'enquête)
+def autoconsommation(a07b, a08, menage_a07b, menage_a08, menage_I8):
     """I8_1..I8_3 : valeur des produits agricoles, d'élevage et de pêche autoconsommés."""
     return au_menage(a07b, a08, menage_a07b, menage_a08, rowtotal(*[menage_I8[c] for c in menage_I8.columns]))
 
@@ -768,7 +768,7 @@ def rev_i_independants_taxe(independants_taxes, ordre_lignes):
 
 
 @variable
-def rev_i_independants_Ntaxe(independants_non_taxes, ordre_lignes):  # noqa: N802 (nom de la colonne du fichier livré)
+def rev_i_independants_Ntaxe(independants_non_taxes, ordre_lignes):
     return corriger(independants_non_taxes, ordre_lignes)
 
 

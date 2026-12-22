@@ -172,7 +172,7 @@ def nregion(stratan, depart):
 @variable
 def survdate(a03aa, a03mm, a03jj):
     """Date d'enquête du chef (manquante si le ménage n'a pas de chef dans ``baseindividu.vf``)."""
-    return pd.to_datetime(dict(year=a03aa, month=a03mm, day=a03jj), errors="coerce")
+    return pd.to_datetime({"year": a03aa, "month": a03mm, "day": a03jj}, errors="coerce")
 
 
 @variable
