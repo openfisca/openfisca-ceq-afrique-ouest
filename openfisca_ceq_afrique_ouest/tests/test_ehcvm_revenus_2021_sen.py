@@ -29,7 +29,9 @@ pytestmark = pytest.mark.skipif(
 # est soit un écart de portage du code, soit une évolution de la collection locale : JAMAIS ajusté sans regarder.
 GARDE_SEN_2021 = {
     "inc_lignes": 63530,
-    "inc_hash": 3657895350480010592,
+    # Lot 6 (24/12/2026) : empreinte mise à jour par l'ajout du volet pêche (voir rev_i_agricoles ci-dessous) ;
+    # ancienne empreinte (pêche à 0, choix provisoire) : 3657895350480010592.
+    "inc_hash": 4947281293361359435,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -51,10 +53,16 @@ GARDE_SEN_2021 = {
         "cov_m_proprietaire": 15323259.811063953, "cov_m_region": 100440624.89151356,
         "cov_m_taille": 204772426.61330712, "cov_m_urbain_rural": 27165737.3985101,
         "pond_i": 8560951207.699165,
-        # ANOMALIE SIGNALÉE, NON CORRIGÉE : total négatif massif (voir test_sen_2021_agricoles_anomalie_signalee) —
-        # élevage (s17) charges sans plafond pour quelques ménages à poids élevé, comme en CIV (aucun bornage
-        # n'est appliqué aux volets agricoles dans le générique, hérité du builder ivoirien).
-        "rev_i_agricoles": -81480424870.62161,
+        # Lot 6 (24/12/2026) : pêche désormais CALCULÉE (s18_1/2/3_me, structure vérifiée — voir le commentaire
+        # de SEN_2021 dans revenus_2021.py), charges 50,3 Md > ventes 31,9 Md pondérées -> peche = -18,4 Md.
+        # ANOMALIE SIGNALÉE, NON ÉTABLIE (voir test_sen_2021_agricoles_anomalie_signalee) : élevage (s17, -154,5 Md
+        # pondérés) toujours négatif ; aucun code de valeur manquante ni erreur d'unité/période trouvé dans la
+        # documentation DDI ni dans les .dta (pas de code 99999999, périodes cohérentes avec la CIV) ; le plus gros
+        # contributeur (grappe 84/ménage 9 : 47,19 M FCFA de charges d'aliments pour volailles, poids 641,6 ->
+        # -27,1 Md à lui seul) déclare des charges ~4x sa propre consommation annuelle (dtot = 12,07 M) : indice
+        # fort d'un montant implausible, mais NON prouvé (pourrait être un élevage commercial réel). Aucun plafond
+        # ad hoc appliqué : rester à -99,86 Md tant que la cause n'est pas établie.
+        "rev_i_agricoles": -99861445667.09465,
         "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 61411835712.15364,
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 987011946226.2512,
         "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
@@ -104,16 +112,22 @@ def test_sen_2021_dtot_egal_welfare():
     assert math.isclose(total_inc, total_welfare, rel_tol=1e-12)
 
 
-def test_sen_2021_peche_omise_journalisee():
-    """``s18_4_me``/``s18_5_me`` absentes de la collection SEN : volet pêche omis à 0, journalisé (choix
-    provisoire, question ouverte aux coauteurs — voir le constat sur s18_2_me/s18_3_me dans revenus_2021.py)."""
+def test_sen_2021_peche_calculee():
+    """Lot 6 (24/12/2026) : la collection SEN ne regroupe pas la pêche en 5 modules (s18_1..s18_5) comme la CIV
+    mais en 3 (s18_1_me : charges ménage ; s18_2_me/s18_3_me : ventes saison haute/basse, par espèce) — mêmes
+    numéros de question (s18q19/s18q19a__0, s18q25/s18q25a__0) que la CIV, aucune table absente. Volet calculé,
+    pas omis : charges pondérées 50,3 Md > ventes pondérées 31,9 Md -> pêche nette -18,4 Md (sur 87 ménages avec
+    vente identifiée, 3 avec charges sans vente)."""
     dossier = repertoire_collection(r.SEN_2021.enquete)
     demo = r.demographie(r.SEN_2021, dossier)
     r.JOURNAL_ABSENCES.pop(("sen", 2021), None)
     montants, n_avec, n_sans = r.peche(r.SEN_2021, dossier, demo)
-    assert (montants == 0.0).all()
-    assert n_avec == 0 and n_sans == 0
-    assert "peche" in r.JOURNAL_ABSENCES[("sen", 2021)]
+    poids = demo["pond_i"].astype("float64")
+    total = float((montants * poids).sum())
+    assert not (montants == 0.0).all()
+    assert n_avec == 87 and n_sans == 3
+    assert math.isclose(total, -18381020796.473053, rel_tol=1e-9)
+    assert "peche" not in r.JOURNAL_ABSENCES.get(("sen", 2021), {})
 
 
 def test_sen_2021_s15_beneficiaires_sans_bareme():
@@ -152,22 +166,37 @@ def test_sen_2021_garde_totaux_et_empreinte():
 
 
 def test_sen_2021_agricoles_anomalie_signalee():
-    """ANOMALIE SIGNALÉE, NON CORRIGÉE : ``rev_i_agricoles`` total pondéré négatif (−81,5 Md FCFA), porté par
-    l'élevage (s17, −154,5 Md), compensé partiellement par les cultures (s16, +73,0 Md) ; la pêche est à 0 (volet
-    omis). Cause localisée (quelques ménages à charges d'élevage élevées et poids de sondage élevé, ex. grappe 84
-    ménage 9 : 47,19 M FCFA de charges déclarées, poids 641,6 -> 30,3 Md pondérés à eux seuls) MAIS NON TESTÉE par
-    changement unique de code : aucun plafond n'est appliqué aux volets agricoles dans le générique (hérité du
-    builder CIV, qui n'observe pas ce problème avec ses propres données). Pas de correction ad hoc ici : signalé
-    pour les coauteurs (faut-il étendre le plafond [−2, 10] × dtot, actuellement réservé aux indépendants et
-    transferts privés, aux volets agricoles ?)."""
+    """ANOMALIE SIGNALÉE, CAUSE NON ÉTABLIE : ``rev_i_agricoles`` total pondéré négatif (−99,9 Md FCFA), porté
+    par l'élevage (s17, −154,5 Md) et par la pêche nette (−18,4 Md, lot 6 : volet désormais calculé, voir
+    test_sen_2021_peche_calculee), compensés partiellement par les cultures (s16, +73,0 Md). Lot 6 : vérification
+    spécifique à l'élevage AVANT tout bornage (documentation DDI + .dta s17_me_sen2021) — aucun code de valeur
+    manquante (type 9999999) trouvé dans les colonnes de charges/ventes, périodes de référence identiques à la CIV
+    (12 derniers mois, moyenne mensuelle × nombre de mois), aucune ligne dupliquée par espèce. Le plus gros
+    contributeur (grappe 84/ménage 9, espèce « Poules/poulets ») déclare 4 950 000 FCFA/mois pendant 9 mois
+    d'aliments (max du fichier, 6,4x le max CIV de 770 000), charges totales 47,19 M FCFA — près de 4x sa propre
+    consommation annuelle (dtot = 12,07 M) — pondérées par un poids de 641,6 -> −27,1 Md à lui seul. Indice fort
+    d'un montant implausible mais NON PROUVÉ (ferme commerciale réelle non exclue) : cause rendue NON ÉTABLIE,
+    PAS DE PLAFOND AD HOC. 10 plus gros contributeurs (grappe, menage, vague, charges, ventes, marge, poids) :
+    (84,9,2,47188000,5000000,-42188000,641.58), (57,13,1,15206000,940000,-14266000,753.78),
+    (260,2,2,41561250,12000000,-29561250,133.22), (156,8,2,10850000,2919000,-7931000,714.62),
+    (244,10,1,14437100,960000,-13477100,272.21), (361,13,2,7705000,750000,-6955000,787.12),
+    (64,8,2,9003000,0,-9003000,692.09), (36,6,2,20908000,14500000,-6408000,556.76),
+    (258,1,2,25752000,0,-25752000,126.57), (78,5,2,5840000,0,-5840000,563.72).
+    Aucun plafond n'est appliqué aux volets agricoles dans le générique (hérité du builder CIV, qui n'observe pas
+    ce problème avec ses propres données). Pas de correction ad hoc ici : signalé pour les coauteurs (faut-il
+    étendre le plafond [−2, 10] × dtot, actuellement réservé aux indépendants et transferts privés, aux volets
+    agricoles ?)."""
     dossier = repertoire_collection(r.SEN_2021.enquete)
     demo = r.demographie(r.SEN_2021, dossier)
     m_cultures, _, _ = r.cultures(r.SEN_2021, dossier, demo)
     m_elevage, _, _ = r.elevage(r.SEN_2021, dossier, demo)
+    m_peche, _, _ = r.peche(r.SEN_2021, dossier, demo)
     poids = demo["pond_i"].astype("float64")
     total_cultures = float((m_cultures * poids).sum())
     total_elevage = float((m_elevage * poids).sum())
+    total_peche = float((m_peche * poids).sum())
     assert total_cultures > 0
     assert total_elevage < 0  # ANOMALIE CONFIRMÉE : figé pour suivre toute évolution, pas pour la valider
-    assert math.isclose(total_cultures + total_elevage, GARDE_SEN_2021["inc_totaux"]["rev_i_agricoles"],
-                        rel_tol=1e-9)
+    assert total_peche < 0  # pêche nette aussi négative (charges > ventes sur le périmètre déclaré)
+    assert math.isclose(total_cultures + total_elevage + total_peche,
+                        GARDE_SEN_2021["inc_totaux"]["rev_i_agricoles"], rel_tol=1e-9)

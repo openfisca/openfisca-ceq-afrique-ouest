@@ -187,12 +187,23 @@ ESQUISSE_MLI_2021 = dict(enquete=EnqueteEhcvm("mli", 2021),
 # hhid = grappe × 100 + menage (vérifié : identique à ``facteur_hhid`` par défaut, 7 120 ménages, hhid unique, un
 # seul (grappe, menage) par vague — pas de panel). Toutes les tables lues par le builder CIV 2021 existent sous le
 # même nom et avec les mêmes colonnes au Sénégal (s04b_me, s10b_me, s13_2_me, s11_me, s16b/s16d_me, s17_me,
-# ehcvm_conso avec modep/coicop identiques), SAUF s18_4_me/s18_5_me (ventes de pêche), absentes de la collection.
-# Constat (non exploité ici, faute de temps : question ouverte) : s18_2_me et s18_3_me contiennent chacune une
-# colonne de vente (s18q19/s18q19a__0, s18q25/s18q25a__0) au lieu des seules charges attendues par la structure
-# CIV — la pêche sénégalaise semble organisée en 2 modules (charges+ventes fusionnées) plutôt qu'en 4 (CIV :
-# 2 modules de charges, 2 modules de ventes séparés) ; non vérifié, à creuser avant de trancher définitivement
-# l'option « charges seules » de la question ouverte aux coauteurs.
+# ehcvm_conso avec modep/coicop identiques).
+# Pêche (lot 6, vérifié sur les 3 fichiers de métadonnées DDI + la collection) : le découpage en modules diffère
+# de la CIV (5 modules s18_1..s18_5) mais la structure des questions est IDENTIQUE (mêmes numéros de question) :
+# s18_1_me (7 120 lignes, 1 ligne/ménage) regroupe permis (s18q08__1..5), main d'œuvre (s18q10), glace (s18q11),
+# carburant (s18q12), entretien pirogue (s18q13) — l'équivalent des s18_2_me/s18_3_me de la CIV ; s18_2_me
+# (7 233 lignes, 1 ligne/espèce) porte les ventes de la SAISON HAUTE (s18q19/s18q19a__0, mêmes numéros que le
+# s18q19/s18q19a__0 de s18_4_me en CIV) ; s18_3_me (7 197 lignes) porte les ventes de la SAISON BASSE
+# (s18q25/s18q25a__0, comme s18_5_me en CIV). Donc PAS d'absence réelle de données de ventes — seulement une
+# numérotation de fichiers différente, déjà implémentée ci-dessous.
+SEN_PECHE_CHARGES = (
+    TablePeche("s18_1_me", ("s18q08__1", "s18q08__2", "s18q08__3", "s18q08__4", "s18q08__5",
+                            "s18q10", "s18q11", "s18q12", "s18q13")),
+)
+SEN_PECHE_VENTES = (
+    TablePeche("s18_2_me", ("s18q19",), "s18q19a__0"),
+    TablePeche("s18_3_me", ("s18q25",), "s18q25a__0"),
+)
 SEN_2021 = dataclasses.replace(
     CIV_2021,
     enquete=EnqueteEhcvm("sen", 2021),
@@ -220,11 +231,11 @@ SEN_2021 = dataclasses.replace(
     activ7j_inactif=("Inactif", "TF cherchant pas"),
     proprietaire=("Propriétaire avec titre ou acte de propriété", "Propriétaire sans titre ou acte de propriété",
                   "Copropriétaire avec titre ou acte", "Copropriétaire sans titre ni acte"),
-    tables_absentes=frozenset({"s18_4_me", "s18_5_me"}),
-    # Volet pêche omis (choix provisoire, question ouverte aux coauteurs) : ni charges ni ventes déclarées
-    # séparément (voir le constat ci-dessus sur s18_2_me/s18_3_me, non exploité).
-    peche_charges=(),
-    peche_ventes=(),
+    # Lot 6 (structure vérifiée, voir le commentaire ci-dessus) : pêche calculée via s18_1/2/3_me, pas de table
+    # déclarée absente.
+    tables_absentes=frozenset(),
+    peche_charges=SEN_PECHE_CHARGES,
+    peche_ventes=SEN_PECHE_VENTES,
     s15_libelles={
         1: "Bourses de Sécurité Familiales", 2: "Cesarienne Gratuite", 3: "Dialyse Gratuite",
         4: "Don de céréales (mil, sorgho, maïs, blé)", 5: "Don de farines de céréales (semoule)",
