@@ -101,6 +101,10 @@ class ConfigPays:
     s15_montant_plein: frozenset = frozenset()
     """Codes dont chaque participant listé reçoit le montant plein (HIMO), au lieu d'une part."""
     fichier_baremes: Optional[str] = None
+    bornage_agricole: bool = False
+    """Borne la marge de chaque volet agricole (cultures, élevage, pêche) du ménage à ``[−2, 10] × dtot``, comme les
+    indépendants (choix PAR PAYS, journalisé). CIV : non (aucune anomalie constatée, garde inchangée) ; SEN 2021 :
+    oui (élevage −154,5 Md pondérés, cause non établie, décision du 24/12/2026)."""
     deflateur: Optional[str] = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
 
@@ -207,6 +211,7 @@ SEN_PECHE_VENTES = (
 SEN_2021 = dataclasses.replace(
     CIV_2021,
     enquete=EnqueteEhcvm("sen", 2021),
+    bornage_agricole=True,  # 24/12 : élevage −154,5 Md pondérés, cause non établie (voir le champ ConfigPays)
     codes={
         "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
                    "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
@@ -438,7 +443,7 @@ def independants(config, dossier, demo, journal=None):
 
 # --- Agricoles : cultures (s16), élevage (s17), pêche (s18) ------------------------------------------------------
 
-def cultures(config, dossier, demo):
+def cultures(config, dossier, demo, borne=None):
     """Ventes ``s16dq06`` + ``s16dq10`` (propriétaire ``s16dq07``) moins charges ``s16bq09c`` agrégées au ménage."""
     ids = ["grappe", "menage", "vague"]
     d = table(dossier, config.t("s16d_me"), ids + ["s16dq06", "s16dq07", "s16dq10"])
@@ -446,10 +451,10 @@ def cultures(config, dossier, demo):
     vente = d["s16dq06"].astype("float64").fillna(0.0) + d["s16dq10"].astype("float64").fillna(0.0)
     vente.index = pd.MultiIndex.from_frame(d[ids])
     charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
-    return marge_attribuee(ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, demo)
+    return marge_attribuee(ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, demo, borne)
 
 
-def elevage(config, dossier, demo):
+def elevage(config, dossier, demo, borne=None):
     """Ventes monétaires (animaux, viande, peaux, lait, œufs ; propriétaire de chaque vente) moins charges
     monétaires agrégées au ménage ; charges en nature exclues (voir le module ivoirien)."""
     ids = ["grappe", "menage", "vague"]
@@ -478,7 +483,7 @@ def elevage(config, dossier, demo):
          + z("s17q57") + z("s17q59") + z("s17q61"))
         .groupby([s17["grappe"], s17["menage"], s17["vague"]]).sum()
     )
-    return marge_attribuee(ids, ventes_items, charges_menage, demo)
+    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne)
 
 
 def _somme_lignes(t, colonnes):
@@ -488,7 +493,7 @@ def _somme_lignes(t, colonnes):
     return total
 
 
-def peche(config, dossier, demo):
+def peche(config, dossier, demo, borne=None):
     """Ventes de la pêche (tables ``peche_ventes`` de la config) moins charges (``peche_charges``, agrégées au
     ménage). Tables déclarées absentes : journalisées ; si une table de VENTES manque, volet omis (zéros)."""
     ids = ["grappe", "menage", "vague"]
@@ -513,14 +518,31 @@ def peche(config, dossier, demo):
         vente = _somme_lignes(t, spec.montants)
         vente.index = pd.MultiIndex.from_frame(t[ids])
         ventes_items.append((vente, t[spec.proprietaire].to_numpy()))
-    return marge_attribuee(ids, ventes_items, charges_menage, demo)
+    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne)
 
 
-def agricoles(config, dossier, demo):
-    """Cultures + élevage + pêche ; rend ``(montants, n_menages_avec_vente_cultures, n_sans_vente_cultures)``."""
-    m_cultures, n_avec, n_sans = cultures(config, dossier, demo)
-    m_elevage, _, _ = elevage(config, dossier, demo)
-    m_peche, _, _ = peche(config, dossier, demo)
+def _borne_agricole(config, dossier, famille, journal):
+    """Fonction de bornage ``[−2, 10] × dtot`` de la marge d'un volet agricole du ménage (``None`` si le pays ne
+    borne pas) ; lignes touchées comptées dans ``journal`` sous ``famille``."""
+    if not config.bornage_agricole:
+        return None
+    ids = ["grappe", "menage", "vague"]
+    wel = table(dossier, config.t("ehcvm_welfare"), ids + ["dtot"])
+
+    def borne(menages):
+        dtot = menages[ids].merge(wel, on=ids, how="left")["dtot"].astype("float64").to_numpy()
+        return borner_par_conso(menages["marge_menage"].to_numpy(), dtot, famille, journal=journal)
+    return borne
+
+
+def agricoles(config, dossier, demo, journal=None):
+    """Cultures + élevage + pêche ; rend ``(montants, n_menages_avec_vente_cultures, n_sans_vente_cultures)``.
+    Si ``config.bornage_agricole``, chaque volet est borné au ménage (voir :func:`_borne_agricole`)."""
+    millesime = config.enquete.millesime
+    m_cultures, n_avec, n_sans = cultures(config, dossier, demo,
+                                          _borne_agricole(config, dossier, f"cultures_{millesime}", journal))
+    m_elevage, _, _ = elevage(config, dossier, demo, _borne_agricole(config, dossier, f"elevage_{millesime}", journal))
+    m_peche, _, _ = peche(config, dossier, demo, _borne_agricole(config, dossier, f"peche_{millesime}", journal))
     return m_cultures + m_elevage + m_peche, n_avec, n_sans
 
 
@@ -710,7 +732,7 @@ def construire(config, dossier=None, journal=None):
     out["rev_i_autoconsommation"] = autoconsommation(config, dossier, demo)
     out["rev_i_independants_taxe"] = rev_i_independants_taxe
     out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
-    out["rev_i_agricoles"] = agricoles(config, dossier, demo)[0]
+    out["rev_i_agricoles"] = agricoles(config, dossier, demo, journal)[0]
     out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
     return out[COLONNES_INC]
 

@@ -31,7 +31,9 @@ GARDE_SEN_2021 = {
     "inc_lignes": 63530,
     # Lot 6 (24/12/2026) : empreinte mise à jour par l'ajout du volet pêche (voir rev_i_agricoles ci-dessous) ;
     # ancienne empreinte (pêche à 0, choix provisoire) : 3657895350480010592.
-    "inc_hash": 4947281293361359435,
+    # 24/12/2026 : bornage agricole [−2, 10] × dtot activé pour le SEN (ConfigPays.bornage_agricole) ; empreinte
+    # avant bornage : 4947281293361359435.
+    "inc_hash": 7334434140217703298,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -62,7 +64,10 @@ GARDE_SEN_2021 = {
         # -27,1 Md à lui seul) déclare des charges ~4x sa propre consommation annuelle (dtot = 12,07 M) : indice
         # fort d'un montant implausible, mais NON prouvé (pourrait être un élevage commercial réel). Aucun plafond
         # ad hoc appliqué : rester à -99,86 Md tant que la cause n'est pas établie.
-        "rev_i_agricoles": -99861445667.09465,
+        # 24/12/2026 : bornage [−2, 10] × dtot de chaque volet du ménage (décision par pays, même règle que les
+        # indépendants) : −99,86 → −82,66 Md ; 9 ménages bornés en élevage, 1 en pêche, 0 en cultures. Le solde
+        # négatif reste : il n'est PAS porté par quelques extrêmes (voir test_sen_2021_agricoles_anomalie_signalee).
+        "rev_i_agricoles": -82662280265.83597,
         "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 61411835712.15364,
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 987011946226.2512,
         "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
@@ -162,7 +167,8 @@ def test_sen_2021_garde_totaux_et_empreinte():
     assert ecarts == {}
     assert {c: int(n) for c, n in inc.isna().sum().items() if n} == ref["inc_nan"]
     assert _empreinte(inc) == ref["inc_hash"]
-    assert set(journal) == {"independants_2021", "transferts_prives_2021"}
+    assert set(journal) == {"independants_2021", "transferts_prives_2021", "cultures_2021", "elevage_2021", "peche_2021"}
+    assert (journal["elevage_2021"]["plafonnees"], journal["elevage_2021"]["planchees"]) == (2, 7)
 
 
 def test_sen_2021_agricoles_anomalie_signalee():
@@ -182,10 +188,11 @@ def test_sen_2021_agricoles_anomalie_signalee():
     (244,10,1,14437100,960000,-13477100,272.21), (361,13,2,7705000,750000,-6955000,787.12),
     (64,8,2,9003000,0,-9003000,692.09), (36,6,2,20908000,14500000,-6408000,556.76),
     (258,1,2,25752000,0,-25752000,126.57), (78,5,2,5840000,0,-5840000,563.72).
-    Aucun plafond n'est appliqué aux volets agricoles dans le générique (hérité du builder CIV, qui n'observe pas
-    ce problème avec ses propres données). Pas de correction ad hoc ici : signalé pour les coauteurs (faut-il
-    étendre le plafond [−2, 10] × dtot, actuellement réservé aux indépendants et transferts privés, aux volets
-    agricoles ?)."""
+    24/12/2026 : bornage [−2, 10] × dtot des volets agricoles activé pour le SEN (décision par pays, notée au
+    journal) ; il ne retire que 17,2 Md sur −99,9 Md : le solde négatif est diffus (charges > ventes monétaires
+    dans de nombreux ménages), pas porté par quelques extrêmes. Piste (non testée) : les ventes comptent seulement
+    le monétaire, alors que les charges couvrent aussi les animaux autoconsommés ou gardés (variation du cheptel
+    non comptée)."""
     dossier = repertoire_collection(r.SEN_2021.enquete)
     demo = r.demographie(r.SEN_2021, dossier)
     m_cultures, _, _ = r.cultures(r.SEN_2021, dossier, demo)
@@ -198,5 +205,5 @@ def test_sen_2021_agricoles_anomalie_signalee():
     assert total_cultures > 0
     assert total_elevage < 0  # ANOMALIE CONFIRMÉE : figé pour suivre toute évolution, pas pour la valider
     assert total_peche < 0  # pêche nette aussi négative (charges > ventes sur le périmètre déclaré)
-    assert math.isclose(total_cultures + total_elevage + total_peche,
-                        GARDE_SEN_2021["inc_totaux"]["rev_i_agricoles"], rel_tol=1e-9)
+    # Volets appelés SANS bornage : total brut figé (avant le bornage du 24/12/2026, voir GARDE_SEN_2021).
+    assert math.isclose(total_cultures + total_elevage + total_peche, -99861445667.09465, rel_tol=1e-9)

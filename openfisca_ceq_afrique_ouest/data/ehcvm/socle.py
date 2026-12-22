@@ -165,12 +165,13 @@ def borner_par_conso(montant, dtot, famille, plancher=True, journal=None):
     return borne
 
 
-def marge_attribuee(ids, ventes_items, charges_menage, demo):
+def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None):
     """Règle commune cultures/élevage/pêche : ``marge_menage`` = somme des ventes monétaires (``ventes_items``,
     liste de ``(vente, numind_proprietaire)`` alignés sur leur table source) moins ``charges_menage`` (série
     indexée par ``ids``, agrégée au niveau ménage faute d'identification individuelle des charges dans tous les
     modules EHCVM). Attribution au prorata de la part de chaque individu dans les ventes du ménage ; à parts
     égales entre les membres (``/hhsize``) pour les ménages à charges positives mais sans vente identifiée.
+    ``borne`` (optionnel) : fonction ``menages -> marge bornée`` appliquée à la marge du ménage avant attribution.
     Rend ``(montants alignés sur demo, n_menages_avec_vente, n_menages_sans_vente)``.
     """
     # Total des ventes du ménage : TOUTES les lignes de vente (numérateur de l'attribution exclu si le
@@ -195,6 +196,8 @@ def marge_attribuee(ids, ventes_items, charges_menage, demo):
         ventes_menage_total, on=ids, how="outer"
     ).fillna(0.0)
     menages["marge_menage"] = menages["ventes_menage"] - menages["charges_menage"]
+    if borne is not None:  # bornage optionnel de la marge du ménage (choix du pays, journalisé par l'appelant)
+        menages["marge_menage"] = borne(menages)
 
     jointe = ventes_i.merge(menages[ids + ["marge_menage", "ventes_menage"]], on=ids, how="left")
     jointe["part"] = np.where(jointe["ventes_menage"] > 0, jointe["vente"] / jointe["ventes_menage"], 0.0)
