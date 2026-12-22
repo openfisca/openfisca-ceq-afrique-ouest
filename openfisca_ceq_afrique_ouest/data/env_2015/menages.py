@@ -18,8 +18,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
-from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
 from openfisca_ceq_afrique_ouest.data._stata import etiquettes, f32, lire, recode
 from openfisca_ceq_afrique_ouest.data.env_2015.enquete import hhid
 
@@ -316,12 +316,12 @@ def cov_i_type_ecole(dq15, cov_i_classe_frequente):
     return te
 
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 
 
 def _calculer(colonnes, entrees):
     """Table des ``colonnes`` : variables du graphe, les autres reprises telles quelles de la base."""
-    v = GRAPHE.calculer([c for c in colonnes if c in GRAPHE.noeuds], entrees)
+    v = GRAPHE.compute([c for c in colonnes if c in GRAPHE.nodes], entrees)
     return pd.DataFrame({c: v[c] if c in v else entrees[c] for c in colonnes})
 
 
@@ -348,5 +348,5 @@ def construire(wb, afd):
     i = i.sort_values(["hhid", "pid"]).reset_index(drop=True)
     chefs = i[i["linkhead"] == 1].rename(columns={"age": "agehead", "sexe": "sexhead"})
     hh = m.merge(chefs[["hhid", "hhsize", "agehead", "sexhead"]], on="hhid", how="inner", validate="1:1")
-    hh["clid"] = GRAPHE.calculer(["clid"], {"hhid": hh["hhid"]})["clid"]
+    hh["clid"] = GRAPHE.compute(["clid"], {"hhid": hh["hhid"]})["clid"]
     return hh, i

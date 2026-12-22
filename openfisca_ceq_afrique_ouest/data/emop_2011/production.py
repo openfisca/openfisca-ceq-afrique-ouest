@@ -18,12 +18,23 @@ from importlib.metadata import version
 from pathlib import Path
 
 import pandas as pd
+from openfisca_data_manager.lineage import MARKDOWN_LABELS_FR
 
 from openfisca_ceq_afrique_ouest.data.emop_2011 import enquete as emop_2011
-from openfisca_ceq_afrique_ouest.data.emop_2011.consommation import GRAPHE as GRAPHE_CONSOMMATION
-from openfisca_ceq_afrique_ouest.data.emop_2011.lignage import LIGNAGE, markdown
-from openfisca_ceq_afrique_ouest.data.emop_2011.consommation import construire_consommation
-from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import COLONNES, ETIQUETTES, GRAINE, GRAPHE, construire_revenus
+from openfisca_ceq_afrique_ouest.data.emop_2011.consommation import (
+    GRAPHE as GRAPHE_CONSOMMATION,
+)
+from openfisca_ceq_afrique_ouest.data.emop_2011.consommation import (
+    construire_consommation,
+)
+from openfisca_ceq_afrique_ouest.data.emop_2011.lignage import LIGNAGE, TITRE
+from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import (
+    COLONNES,
+    ETIQUETTES,
+    GRAINE,
+    GRAPHE,
+    construire_revenus,
+)
 
 FICHIER_CONSOMMATION = "TaxeIneq_prdt_MLI.dta"
 FICHIER_REVENUS = "TaxeIneq_inc_harm_MLI.dta"
@@ -116,17 +127,17 @@ def main(argv=None):
     p.add_argument("--sans", action="append", default=[], help="Variable écartée de la vue")
     args = parser.parse_args(argv)
     if args.commande == "lignage":
-        titre = "Lignage des fichiers TaxIneq de l'EMOP 2011"
-        print(markdown(LIGNAGE, titre) if args.format == "md" else LIGNAGE.to_json(), end="")
+        rendu = LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR) if args.format == "md" else LIGNAGE.to_json()
+        print(rendu, end="")
         return
     if args.commande in ("graphe", "fiche"):
         graphe = GRAPHE_CONSOMMATION if args.consommation else GRAPHE
         if args.commande == "fiche":
-            print(graphe.fiche(args.variable, args.sans))
+            print(graphe.describe(args.variable, args.sans))
             return
         garder = ["consommation"] if args.consommation else COLONNES
-        mermaid = graphe.mermaid(
-            args.cibles or None, compact=not args.complet, sans=args.sans, contracter=args.contracter, garder=garder
+        mermaid = graphe.to_mermaid(
+            args.cibles or None, compact=not args.complet, without=args.sans, contract=args.contracter, keep=garder
         )
         print(mermaid, end="")
         return

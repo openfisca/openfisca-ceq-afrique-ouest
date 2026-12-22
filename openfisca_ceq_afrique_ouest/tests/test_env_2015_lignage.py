@@ -1,22 +1,21 @@
 """Graphes et lignage de la préparation de l'ENV 2015 (sans données, sauf les do-files TaxIneq).
 
-Lignage des colonnes : openfisca_data_manager.lineage. Le test de copie conforme du module du socle
-(``_lignage.py``) n'a plus d'objet : la copie est remplacée par openfisca_data_manager.lineage, et seule la partie
-« graphe des variables », sans équivalent dans openfisca-data-manager, reste dans ``_graphe.py``.
+Lignage des colonnes et graphe des variables : openfisca_data_manager.lineage (``Lineage``, ``VariableGraph``, depuis
+7.6). Le test de copie conforme du module du socle (``_lignage.py``) n'a plus d'objet.
 """
 
 import os
 from pathlib import Path
 
 import pytest
+from openfisca_data_manager.lineage import MARKDOWN_LABELS_FR
 
 from openfisca_ceq_afrique_ouest.data.env_2015.lignage import (
     CONSOMMATION,
     LIGNAGE,
     MODULES,
     REVENUS,
-    markdown,
-    verifier_etapes,
+    TITRE,
 )
 
 DOSSIER_DATA = Path(__file__).resolve().parents[1] / "data" / "env_2015"
@@ -24,13 +23,13 @@ TAXINEQ = os.environ.get("OPENFISCA_COTE_D_IVOIRE_TAXINEQ")
 
 
 def test_etapes_et_variables_brutes():
-    assert verifier_etapes(LIGNAGE) == []
+    assert LIGNAGE.check_steps() == []
 
 
 def test_documentation_a_jour():
     """``data/env_2015/LIGNAGE.md`` = ``python -m openfisca_ceq_afrique_ouest.data.env_2015 lignage >
     openfisca_ceq_afrique_ouest/data/env_2015/LIGNAGE.md``."""
-    attendu = markdown(LIGNAGE, "Lignage des fichiers TaxIneq de l'ENV 2015")
+    attendu = LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR)
     assert (DOSSIER_DATA / "LIGNAGE.md").read_text(encoding="utf-8") == attendu
 
 
@@ -67,7 +66,7 @@ def test_graphes_sans_variable_morte():
     from openfisca_ceq_afrique_ouest.data.env_2015.production import SORTIES
 
     for etape, module in MODULES.items():
-        assert set(module.GRAPHE.noeuds) - module.GRAPHE.amont(SORTIES[etape]) == set(), etape
+        assert set(module.GRAPHE.nodes) - module.GRAPHE.upstream(SORTIES[etape]) == set(), etape
 
 
 def test_graphe_des_menages():
@@ -76,4 +75,4 @@ def test_graphe_des_menages():
     from openfisca_ceq_afrique_ouest.data.env_2015 import menages
     from openfisca_ceq_afrique_ouest.data.env_2015.lignage import SOURCES_1A
 
-    assert set(menages.GRAPHE.entrees()) == set(SOURCES_1A)
+    assert set(menages.GRAPHE.inputs()) == set(SOURCES_1A)

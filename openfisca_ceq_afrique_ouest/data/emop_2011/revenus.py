@@ -20,7 +20,7 @@ Chaque variable, intermédiaire ou produite, est une fonction marquée ``@variab
 variables qu'elle lit ; le graphe (``GRAPHE``) en est dérivé. Entrées : les variables du fichier individus P3 (par leur
 nom), les tables ``depenses``, ``individus_p1``, ``transferts``, ``consommation`` et la ``graine`` des tirages. Les
 revenus imputés sont le nœud ``revenus_imputes`` (couple activité principale, secondaire) : on peut l'imposer (cache de
-:meth:`Graphe.calculer`), comme le fait le test de reproduction avec les valeurs du fichier livré.
+:meth:`~openfisca_data_manager.lineage.VariableGraph.compute`), comme le fait le test de reproduction avec les valeurs du fichier livré.
 
 Constat sur le fichier livré (13/09/2020), reproduit : il vient d'une autre version que le do-file du dossier (qui
 s'arrête sur ``exit`` avant la sauvegarde) ; ``cov_i_sexe`` y est recodé (1 « femme », 2 « homme »).
@@ -30,12 +30,27 @@ import sys
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
+from openfisca_ceq_afrique_ouest.data._stata import (
+    DOUBLE,
+    FLOAT,
+    corriger_aberrants,
+    f32,
+    ge,
+    le,
+    lt,
+    rowtotal,
+    somme_collapse,
+)
 from openfisca_ceq_afrique_ouest.data.emop_2011 import enquete as emop_2011
-from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data._stata import DOUBLE, FLOAT, corriger_aberrants, f32, ge, le, lt, rowtotal, somme_collapse
-from openfisca_ceq_afrique_ouest.data.emop_2011.enquete import CategorieSocioProfessionnelle as Csp
-from openfisca_ceq_afrique_ouest.data.emop_2011.enquete import ModeAcquisition, TrancheRevenu
+from openfisca_ceq_afrique_ouest.data.emop_2011.enquete import (
+    CategorieSocioProfessionnelle as Csp,
+)
+from openfisca_ceq_afrique_ouest.data.emop_2011.enquete import (
+    ModeAcquisition,
+    TrancheRevenu,
+)
 
 GRAINE = 150  # set seed du do-file (sans effet sur le générateur de numpy, gardée pour la lisibilité)
 SEUIL_ABERRANTS = 4  # écarts-types
@@ -552,7 +567,7 @@ def cov_i_statut_matrimonial(m6):
     return m6.astype(float).replace({1: 1, 2: 1, 3: 1, 4: 2, 5: 3, 6: 3, 7: 4})
 
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 
 
 def entrees(enquete, consommation, depenses, graine=GRAINE):
@@ -574,7 +589,7 @@ def calculer(enquete, consommation, depenses=None, cibles=COLONNES, cache=None, 
     valeurs imposées (ex. ``{"revenus_imputes": (impute1, impute2)}``)."""
     if depenses is None:
         depenses = emop_2011.lire_depenses(enquete)
-    return GRAPHE.calculer(list(cibles), entrees(enquete, consommation, depenses, graine), cache)
+    return GRAPHE.compute(list(cibles), entrees(enquete, consommation, depenses, graine), cache)
 
 
 def construire_revenus(enquete, consommation, depenses=None, tirages=None, graine=GRAINE):
