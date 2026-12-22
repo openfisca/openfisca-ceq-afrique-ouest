@@ -65,6 +65,14 @@ recommandation ; ce qui est déjà appliqué est dit.
 - Options : (a) A et B en CIV ; (b) état actuel (rien en CIV).
 - Reco : (a). Changerait la reco : une lecture différente de s10q47/s10q49 dans le questionnaire.
 
+## Q5 bis. Marges agricoles non attribuées à un individu
+- Faits (vérifiés le 25/12, 2021, I, notre code) : l'attribution individuelle des marges perd la part des ménages à
+  ventes nettes négatives et des propriétaires hors registre : cultures 37 ménages, 3,85 Md ; élevage 4 ménages,
+  5,37 Md (pondérés). Les rattacher au chef de ménage : `rev_i_agricoles` 1 352,64 → 1 361,85 Md (+0,7 %), total
+  ménage conservé. Même mesure au SEN (−1,14 Md) et au MLI (+0,02 Md).
+- Options : (a) résidu au chef de ménage ; (b) résidu hors revenu individuel (état actuel, journalisé).
+- Reco : (a), même règle que Q5-A. Changerait la reco : une règle de partage du ménage préférée par les coauteurs.
+
 ## Q6. Transferts publics (s15)
 - Faits (vérifiés) : 2021 : barèmes × bénéficiaires déclarés, sans calage, 7,67 Md, ≈ 18 % des 43,6 Md exécutés.
   Couverture (ménages déclarés / effectif administratif ; montant / dépense) : PFSP 0,130 et 0,057 ; COVID 0,555 et

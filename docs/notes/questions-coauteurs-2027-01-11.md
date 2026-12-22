@@ -103,10 +103,15 @@ appliqué est dit, avec ce que coûte un retour en arrière.
   des ménages à ventes totales négatives (s17q13 − s17q14 < 0 : 7 ménages, −2,03 Md non comptés) ; (b) avant le
   correctif A, la part des ventes dont le propriétaire est hors registre (+1,56 Md). Propriétaires NaN : CIV 7 700
   créneaux vides dont 1 seule ligne non nulle (+0,61 Md taxé) ; SEN 2 805 lignes, toutes à marge nulle. Concerne
-  cultures, élevage et pêche des 3 pays (non chiffré hors SEN).
+  cultures, élevage et pêche des 3 pays.
+- Résidus mesurés le 25/12 (2021, après bornage, marge non attribuée à un individu ; ménages / Md pondérés) :
+  CIV cultures 37 / 3,85, élevage 4 / 5,37 ; SEN cultures 79 / 0,44, élevage 7 / −1,58 ; MLI cultures 27 / 0,01.
+  Le −2,03 Md SEN ci-dessus est mesuré avant bornage ; −1,58 après. Une option « attribuer le résidu au chef »
+  existe dans notre code (non activée) : `rev_i_agricoles` CIV 1 352,64 → 1 361,85 Md ; SEN −29,80 → −30,94 ;
+  MLI 105,97 → 105,99 (total ménage conservé, vérifié). Pêche (3 pays) et élevage MLI : non repris dans cette mesure.
 - Options : (a) attribuer la marge négative au chef (ou à parts égales entre déclarants) ; (b) la laisser hors revenu
   (état actuel), journalisée.
-- Reco : (a), même règle que Q5-A. Question aux coauteurs seulement sur la règle d'attribution d'un déficit ; la
+- Reco : (a), même règle que Q5-A ; l'enjeu n'est notable qu'en CIV (+9,2 Md, 0,7 % des revenus agricoles). Question aux coauteurs seulement sur la règle d'attribution d'un déficit ; la
   correction est de notre ressort.
 
 ## Produits (fichier TaxeIneq_prdt)
