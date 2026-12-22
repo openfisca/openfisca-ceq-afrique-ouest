@@ -128,7 +128,9 @@ def lignage(country: str, missing: dict[str, list[str]] | None = None) -> tuple:
         return ()
     ColumnLineage, _ = classes
     if missing is None:
-        from openfisca_ceq_afrique_ouest.data.income_loader import missing_revenus_by_country as missing
+        from openfisca_ceq_afrique_ouest.data.income_loader import (
+            missing_revenus_by_country as missing,
+        )
     absentes = set(missing.get(country, ()))
     etape = "openfisca_ceq_afrique_ouest.data.income_loader:build_income_dataframes"
     correspondances = {}

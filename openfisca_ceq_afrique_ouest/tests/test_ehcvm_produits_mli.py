@@ -15,7 +15,11 @@ import pandas as pd
 import pytest
 
 from openfisca_ceq_afrique_ouest.data.ehcvm import produits as pr
-from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection, table, verifier
+from openfisca_ceq_afrique_ouest.data.ehcvm.socle import (
+    repertoire_collection,
+    table,
+    verifier,
+)
 
 pytestmark = pytest.mark.skipif(
     repertoire_collection(pr.MLI_2021_PRODUITS.enquete) is None, reason="collection EHCVM Mali 2021 introuvable"
@@ -79,7 +83,10 @@ def test_produits_mli_2021_couverture_de_la_depense():
     retraits = pr.retraits_produits(pr.MLI_2021_PRODUITS, dossier, pr._perimetre(pr.MLI_2021_PRODUITS, dossier))
     conso = table(dossier, pr.MLI_2021_PRODUITS.t("ehcvm_conso"), ["depan", "hhweight"])
     total = float((conso["depan"] * conso["hhweight"]).sum())
-    sans = retraits[retraits["motif"] == "sans_equivalent"]
+    # 25/12/2026 : dons journalisés sous ``don_exclu`` (motif distinct), comptés ici comme non rattachés.
+    sans = retraits[retraits["motif"].isin(["sans_equivalent", "don_exclu"])]
+    dons = retraits[retraits["motif"] == "don_exclu"]
+    assert set(dons["modep"]) == {"Don"} and not (sans["modep"].eq("Don") & sans["motif"].eq("sans_equivalent")).any()
     couverture = 1 - float(sans["montant_pondere"].sum()) / total
     assert 0.70 < couverture < 0.71, couverture
     achats = float(sans.loc[sans["modep"] == "Achat", "montant_pondere"].sum()) / total

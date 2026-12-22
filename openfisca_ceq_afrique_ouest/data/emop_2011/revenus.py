@@ -485,7 +485,7 @@ def cov_i_secteur_activite(sect, independant):
 
 
 @variable
-def cov_i_categorie_CGU(cov_i_secteur_activite, sect, v2):  # noqa: N802 (nom de la colonne produite)
+def cov_i_categorie_CGU(cov_i_secteur_activite, sect, v2):
     cgu = pd.Series(np.nan, index=sect.index)
     for k, s in ((1, 4), (2, 5), (3, 6)):
         cgu[(cov_i_secteur_activite == 4) & (sect == s) & v2] = k
@@ -548,7 +548,7 @@ def rev_i_independants_taxe(revenu_principal, independant, v2):
 
 
 @variable
-def rev_i_independants_Ntaxe(revenu_principal, independant, v2):  # noqa: N802 (nom de la colonne produite)
+def rev_i_independants_Ntaxe(revenu_principal, independant, v2):
     return corriger(revenu_si(revenu_principal, independant & ~v2))
 
 

@@ -4,7 +4,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from openfisca_ceq_afrique_ouest.data._stata import f32, mediane_aw, moyenne_ecart_type_aw, niveaux, recode, rowtotal
+from openfisca_ceq_afrique_ouest.data._stata import (
+    f32,
+    mediane_aw,
+    moyenne_ecart_type_aw,
+    niveaux,
+    recode,
+    rowtotal,
+)
 
 
 def test_recode_premiere_regle_et_valeur_sans_regle():
@@ -61,7 +68,11 @@ def test_correction_des_aberrants():
 def test_depenses_alimentaires_sur_un_fichier_factice(tmp_path):
     """Alimentation (non vérifiée sur données) : forme de la table et calcul d'une ligne (table relue d'un .dta)."""
     from openfisca_ceq_afrique_ouest.data._stata import lire
-    from openfisca_ceq_afrique_ouest.data.env_2015.consommation import DAYINY, WEEKINM, depenses_alimentaires
+    from openfisca_ceq_afrique_ouest.data.env_2015.consommation import (
+        DAYINY,
+        WEEKINM,
+        depenses_alimentaires,
+    )
 
     t = pd.DataFrame({"hh1": [1.0, 1.0], "hh2": [2.0, 2.0], "mid": [1.0, 3.0], "m4": [700.0, np.nan],
                       "m5": [3000.0, 999999.0], "m6": [20.0, 2.0], "m10": [40.0, np.nan], "m11": [6.0, np.nan],

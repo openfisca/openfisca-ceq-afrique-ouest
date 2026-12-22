@@ -1,16 +1,17 @@
 import logging
+from typing import ClassVar
+
 import numpy as np
 import pandas as pd
-from scipy.optimize import fsolve
-
-from openfisca_core import periods
-from openfisca_core.model_api import Variable, where, YEAR
-
-from openfisca_policy.scenarios.abstract_scenario import AbstractSurveyScenario
-from openfisca_ceq_afrique_ouest.ceq_framework import ceq
 from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
     add_coicop_item_to_tax_benefit_system,
 )
+from openfisca_core import periods
+from openfisca_core.model_api import YEAR, Variable, where
+from openfisca_policy.scenarios.abstract_scenario import AbstractSurveyScenario
+from scipy.optimize import fsolve
+
+from openfisca_ceq_afrique_ouest.ceq_framework import ceq
 from openfisca_ceq_afrique_ouest.data.expenditures_loader import load_expenditures
 from openfisca_ceq_afrique_ouest.data.income_loader import build_income_dataframes
 from openfisca_ceq_afrique_ouest.data.income_targets import read_target
@@ -41,18 +42,16 @@ def country_tax_benefit_system_class(country):
         from openfisca_cote_d_ivoire import CountryTaxBenefitSystem
     else:
         raise ValueError(
-            "Pays inconnu : {!r} (attendu : senegal, mali, cote_d_ivoire).".format(
-                country
-            )
+            f"Pays inconnu : {country!r} (attendu : senegal, mali, cote_d_ivoire)."
         )
     return CountryTaxBenefitSystem
 
 
 class CEQSurveyScenario(AbstractSurveyScenario):
-    weight_variable_by_entity = dict(
-        household="household_weight",
-        person="person_weight",
-    )
+    weight_variable_by_entity: ClassVar[dict] = {
+        "household": "household_weight",
+        "person": "person_weight",
+    }
     legislation_country = None
     data_country = None
     varying_variable = None
@@ -75,7 +74,7 @@ class CEQSurveyScenario(AbstractSurveyScenario):
         varying_variable=None,
         variation_factor=0.03,
     ):
-        super(CEQSurveyScenario, self).__init__()
+        super().__init__()
         assert year is not None
         self.year = year
         # openfisca-survey-manager >= 6.2 : new_simulation lit self.period.
@@ -178,36 +177,33 @@ class CEQSurveyScenario(AbstractSurveyScenario):
         )
 
     def inflate_variables_sum_to_target(
-        self, target_variables, target, period, target_variable_by_input_variable=dict()
+        self, target_variables, target, period, target_variable_by_input_variable=None
     ):
+        if target_variable_by_input_variable is None:
+            target_variable_by_input_variable = {}
         for target_variable in target_variables:
             assert target_variable in self.tax_benefit_systems["baseline"].variables
 
-        aggregate_by_variable = dict(
-            (
-                target_variable,
-                self.compute_aggregate(
+        aggregate_by_variable = {
+            target_variable: self.compute_aggregate(
                     target_variable,
                     period=period,
                     missing_variable_default_value=0,
-                ),
-            )
+                )
             for target_variable in target_variables
-        )
-        for _variable, _aggregate in aggregate_by_variable.items():
-            if np.isnan(aggregate_by_variable[target_variable]):
-                aggregate_by_variable[target_variable] = 0
+        }
+        for variable, aggregate in list(aggregate_by_variable.items()):
+            if np.isnan(aggregate):
+                aggregate_by_variable[variable] = 0
 
         total = sum(aggregate_by_variable.values())
         assert total != 0
-        share_by_variable = dict(
-            (target_variable, aggregate_by_variable[target_variable] / total)
+        share_by_variable = {
+            target_variable: aggregate_by_variable[target_variable] / total
             for target_variable in target_variables
-        )
+        }
         for _variable, share in share_by_variable.items():
-            assert not np.isnan(share), "NaN ({}) share for variable {}".format(
-                share, _variable
-            )
+            assert not np.isnan(share), f"NaN ({share}) share for variable {_variable}"
 
         for (
             input_variable,
@@ -220,14 +216,14 @@ class CEQSurveyScenario(AbstractSurveyScenario):
                 period,
             )
 
-        target_by_variable = dict(
-            (target_variable, share_by_variable[target_variable] * target)
+        target_by_variable = {
+            target_variable: share_by_variable[target_variable] * target
             for target_variable in target_variables
             if (
                 target_variable not in target_variable_by_input_variable.values()
                 and share_by_variable[target_variable] != 0
             )
-        )
+        }
 
         self.inflate(target_by_variable=target_by_variable, period=period)
 
@@ -260,9 +256,7 @@ class CEQSurveyScenario(AbstractSurveyScenario):
         result = fsolve(compute_error, inflator_first_guess)
 
         log.info(
-            "Inflate {} by {} to have aggregate of {} == {}".format(
-                input_variable, result, variable, target
-            )
+            f"Inflate {input_variable} by {result} to have aggregate of {variable} == {target}"
         )
         simulation.delete_arrays(variable, period=period)
         simulation.delete_arrays(input_variable, period=period)
@@ -278,25 +272,19 @@ def build_ceq_data(country, year=None):
     )
     if households_missing_in_income:
         log.debug(
-            "Households missing in income: \n {}".format(households_missing_in_income)
+            f"Households missing in income: \n {households_missing_in_income}"
         )
     households_missing_in_expenditures = set(household_income.hh_id).difference(
         set(household_expenditures.hh_id)
     )
     if households_missing_in_expenditures:
         log.debug(
-            "Households missing in expenditures: \n {}".format(
-                households_missing_in_expenditures
-            )
+            f"Households missing in expenditures: \n {households_missing_in_expenditures}"
         )
 
     household = household_income.merge(household_expenditures, on="hh_id", how="left")
     log.info(
-        "{}: keeping only {} households from income data but {} are present in expenditures data".format(
-            country,
-            len(household_income.hh_id.unique()),
-            len(household_expenditures.hh_id.unique()),
-        )
+        f"{country}: keeping only {len(household_income.hh_id.unique())} households from income data but {len(household_expenditures.hh_id.unique())} are present in expenditures data"
     )
 
     assert person.cov_i_lien_cm.dtype == pd.CategoricalDtype(
@@ -373,9 +361,7 @@ def build_ceq_data(country, year=None):
     #     person.household_role_index = (person.household_role_index - 1).clip(0, 3).astype(int)
 
     assert (person.household_role_index == 0).sum() == len(household), (
-        "Only {} personne de reference for {} households".format(
-            (person.household_role_index == 0).sum(), len(household)
-        ),
+        f"Only {(person.household_role_index == 0).sum()} personne de reference for {len(household)} households",
         "Household without personne de reference are: {}".format(
             set(household.hh_id).difference(
                 set(person.loc[person.household_role_index == 0, "hh_id"].unique())
@@ -385,15 +371,13 @@ def build_ceq_data(country, year=None):
 
     assert (person.household_role_index == 0).sum() == len(
         person.hh_id.unique()
-    ), "Only {} personne de reference for {} unique households IDs".format(
-        (person.household_role_index == 0).sum(), len(person.hh_id.unique())
-    )
+    ), f"Only {(person.household_role_index == 0).sum()} personne de reference for {len(person.hh_id.unique())} unique households IDs"
 
     model_by_data_weight_variable = {
         v: k for k, v in data_by_model_weight_variable.items()
     }
 
-    model_variable_by_person_variable = dict()
+    model_variable_by_person_variable = {}
     variables = [
         ceq_input_by_harmonized_variable,
         ceq_intermediate_by_harmonized_variable,
@@ -493,13 +477,13 @@ def build_ceq_data(country, year=None):
     person.person_id = (person.person_id.rank() - 1).astype(int)
     person.household_id = (person.household_id.rank() - 1).astype(int)
     household.household_id = (household.household_id.rank() - 1).astype(int)
-    input_data_frame_by_entity = dict(household=household, person=person)
+    input_data_frame_by_entity = {"household": household, "person": person}
     input_data_frame_by_entity_by_period = {
         periods.period(year): input_data_frame_by_entity
     }
-    data = dict(
-        input_data_frame_by_entity_by_period=input_data_frame_by_entity_by_period
-    )
+    data = {
+        "input_data_frame_by_entity_by_period": input_data_frame_by_entity_by_period
+    }
     return data
 
 

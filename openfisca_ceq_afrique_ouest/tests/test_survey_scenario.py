@@ -1,11 +1,10 @@
 import logging
+
 import pandas as pd
 import pytest
 
-
 from openfisca_ceq_afrique_ouest.data import year_by_country
 from openfisca_ceq_afrique_ouest.survey_scenario import build_ceq_survey_scenario
-
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +36,7 @@ if __name__ == "__main__":
     assert not survey_scenario.tax_benefit_system.variables[
         "eleve_enseignement_niveau"
     ].is_neutralized
-    ceq_by_harmonized_variable = dict()
+    ceq_by_harmonized_variable = {}
     ceq_by_harmonized_variable.update(ceq_input_by_harmonized_variable)
     ceq_by_harmonized_variable.update(ceq_intermediate_by_harmonized_variable)
     ceq_by_harmonized_variable.update(non_ceq_input_by_harmonized_variable)
@@ -68,7 +67,7 @@ if __name__ == "__main__":
     indirect_tax_variables = [
         variable
         for tax in indirect_tax_by_country[country]
-        for variable in survey_scenario.tax_benefit_system.variables.keys()
+        for variable in survey_scenario.tax_benefit_system.variables
         if tax in variable
     ]
     log.info(indirect_tax_variables)

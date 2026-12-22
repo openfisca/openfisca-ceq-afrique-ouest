@@ -33,6 +33,8 @@ DURABLES = (75, 119)
 """``prod_id`` ENV 2015 des biens durables (``exp_equip_K1..K45``, do-file 1d l. 716) ; CIV seulement (plage
 continue propre à cette nomenclature). Valeur par défaut de :attr:`ConfigProduits.durables`."""
 SOURCES_ACHATS_DURABLES = ("s12", "conso")
+MODEP_DON = "Don"
+"""Modalité ``modep`` d'``ehcvm_conso`` des dons reçus (SEN, MLI 2021 ; vérifiée dans les correspondances)."""
 
 
 def _est_durable(prod_id, durables):
@@ -56,6 +58,10 @@ class ConfigProduits:
     durables: tuple = DURABLES
     """``prod_id`` des biens durables dans la nomenclature cible de ce pays : un couple ``(min, max)`` (plage
     continue, CIV/ENV 2015) ou un ensemble/tuple explicite de valeurs (SEN/oracle TaxeIneq, non contigu)."""
+    dons_exclus: bool = False
+    """Dons reçus (``modep`` = :data:`MODEP_DON`) exclus du fichier produits (``prod_id`` vide dans la
+    correspondance) : le retrait est journalisé sous le motif ``don_exclu`` et non plus ``sans_equivalent``
+    (25/12/2026). SEN et MLI ; la CIV verse les dons aux postes « don » de l'ENV 2015."""
 
     def t(self, racine):
         return self.enquete.nom_table(racine)
@@ -74,12 +80,12 @@ fichier oracle (``~/Dropbox/Projet_Micro_Sim/resultats/TaxeIneq_prdt_SEN.dta``, 
 durable (``transferts versés par le ménage``) ; 1054 (``Autres a preciser``) non plus."""
 SEN_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("sen", 2021),
                                    fichier_correspondance="correspondance_ehcvm2021_sen.csv", s12_possede="Oui",
-                                   durables=SEN_DURABLES)
+                                   durables=SEN_DURABLES, dons_exclus=True)
 """Correspondance (lot 7, plan ``docs/notes/plan-ehcvm-taxineq.md``) vers la nomenclature de l'oracle
 ``TaxeIneq_prdt_SEN`` (ESPS 2011 : 168 ``prod_id``, pas ENV 2015/CIV). ``s12_possede`` vérifié sur la collection
 (``s12q02`` SEN 2021 : valeurs 'Oui'/'Non', casse comme CIV 2018). Dons reçus (modep ``Don``) EXCLUS depuis le
 24/12/2026 (décision de l'utilisateur, même mécanisme que le Mali : ``prod_id`` vide dans la correspondance,
-retrait compté sous ``sans_equivalent``) : 16 292 lignes, 449,1 Md FCFA pondérés."""
+retrait compté sous ``don_exclu`` depuis le 25/12/2026, ``sans_equivalent`` avant) : 16 292 lignes, 449,1 Md FCFA pondérés."""
 
 
 MLI_DURABLES = (*range(51, 71), *range(72, 78), 79, 80, 81)
@@ -89,7 +95,7 @@ internationaux »), 78 (« Instruments optiques ») et 82 (« Loisir et la cultu
 seule de ``~/Dropbox/Projet_Micro_Sim/resultats/TaxeIneq_prdt_MLI.dta``, 24/12/2026)."""
 MLI_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("mli", 2021),
                                    fichier_correspondance="correspondance_ehcvm2021_mli.csv", s12_possede="Oui",
-                                   durables=MLI_DURABLES)
+                                   durables=MLI_DURABLES, dons_exclus=True)
 """Correspondance (lot 8b) vers la nomenclature de l'oracle ``TaxeIneq_prdt_MLI`` (103 ``prod_id`` : 2-50 services
 et biens non alimentaires, 51-82 équipement, 83 loyer imputé, 101-120 les 20 SEULS produits alimentaires de
 l'oracle, 200 autoconsommation). Choix propres au Mali, tirés du do-file de l'oracle : autoconsommation -> 200,
@@ -134,7 +140,9 @@ def _produits_et_retraits(config, dossier, menages, achats_durables):
         raise ValueError("couples (codpr, modep) absents de la correspondance : "
                          f"{conso.loc[conso['_merge'] != 'both', ['codpr', 'modep']].drop_duplicates().head()}")
     sans = conso["prod_id"].isna()
-    retraits.append(compter(conso[sans], "sans_equivalent", "depan", "ehcvm_conso"))
+    don = sans & (conso["modep"] == MODEP_DON).fillna(False) & config.dons_exclus
+    retraits.append(compter(conso[don], "don_exclu", "depan", "ehcvm_conso"))
+    retraits.append(compter(conso[sans & ~don], "sans_equivalent", "depan", "ehcvm_conso"))
     conso = conso[~sans]
     durable = _est_durable(conso["prod_id"], config.durables)
     if achats_durables == "s12":
@@ -208,7 +216,18 @@ def construire_produits(config, achats_durables="s12"):
     return produits(config, dossier, _perimetre(config, dossier), achats_durables)
 
 
-__all__ = ["CIV_2018_PRODUITS", "CIV_2021_PRODUITS", "ConfigProduits", "DURABLES", "MLI_2021_PRODUITS",
-           "MLI_DURABLES", "SEN_2021_PRODUITS",
-           "SEN_DURABLES", "SOURCES_ACHATS_DURABLES", "construire_produits", "correspondance", "produits",
-           "retraits_produits"]
+__all__ = [
+    "CIV_2018_PRODUITS",
+    "CIV_2021_PRODUITS",
+    "DURABLES",
+    "MLI_2021_PRODUITS",
+    "MLI_DURABLES",
+    "SEN_2021_PRODUITS",
+    "SEN_DURABLES",
+    "SOURCES_ACHATS_DURABLES",
+    "ConfigProduits",
+    "construire_produits",
+    "correspondance",
+    "produits",
+    "retraits_produits",
+]

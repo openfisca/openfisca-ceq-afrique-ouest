@@ -7,7 +7,12 @@ engine = pytest.importorskip("openfisca_policy_app.engine")
 if not hasattr(engine, "Target"):
     pytest.skip("openfisca-policy-app < 0.12", allow_module_level=True)
 
-from openfisca_ceq_afrique_ouest.contrat_donnees import ANNEE_TABLEAU_16, cibles, fichier_des_cibles, lignage  # noqa: E402
+from openfisca_ceq_afrique_ouest.contrat_donnees import (
+    ANNEE_TABLEAU_16,
+    cibles,
+    fichier_des_cibles,
+    lignage,
+)
 
 LIGNES = ["Total tax revenue", "Personal Income Taxes", "Social Security Contributions", "Corporate Income Tax",
           "VAT", "Import Taxes", "Excise taxes", "on Oil Derivates",

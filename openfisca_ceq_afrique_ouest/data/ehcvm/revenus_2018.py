@@ -35,13 +35,13 @@ from .revenus_2021 import (
     baremes_transferts_publics,
     consommation,
     demographie,
-    elevage as _elevage_2021,
     imputer_transferts_publics,
     independants,
     logement,
     s15_beneficiaires,
     transferts_prives_recus,
 )
+from .revenus_2021 import elevage as _elevage_2021
 from .socle import (
     COLONNES_INC,
     EnqueteEhcvm,
@@ -245,4 +245,4 @@ def construire(config, dossier=None, journal=None):
     return out[COLONNES_INC]
 
 
-__all__ = ["CIV_2018", "construire", "cultures", "elevage", "peche", "agricoles", "transferts_publics"]
+__all__ = ["CIV_2018", "agricoles", "construire", "cultures", "elevage", "peche", "transferts_publics"]

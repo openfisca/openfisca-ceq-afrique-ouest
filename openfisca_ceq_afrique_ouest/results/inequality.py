@@ -1,9 +1,6 @@
 import numpy as np
 import pandas as pd
-
-
-from openfisca_policy.statshelpers import gini, bottom_share, top_share
-
+from openfisca_policy.statshelpers import bottom_share, gini, top_share
 
 BOTTOM_SHARE = 0.4
 TOP_SHARE = 0.1
@@ -43,11 +40,8 @@ def inequality_table(
     )
     return (
         pd.DataFrame.from_dict(
-            dict(
-                [
-                    (
-                        variable,
-                        {
+            {
+                variable: {
                             "Gini": gini(
                                 survey_scenario.calculate_variable(
                                     variable, period=period
@@ -71,11 +65,9 @@ def inequality_table(
                                 top_share_value,
                                 weights=weights,
                             ),
-                        },
-                    )
+                        }
                     for variable in variables
-                ]
-            ),
+            },
         )
         .round(digits)
         .loc[["Gini", "Bottom 40 %", "Top 10 %"]]
@@ -118,11 +110,9 @@ def incidence_table(
             concat_axis=1,
         )
         .eval(
-            "{tax_variable}_incidence = {tax_variable} / {income_variable}".format(
-                tax_variable=tax_variable, income_variable=income_variable
-            )
+            f"{tax_variable}_incidence = {tax_variable} / {income_variable}"
         )
-        .round(digits)["{}_incidence".format(tax_variable)]
+        .round(digits)[f"{tax_variable}_incidence"]
     )
     series.name = tax_variable
     return series
@@ -223,7 +213,7 @@ def taxpayers_share(
                 period=survey_scenario.year,
             )
         )[entity_key]
-        .eval("taxpayers = ({} > 0)".format(tax_variable))
+        .eval(f"taxpayers = ({tax_variable} > 0)")
         .groupby(by_variable)
         .apply(lambda x: np.average(x.taxpayers, weights=x[weight_variable]))
     ).round(digits)
@@ -255,20 +245,20 @@ def net_payers_beneficiaries(
                 period=survey_scenario.year,
             )
         )[entity_key]
-        .eval("net_payers = ({} > 0)".format(net_contribution))
-        .eval("net_beneficiaries = ({} < 0)".format(net_contribution))
+        .eval(f"net_payers = ({net_contribution} > 0)")
+        .eval(f"net_beneficiaries = ({net_contribution} < 0)")
         .groupby(by_variable)
     )
 
     return pd.DataFrame(
-        data=dict(
-            net_payers=groups.apply(
+        data={
+            "net_payers": groups.apply(
                 lambda x: np.average(x.net_payers, weights=x[weight_variable])
             ).round(digits),
-            net_beneficiaries=groups.apply(
+            "net_beneficiaries": groups.apply(
                 lambda x: np.average(x.net_beneficiaries, weights=x[weight_variable])
             ).round(digits),
-        )
+        }
     )
 
 

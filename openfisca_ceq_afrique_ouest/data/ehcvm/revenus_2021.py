@@ -23,7 +23,6 @@ import dataclasses
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -71,7 +70,7 @@ class TablePeche:
 
     racine: str
     montants: tuple
-    proprietaire: Optional[str] = None
+    proprietaire: str | None = None
 
 
 @dataclass(frozen=True)
@@ -107,7 +106,7 @@ class ConfigPays:
     """Code s15 imputé -> règle d'unités : ``receptions`` (``s15q09``), ``forfait`` (1), ``duree`` (mois)."""
     s15_montant_plein: frozenset = frozenset()
     """Codes dont chaque participant listé reçoit le montant plein (HIMO), au lieu d'une part."""
-    fichier_baremes: Optional[str] = None
+    fichier_baremes: str | None = None
     bornage_agricole: bool = False
     """Borne la marge de chaque volet agricole (cultures, élevage, pêche) du ménage à ``[−2, 10] × dtot``, comme les
     indépendants (choix PAR PAYS, journalisé). CIV : non (aucune anomalie constatée, garde inchangée) ; SEN 2021 :
@@ -120,7 +119,7 @@ class ConfigPays:
     """Compte les achats d'animaux ``s17q09`` dans les charges d'élevage (règle CIV). ``False`` : sortis des charges
     (investissement en cheptel, la variation de cheptel n'étant pas mesurable en 2021). SEN 2021 : ``False``
     (décision du 24/12/2026) ; CIV/MLI : ``True`` (garde inchangée)."""
-    proprietaire_hors_registre: Optional[str] = None
+    proprietaire_hors_registre: str | None = None
     """Lignes d'indépendants (s10, ``s10q15__0``) et de ventes agricoles dont le propriétaire déclaré n'est PAS dans le
     registre des membres (``ehcvm_individu``) : ``None`` (règle CIV) = écartées à la jointure ; ``"chef"`` = montant
     rattaché au chef de ménage, journalisé par volet (:data:`JOURNAL_CORRECTIONS`). Propriétaire NON renseigné
@@ -128,11 +127,16 @@ class ConfigPays:
     s10_doublon_matieres_neutralise: bool = False
     """Neutralise ``s10q49`` (matières premières) quand ``s10q49 = s10q47 > 0`` et ``s10q48 = 0`` (aucun produit
     transformé vendu : achat compté deux fois, analyse MLI du 24/12/2026). MLI 2021 seul ; journalisé."""
-    elevage_lait_seuil_annuel: Optional[float] = None
+    elevage_lait_seuil_annuel: float | None = None
     """Au-delà de ce nombre de litres par animal et par jour (``s17q31a``), la vente de lait ``s17q35`` est lue comme
     un montant ANNUEL (non multiplié par ``s17q30 × 30``). ``None`` : règle CIV. MLI 2021 : 50 (décision du
     24/12/2026, ménages 478/8 et 118/5 ; journalisé)."""
-    deflateur: Optional[str] = None
+    marge_residuelle: str = "perdu"
+    """Marge agricole du ménage qu'aucun membre ne reçoit (ventes totales ≤ 0 alors que des ventes existent ;
+    ventes à propriétaire inconnu ou hors registre non rattaché) : ``"perdu"`` (règle CIV, défaut, tous pays au
+    25/12/2026) ou ``"tete"`` (répartie à parts égales entre les membres). Journalisée dans les deux cas
+    (``residu_marge_<volet>`` de :data:`JOURNAL_CORRECTIONS`) ; question Q6 aux coauteurs."""
+    deflateur: str | None = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
 
     # --- Champs ajoutés au lot 3 (millésime 2018, rétrocompatibles : défauts = valeurs 2021 déjà en vigueur) -------
@@ -525,6 +529,20 @@ def _journaliser_correction(config, nom, lignes, montant, montant_pondere, cumul
     LOG.info("%s : %s", nom, entree)
 
 
+def _marge(config, demo, volet, ids, ventes_items, charges_menage, borne):
+    """:func:`socle.marge_attribuee` avec l'option ``marge_residuelle`` du pays ; journalise le résidu (ménages,
+    montant, montant pondéré par le poids du ménage) sous ``residu_marge_<volet>``, qu'il soit perdu ou réparti."""
+    journal = {}
+    resultat = marge_attribuee(ids, ventes_items, charges_menage, demo, borne, _rattacheur(config, demo, volet),
+                               residu=config.marge_residuelle, journal=journal)
+    reste = journal["residu_par_menage"]
+    poids = demo.drop_duplicates(subset=ids).set_index(ids)["pond_i"].astype("float64")
+    _journaliser_correction(config, f"residu_marge_{volet}", journal["menages"], journal["residu"],
+                            float((reste * poids.reindex(reste.index)).sum()),
+                            reparti=int(config.marge_residuelle == "tete"))
+    return resultat
+
+
 def _rattacheur(config, demo, volet):
     """Fonction ``(lignes, colonnes) -> lignes`` qui remplace le ``numind`` des propriétaires absents du registre
     (``demo``) par celui du chef de ménage, et journalise lignes et montants (``colonnes`` sommées) sous
@@ -626,8 +644,7 @@ def cultures(config, dossier, demo, borne=None):
     vente = d["s16dq06"].astype("float64").fillna(0.0) + d["s16dq10"].astype("float64").fillna(0.0)
     vente.index = pd.MultiIndex.from_frame(d[ids])
     charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
-    return marge_attribuee(ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, demo, borne,
-                           _rattacheur(config, demo, "cultures"))
+    return _marge(config, demo, "cultures", ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, borne)
 
 
 def elevage(config, dossier, demo, borne=None):
@@ -673,7 +690,7 @@ def elevage(config, dossier, demo, borne=None):
          + z("s17q57") + z("s17q59") + z("s17q61"))
         .groupby([s17["grappe"], s17["menage"], s17["vague"]]).sum()
     )
-    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne, _rattacheur(config, demo, "elevage"))
+    return _marge(config, demo, "elevage", ids, ventes_items, charges_menage, borne)
 
 
 def _somme_lignes(t, colonnes):
@@ -708,7 +725,7 @@ def peche(config, dossier, demo, borne=None):
         vente = _somme_lignes(t, spec.montants)
         vente.index = pd.MultiIndex.from_frame(t[ids])
         ventes_items.append((vente, t[spec.proprietaire].to_numpy()))
-    return marge_attribuee(ids, ventes_items, charges_menage, demo, borne, _rattacheur(config, demo, "peche"))
+    return _marge(config, demo, "peche", ids, ventes_items, charges_menage, borne)
 
 
 def _borne_agricole(config, dossier, famille, journal):
@@ -927,5 +944,16 @@ def construire(config, dossier=None, journal=None):
     return out[COLONNES_INC]
 
 
-__all__ = ["CIV_2021", "MLI_2021", "SEN_2021", "CONFIGS", "ConfigPays", "ModaliteInconnue", "TablePeche", "construire", "coder",
-           "repertoire_collection", "JOURNAL_S15"]
+__all__ = [
+    "CIV_2021",
+    "CONFIGS",
+    "JOURNAL_S15",
+    "MLI_2021",
+    "SEN_2021",
+    "ConfigPays",
+    "ModaliteInconnue",
+    "TablePeche",
+    "coder",
+    "construire",
+    "repertoire_collection",
+]

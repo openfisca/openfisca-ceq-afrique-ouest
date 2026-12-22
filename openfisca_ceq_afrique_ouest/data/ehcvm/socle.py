@@ -165,7 +165,11 @@ def borner_par_conso(montant, dtot, famille, plancher=True, journal=None):
     return borne
 
 
-def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None, rattacher=None):
+RESIDUS_MARGE = ("perdu", "tete")
+
+
+def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None, rattacher=None, residu="perdu",
+                    journal=None):
     """Règle commune cultures/élevage/pêche : ``marge_menage`` = somme des ventes monétaires (``ventes_items``,
     liste de ``(vente, numind_proprietaire)`` alignés sur leur table source) moins ``charges_menage`` (série
     indexée par ``ids``, agrégée au niveau ménage faute d'identification individuelle des charges dans tous les
@@ -175,8 +179,15 @@ def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None, rattach
     ``rattacher`` (optionnel) : fonction ``(lignes, colonnes) -> lignes`` appliquée aux lignes de vente à
     propriétaire renseigné (``ids + numind + vente``) ; sert à rattacher au chef de ménage les propriétaires absents
     du registre des membres, dont la part serait sinon perdue (choix du pays, journalisé par l'appelant).
+    ``residu`` : sort de la marge du ménage qu'aucun membre ne reçoit (ventes totales du ménage ≤ 0 alors que
+    des ventes existent, ou ventes dont le propriétaire est inconnu ou absent du registre) : ``"perdu"`` (règle CIV
+    d'origine, défaut) ou ``"tete"`` (réparti à parts égales entre les membres, comme les ménages sans vente ;
+    25/12/2026, question Q6 aux coauteurs). ``journal`` (dict optionnel) reçoit ``menages`` (nombre de ménages à
+    résidu non nul), ``residu`` (somme non pondérée) et ``residu_par_menage`` (série indexée par ``ids``).
     Rend ``(montants alignés sur demo, n_menages_avec_vente, n_menages_sans_vente)``.
     """
+    if residu not in RESIDUS_MARGE:
+        raise ValueError(f"residu doit valoir {RESIDUS_MARGE}, pas {residu!r}")
     # Total des ventes du ménage : TOUTES les lignes de vente (numérateur de l'attribution exclu si le
     # propriétaire manque, mais le dénominateur/la marge du ménage portent sur la vente entière).
     frames_total = []
@@ -218,8 +229,20 @@ def marge_attribuee(ids, ventes_items, charges_menage, demo, borne=None, rattach
     sans_vente = sans_vente.merge(hhsize, on=ids, how="left")
     sans_vente["marge_par_tete"] = sans_vente["marge_menage"] / sans_vente["taille"]
     jointure = jointure.merge(sans_vente[ids + ["marge_par_tete"]], on=ids, how="left")
-    montants = jointure["marge_individu"].fillna(jointure["marge_par_tete"]).fillna(0.0).to_numpy()
-    return montants, int((menages["ventes_menage"] > 0).sum()), len(sans_vente)
+    montants = jointure["marge_individu"].fillna(jointure["marge_par_tete"]).fillna(0.0)
+    # Résidu : marge du ménage non reçue par ses membres présents dans ``demo`` (hors ménages sans vente, déjà
+    # répartis par tête ; hors ménages absents de ``demo``).
+    recue = jointure.assign(m=montants).groupby(ids)["m"].sum()
+    perim = menages.merge(hhsize, on=ids, how="inner").set_index(ids)
+    perim = perim[~perim.index.isin(pd.MultiIndex.from_frame(sans_vente[ids]))] if len(sans_vente) else perim
+    reste = (perim["marge_menage"] - recue.reindex(perim.index).fillna(0.0))
+    reste = reste[reste.abs() > 1e-6]
+    if journal is not None:
+        journal.update(menages=len(reste), residu=float(reste.sum()), residu_par_menage=reste)
+    if residu == "tete" and len(reste):
+        par_tete = (reste / perim.loc[reste.index, "taille"]).rename("_r").reset_index()
+        montants = montants + jointure[ids].merge(par_tete, on=ids, how="left")["_r"].fillna(0.0).to_numpy()
+    return montants.to_numpy(), int((menages["ventes_menage"] > 0).sum()), len(sans_vente)
 
 
 def compter(df, motif, montant, source, poids="hhweight"):

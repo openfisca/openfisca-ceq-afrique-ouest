@@ -28,3 +28,9 @@ Changements au portage (aucune valeur produite ne change : empreintes identiques
 
 - Revenus d'activité imputés (`rnormal` de Stata) : égalité à l'oracle conditionnelle aux tirages repris du fichier
   livré, comme dans le dépôt d'origine.
+- Reproductibilité bit à bit (25/12/2026) : les sorties dépendent de la version de numpy au bruit flottant près.
+  Seuls le loyer imputé (produit 83, 4 627 ménages) et `cov_m_conso` (51 579 individus) diffèrent entre numpy 2.4.6
+  (Python 3.11) et 2.5.5 (Python 3.14), d'au plus 1,8e-14 en relatif (4,4e-8 FCFA). Cause confirmée sur les mêmes
+  entrées : `np.linalg.lstsq` (LAPACK de la bibliothèque BLAS embarquée par numpy) rend des coefficients qui
+  diffèrent d'au plus 7e-14 en relatif ; `np.exp` est identique. Une empreinte bit à bit (`fiche.json`, sha256)
+  n'est donc comparable qu'à environnement égal ; entre environnements, comparer les valeurs à tolérance.

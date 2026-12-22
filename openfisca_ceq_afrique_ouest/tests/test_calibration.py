@@ -1,14 +1,14 @@
 import logging
-import numpy as np
-from numpy.testing import assert_allclose
-from pprint import pformat
-import pytest
 import sys
+from pprint import pformat
+
+import numpy as np
+import pytest
+from numpy.testing import assert_allclose
 
 from openfisca_ceq_afrique_ouest.data import year_by_country
-from openfisca_ceq_afrique_ouest.survey_scenario import build_ceq_survey_scenario
 from openfisca_ceq_afrique_ouest.data.income_targets import read_target
-
+from openfisca_ceq_afrique_ouest.survey_scenario import build_ceq_survey_scenario
 
 log = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, stream=sys.stdout)
@@ -18,13 +18,13 @@ logging.basicConfig(level=logging.INFO, stream=sys.stdout)
 def test_calibration(country):
     data_country = country
     year = year_by_country[country]
-    log.info("Testing calibration on {} for year {}".format(country, year))
+    log.info(f"Testing calibration on {country} for year {year}")
     survey_scenario = build_ceq_survey_scenario(legislation_country=country, year=year)
 
     gross_value_added_target = read_target(data_country, "gross_value_added")
     consumption_target = read_target(data_country, "consumption")
 
-    log.info("VA brut: {}".format(gross_value_added_target / 1e9))
+    log.info(f"VA brut: {gross_value_added_target / 1e9}")
     log.info(
         "Salaire brut before calibration: {}".format(
             survey_scenario.compute_aggregate("salaire_brut", period=year) / 1e9

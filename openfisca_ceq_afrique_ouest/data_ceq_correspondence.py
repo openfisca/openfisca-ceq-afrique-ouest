@@ -1,7 +1,6 @@
 import pandas as pd
-from openfisca_core.model_api import Variable, YEAR
 from openfisca_ceq.entities import Household
-
+from openfisca_core.model_api import YEAR, Variable
 
 # Conversion depuis les variables listées dans openfisca-ceq/documentation/description_donnees_input.md
 
@@ -16,8 +15,7 @@ model_by_data_role_index_variable = {
 }
 
 # 12 + 1 revenus
-initial_revenues_source = set(
-    [
+initial_revenues_source = {
         "rev_i_agricoles",
         "rev_i_autoconsommation",
         "rev_i_autres_revenus_capital",
@@ -32,8 +30,7 @@ initial_revenues_source = set(
         "rev_i_salaires_formels",
         "rev_i_salaires_informels",
         "rev_i_transferts_publics",
-    ]
-)
+    }
 
 ceq_input_by_harmonized_variable = {
     "rev_i_autoconsommation": "autoconsumption",
@@ -261,7 +258,7 @@ multi_country_custom_ceq_variables = [
 
 
 def build_markdow_correspondance_table():
-    model_by_harmonized_variable = dict()
+    model_by_harmonized_variable = {}
     for updates in [
         model_by_data_id_variable,
         model_by_data_role_index_variable,
@@ -278,7 +275,7 @@ def build_markdow_correspondance_table():
         columns=["Model variable"],
     ).sort_index()
     df.index.rename("Harmonized variable", inplace=True)
-    print(df.to_markdown())  # noqa
+    print(df.to_markdown())
 
 
 if __name__ == "__main__":

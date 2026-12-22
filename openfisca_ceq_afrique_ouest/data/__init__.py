@@ -1,7 +1,5 @@
 import configparser
 import os
-
-
 from pathlib import Path
 
 # Get config directory using XDG Base Directory specification
@@ -29,11 +27,9 @@ year_by_country = {
 def get_data_file_paths(country, year):
     file_paths = dict(config_parser.items(country))
 
-    for key in ["consommation_{}".format(year), "revenus_harmonises_{}".format(year)]:
-        assert key in file_paths, "No path for {}. Available entries are {}".format(
-            key, file_paths.keys()
-        )
+    for key in [f"consommation_{year}", f"revenus_harmonises_{year}"]:
+        assert key in file_paths, f"No path for {key}. Available entries are {file_paths.keys()}"
 
-    return file_paths["consommation_{}".format(year)], file_paths[
-        "revenus_harmonises_{}".format(year)
+    return file_paths[f"consommation_{year}"], file_paths[
+        f"revenus_harmonises_{year}"
     ]
