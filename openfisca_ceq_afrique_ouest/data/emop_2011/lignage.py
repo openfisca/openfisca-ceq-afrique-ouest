@@ -16,8 +16,9 @@ valeurs aberrantes (``2b-gen-inc-data.do``, l. 789), les dépenses par celle de 
 
 from openfisca_data_manager.lineage import Column, Lineage
 
-from openfisca_ceq_afrique_ouest.data import _controles_lignage
-from openfisca_ceq_afrique_ouest.data.emop_2011.consommation import GRAPHE as GRAPHE_CONSOMMATION
+from openfisca_ceq_afrique_ouest.data.emop_2011.consommation import (
+    GRAPHE as GRAPHE_CONSOMMATION,
+)
 from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import GRAPHE
 
 REVENUS = "TaxeIneq_inc_harm_MLI.dta"
@@ -87,7 +88,7 @@ def revenu(nom, ligne, motif, statut="verified", **autres):
         statut,
         reference=f"{INC}:{ligne}",
         reason=motif,
-        inputs=tuple(_source(e) for e in GRAPHE.entrees_de(nom)),
+        inputs=tuple(_source(e) for e in GRAPHE.inputs_of(nom)),
         targets=cibles,
         **autres,
     )
@@ -102,7 +103,7 @@ def consommation(nom, ligne, motif, statut="verified", **autres):
         statut,
         reference=f"{CONS}:{ligne}",
         reason=motif,
-        inputs=tuple(_source(e) for e in GRAPHE_CONSOMMATION.entrees_de("consommation")),
+        inputs=tuple(_source(e) for e in GRAPHE_CONSOMMATION.inputs_of("consommation")),
         **autres,
     )
 
@@ -168,15 +169,5 @@ LIGNAGE = Lineage(
     ]
 )
 
-
-# --- contrôles et rendu sans équivalent dans openfisca_data_manager.lineage (communs : ..._controles_lignage) ---
-
-
-def verifier_etapes(lignage=LIGNAGE):
-    """Voir :func:`openfisca_ceq_afrique_ouest.data._controles_lignage.verifier_etapes`."""
-    return _controles_lignage.verifier_etapes(lignage)
-
-
-def markdown(lignage=LIGNAGE, titre="Lignage des fichiers TaxIneq de l'EMOP 2011"):
-    """Rendu Markdown du lignage (``LIGNAGE.md``)."""
-    return _controles_lignage.markdown(lignage, titre)
+TITRE = "Lignage des fichiers TaxIneq de l'EMOP 2011"
+"""Titre de ``LIGNAGE.md`` (rendu : ``LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR)``)."""

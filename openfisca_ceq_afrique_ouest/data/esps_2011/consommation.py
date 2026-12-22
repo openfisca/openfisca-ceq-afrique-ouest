@@ -19,8 +19,8 @@ from importlib import resources
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
-from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
 from openfisca_ceq_afrique_ouest.data._stata import chaine, corriger_aberrants
 from openfisca_ceq_afrique_ouest.data.esps_2011.enquete import (
     FICHIER_EQUIPEMENTS,
@@ -197,7 +197,7 @@ def consommation(depenses_corrigees, transferts_verses, produits):
     return depenses[["hh_id", "prod_id", "depense", "label", "durable"]].reset_index(drop=True)
 
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 
 
 def entrees(enquete):
@@ -211,7 +211,7 @@ def entrees(enquete):
 
 def calculer(enquete, cibles=("consommation",), cache=None):
     """Toutes les tables nécessaires aux ``cibles`` (``{nom: valeur}``, intermédiaires comprises)."""
-    return GRAPHE.calculer(list(cibles), entrees(enquete), cache)
+    return GRAPHE.compute(list(cibles), entrees(enquete), cache)
 
 
 def construire_consommation(enquete):

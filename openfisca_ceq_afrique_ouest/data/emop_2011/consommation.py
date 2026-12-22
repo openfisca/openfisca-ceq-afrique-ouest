@@ -24,11 +24,20 @@ from importlib import resources
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
+from openfisca_ceq_afrique_ouest.data._stata import (
+    DOUBLE,
+    corriger_aberrants,
+    rowtotal,
+    stocker,
+)
 from openfisca_ceq_afrique_ouest.data.emop_2011 import enquete as emop_2011
-from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data._stata import DOUBLE, corriger_aberrants, rowtotal, stocker
-from openfisca_ceq_afrique_ouest.data.emop_2011.enquete import Frequence, ModeAcquisition, StatutOccupation
+from openfisca_ceq_afrique_ouest.data.emop_2011.enquete import (
+    Frequence,
+    ModeAcquisition,
+    StatutOccupation,
+)
 
 TYPE = DOUBLE  # type par défaut des variables créées par le run du do-file 2a
 
@@ -285,7 +294,7 @@ def consommation(depenses_corrigees):
     return p[["hh_id", "prod_id", "depense", "label", "durable"]].reset_index(drop=True)
 
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 
 
 def entrees(enquete, depenses):
@@ -301,7 +310,7 @@ def calculer(enquete, depenses=None, cibles=("consommation",), cache=None):
     """Toutes les tables nécessaires aux ``cibles`` (``{nom: valeur}``, intermédiaires comprises)."""
     if depenses is None:
         depenses = emop_2011.lire_depenses(enquete)
-    return GRAPHE.calculer(list(cibles), entrees(enquete, depenses), cache)
+    return GRAPHE.compute(list(cibles), entrees(enquete, depenses), cache)
 
 
 def construire_consommation(enquete, depenses=None):

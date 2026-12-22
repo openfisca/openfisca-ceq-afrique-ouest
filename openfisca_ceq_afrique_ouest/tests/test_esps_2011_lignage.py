@@ -2,7 +2,7 @@
 
 Portés depuis la branche ``lignage-pilote`` d'openfisca-senegal (``tests/data/test_lignage.py``). Le test de copie
 conforme de ``_lignage.py`` n'a plus d'objet : la copie est remplacée par openfisca_data_manager.lineage (colonnes)
-et :mod:`openfisca_ceq_afrique_ouest.data._graphe` (graphe des variables, commun avec l'ENV 2015 et l'EMOP 2011).
+et son graphe des variables (``VariableGraph``, ``variable``, depuis openfisca-data-manager 7.6, commun avec l'ENV 2015 et l'EMOP 2011).
 La vérification des lignes du do-file demande les scripts du projet TaxIneq (``OPENFISCA_SENEGAL_TAXINEQ_DO`` :
 dossier ``do``) ; elle est sautée sinon. Les statuts sont vérifiés par le test de reproduction.
 """
@@ -11,20 +11,26 @@ import os
 from pathlib import Path
 
 import pytest
+from openfisca_data_manager.lineage import MARKDOWN_LABELS_FR
 
-from openfisca_ceq_afrique_ouest.data.esps_2011.lignage import CONSOMMATION, LIGNAGE, REVENUS, markdown, verifier_etapes
+from openfisca_ceq_afrique_ouest.data.esps_2011.lignage import (
+    CONSOMMATION,
+    LIGNAGE,
+    REVENUS,
+    TITRE,
+)
 
 DOSSIER_DATA = Path(__file__).resolve().parents[1] / "data" / "esps_2011"
 
 
 def test_etapes_et_variables_brutes():
-    assert verifier_etapes() == []
+    assert LIGNAGE.check_steps() == []
 
 
 def test_documentation_a_jour():
     """``data/esps_2011/LIGNAGE.md`` = ``python -m openfisca_ceq_afrique_ouest.data.esps_2011 lignage >
     openfisca_ceq_afrique_ouest/data/esps_2011/LIGNAGE.md``."""
-    attendu = markdown(LIGNAGE, "Lignage des fichiers TaxIneq de l'ESPS 2011")
+    attendu = LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR)
     assert (DOSSIER_DATA / "LIGNAGE.md").read_text(encoding="utf-8") == attendu
 
 
@@ -52,8 +58,8 @@ def test_graphe_des_revenus():
     """Chaque colonne produite est une variable du graphe, et toute variable calculée sert une colonne produite."""
     from openfisca_ceq_afrique_ouest.data.esps_2011.revenus import COLONNES, GRAPHE
 
-    assert set(COLONNES) <= set(GRAPHE.noeuds)
-    assert set(GRAPHE.noeuds) - GRAPHE.amont(COLONNES + ["ordre_lignes"]) == set()
+    assert set(COLONNES) <= set(GRAPHE.nodes)
+    assert set(GRAPHE.nodes) - GRAPHE.upstream(COLONNES + ["ordre_lignes"]) == set()
     assert set(LIGNAGE.file(REVENUS)) == set(COLONNES)
 
 
@@ -63,9 +69,9 @@ def test_graphe_de_la_consommation():
     from openfisca_ceq_afrique_ouest.data.esps_2011 import revenus
     from openfisca_ceq_afrique_ouest.data.esps_2011.consommation import GRAPHE
 
-    assert set(GRAPHE.noeuds) - GRAPHE.amont(["consommation"]) == set()
-    assert "consommation" in revenus.GRAPHE.entrees()
-    assert set(GRAPHE.entrees()) == {"menages", "equipements", "a07b", "a08", "ftv2"}
+    assert set(GRAPHE.nodes) - GRAPHE.upstream(["consommation"]) == set()
+    assert "consommation" in revenus.GRAPHE.inputs()
+    assert set(GRAPHE.inputs()) == {"menages", "equipements", "a07b", "a08", "ftv2"}
     assert {c.step for c in LIGNAGE.columns if c.file == CONSOMMATION} == {
         "openfisca_ceq_afrique_ouest.data.esps_2011.consommation:consommation"
     }

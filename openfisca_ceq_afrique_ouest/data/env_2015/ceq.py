@@ -14,8 +14,8 @@ from importlib.resources import files
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
-from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
 from openfisca_ceq_afrique_ouest.data._stata import f32, rowtotal
 
 COLONNES_REVENUS = [
@@ -289,7 +289,7 @@ def pond_i(weight):
     return weight
 
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 
 
 def construire(revenus, individus, consommation):
@@ -300,7 +300,7 @@ def construire(revenus, individus, consommation):
     """
     d = base(revenus, individus, consommation)
     entrees = {RENOMMEES.get(c, c): d[c] for c in d.columns}
-    v = GRAPHE.calculer([c for c in COLONNES_REVENUS if c in GRAPHE.noeuds], entrees)
+    v = GRAPHE.compute([c for c in COLONNES_REVENUS if c in GRAPHE.nodes], entrees)
     v.update({c: entrees[c] for c in COLONNES_REVENUS if c not in v})  # colonnes reprises telles quelles
     ordre = d.sort_values(["hhid", "pid"]).index
     inc_harm = pd.DataFrame({c: v[c].loc[ordre] for c in COLONNES_REVENUS}).reset_index(drop=True)

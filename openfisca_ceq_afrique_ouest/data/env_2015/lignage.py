@@ -15,15 +15,19 @@ réécrit portent le suffixe ``_1a``, voir ``ceq.RENOMMEES``) ; une colonne repr
 dépendent sont vérifiées conditionnellement aux valeurs du run (statut ``conditional``).
 
 Les colonnes sont déclarées avec :mod:`openfisca_data_manager.lineage` (``Column``, ``Lineage`` : contrôles
-``orphans``, ``check_references``, ``check_targets``, comparaison ``compare``, rendu ``to_json``). Deux contrôles
-n'y ont pas d'équivalent : :func:`verifier_etapes` (entrées déclarées = tranche amont du graphe de l'étape) et
-:func:`markdown` (rendu de ``LIGNAGE.md``), communs aux enquêtes dans :mod:`.._controles_lignage`.
+``orphans``, ``check_references``, ``check_targets``, ``check_steps`` : entrées déclarées = tranche amont du graphe
+de l'étape, comparaison ``compare``, rendu ``to_json`` et ``to_markdown`` avec ``MARKDOWN_LABELS_FR`` pour
+``LIGNAGE.md``).
 """
 
-from openfisca_ceq_afrique_ouest.data.env_2015 import ceq, consommation, menages, revenus
 from openfisca_data_manager.lineage import Column, Lineage
 
-from openfisca_ceq_afrique_ouest.data import _controles_lignage
+from openfisca_ceq_afrique_ouest.data.env_2015 import (
+    ceq,
+    consommation,
+    menages,
+    revenus,
+)
 
 REVENUS = "TaxeIneq_inc_harm_CIV.dta"
 CONSOMMATION = "TaxeIneq_prdt_CIV.dta"
@@ -132,7 +136,7 @@ def revenu(nom, ligne, motif, etape="1d", noeud=None, **autres):
         autres.pop("status", "verified"),
         reference=f"{DO}:{ligne}",
         reason=motif,
-        inputs=tuple(_source(etape, e) for e in module.GRAPHE.entrees_de(noeud)),
+        inputs=tuple(_source(etape, e) for e in module.GRAPHE.inputs_of(noeud)),
         targets=(f"{MODELE}:{VARIABLES_DU_MODELE[nom]}",) if nom in VARIABLES_DU_MODELE else (),
         **autres,
     )
@@ -208,15 +212,5 @@ LIGNAGE = Lineage(
     ]
 )
 
-
-# --- contrôles et rendu sans équivalent dans openfisca_data_manager.lineage (communs : ..._controles_lignage) ---
-
-
-def verifier_etapes(lignage=LIGNAGE):
-    """Voir :func:`openfisca_ceq_afrique_ouest.data._controles_lignage.verifier_etapes`."""
-    return _controles_lignage.verifier_etapes(lignage)
-
-
-def markdown(lignage=LIGNAGE, titre="Lignage des fichiers TaxIneq de l'ENV 2015"):
-    """Rendu Markdown du lignage (``LIGNAGE.md``)."""
-    return _controles_lignage.markdown(lignage, titre)
+TITRE = "Lignage des fichiers TaxIneq de l'ENV 2015"
+"""Titre de ``LIGNAGE.md`` (rendu : ``LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR)``)."""

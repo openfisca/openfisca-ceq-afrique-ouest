@@ -7,6 +7,7 @@ Portée depuis la branche ``data-enquete-2011`` d'openfisca-senegal (``openfisca
 ne chargent plus d'enquête. Modules : :mod:`.enquete` (fichiers et codes de l'ESPS, ex ``esps_2011.py``),
 :mod:`.consommation`, :mod:`.revenus` (fonctions-variables, graphe dérivé du code), :mod:`.production`,
 :mod:`.lignage` (ex ``lignage_esps_2011.py`` de la branche ``lignage-pilote``, sur openfisca_data_manager.lineage au
-lieu de la copie ``_lignage.py`` du socle) ; communs aux enquêtes : :mod:`.._graphe` (graphe des variables),
-:mod:`.._stata` (gestes Stata), :mod:`.._controles_lignage`.
+lieu de la copie ``_lignage.py`` du socle) ; commun aux enquêtes : :mod:`.._stata` (gestes Stata). Graphe des
+variables et contrôles du lignage : :mod:`openfisca_data_manager.lineage` (``VariableGraph``, ``variable``,
+``Lineage.check_steps``, ``Lineage.to_markdown``, depuis 7.6).
 """

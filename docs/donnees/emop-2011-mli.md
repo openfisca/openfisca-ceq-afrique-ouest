@@ -18,13 +18,13 @@ Changements au portage (aucune valeur produite ne change : empreintes identiques
 - partie « colonnes » du lignage : `openfisca_data_manager.lineage` (`Column`, `Lineage`) au lieu de la copie du socle
   `_lignage.py` (identique à celle de la CIV) ; statuts en anglais (`verified`, `rounded`, `conditional`) ;
   `LIGNAGE.md` régénéré (seuls changent le vocabulaire des statuts, le chemin des modules et la cible ci-dessous) ;
-- graphe des variables : `data/_graphe.py`, `verifier_etapes` et `markdown` : `data/_controles_lignage.py`, communs
-  avec l'ENV 2015 ; gestes Stata : `data/_stata.py`, commun aux trois enquêtes ;
+- graphe des variables (`VariableGraph`, `variable`) et contrôles `Lineage.check_steps`, `Lineage.to_markdown` :
+  `openfisca_data_manager.lineage` depuis 7.6 (copies locales `data/_graphe.py`, `data/_controles_lignage.py`
+  retirées) ; gestes Stata : `data/_stata.py`, commun aux trois enquêtes ;
 - `cov_i_sexe -> homme` ajouté aux cibles déclarées (le test de conformité à `data_ceq_correspondence` était sauté
   dans le dépôt malien, faute de ce paquet) ; le test de copie conforme de `_lignage.py` est retiré (plus de copie).
 
 ## Reports
 
-- Porter dans openfisca-data-manager le graphe des variables, `verifier_etapes` et le rendu Markdown.
 - Revenus d'activité imputés (`rnormal` de Stata) : égalité à l'oracle conditionnelle aux tirages repris du fichier
   livré, comme dans le dépôt d'origine.
