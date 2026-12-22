@@ -1,0 +1,784 @@
+source,codpr,modep,prod_id,label_env,methode,justification
+ehcvm_conso, Ail,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Ail,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Ail,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Arachide grillée,Achat,56,Autres s/p arachide,agrege,Regroupé sous 'Autres s/p arachide'.
+ehcvm_conso, Arachide grillée,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 56 Autres s/p arachide."
+ehcvm_conso, Arachide grillée,Don,56,Autres s/p arachide,agrege,Regroupé sous 'Autres s/p arachide'.
+ehcvm_conso, Arachides décortiquées,Achat,54,Arachide decortiquee,exact,Correspondance directe 'Arachide decortiquee'.
+ehcvm_conso, Arachides décortiquées,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 54 Arachide decortiquee."
+ehcvm_conso, Arachides décortiquées,Don,54,Arachide decortiquee,exact,Correspondance directe 'Arachide decortiquee'.
+ehcvm_conso, Arachides fraîches en coques,Achat,54,Arachide decortiquee,agrege,Regroupé sous 'Arachide decortiquee'.
+ehcvm_conso, Arachides fraîches en coques,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 54 Arachide decortiquee."
+ehcvm_conso, Arachides fraîches en coques,Don,54,Arachide decortiquee,agrege,Regroupé sous 'Arachide decortiquee'.
+ehcvm_conso, Arachides pilées,Achat,55,Pate d'arachide,agrege,Regroupé sous 'Pate d'arachide'.
+ehcvm_conso, Arachides pilées,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 55 Pate d'arachide."
+ehcvm_conso, Arachides pilées,Don,55,Pate d'arachide,agrege,Regroupé sous 'Pate d'arachide'.
+ehcvm_conso, Arachides séchées en coques,Achat,54,Arachide decortiquee,agrege,Regroupé sous 'Arachide decortiquee'.
+ehcvm_conso, Arachides séchées en coques,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 54 Arachide decortiquee."
+ehcvm_conso, Arachides séchées en coques,Don,54,Arachide decortiquee,agrege,Regroupé sous 'Arachide decortiquee'.
+ehcvm_conso," Arôme (Maggi, Jumbo, etc.)",Achat,68,Bouillon,agrege,Regroupé sous 'Bouillon'.
+ehcvm_conso," Arôme (Maggi, Jumbo, etc.)",Don,68,Bouillon,agrege,Regroupé sous 'Bouillon'.
+ehcvm_conso, Attiéke,Achat,50,S/prod. mil/mais/sorgho,incertain,Idem ; à vérifier.
+ehcvm_conso, Attiéke,Don,50,S/prod. mil/mais/sorgho,incertain,Idem ; à vérifier.
+ehcvm_conso, Autre légumes frais n.d.a,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Autre légumes frais n.d.a,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Autre légumes frais n.d.a,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Autres condiments (laurier etc.),Achat,71,Aut. condiments,exact,Correspondance directe 'Aut. condiments'.
+ehcvm_conso, Autres condiments (laurier etc.),Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Autres condiments (laurier etc.),Don,71,Aut. condiments,exact,Correspondance directe 'Aut. condiments'.
+ehcvm_conso, Autres légumes en feuilles,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Autres légumes en feuilles,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Autres légumes en feuilles,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Autres légumes secs n.d.a,Achat,65,Niebe sec,agrege,Regroupé sous 'Niebe sec'.
+ehcvm_conso, Autres légumes secs n.d.a,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 65 Niebe sec."
+ehcvm_conso, Autres légumes secs n.d.a,Don,65,Niebe sec,agrege,Regroupé sous 'Niebe sec'.
+ehcvm_conso, Autres produits alimentaires (noix de pomme sauvage),Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso," Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)",Achat,85,Autres thes/quinqueliba,exact,Correspondance directe 'Autres thes/quinqueliba'.
+ehcvm_conso," Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 85 Autres thes/quinqueliba."
+ehcvm_conso," Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)",Don,85,Autres thes/quinqueliba,exact,Correspondance directe 'Autres thes/quinqueliba'.
+ehcvm_conso, Autres tubercules n.d.a,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Autres tubercules n.d.a,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Autres vinaigres,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Autres vinaigres,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso," Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)",Achat,88,Boissons alcoolisees,agrege,Regroupé sous 'Boissons alcoolisees'.
+ehcvm_conso," Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 88 Boissons alcoolisees."
+ehcvm_conso," Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)",Don,88,Boissons alcoolisees,agrege,Regroupé sous 'Boissons alcoolisees'.
+ehcvm_conso," Boissons gazeuses (coca, etc.)",Achat,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso," Boissons gazeuses (coca, etc.)",Don,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso, Café en poudre,Achat,82,Cafe en grains,agrege,Regroupé sous 'Cafe en grains' (café non torréfié vs moulu non distingué dans l'oracle agrégé).
+ehcvm_conso, Café en poudre,Don,82,Cafe en grains,agrege,Regroupé sous 'Cafe en grains' (café non torréfié vs moulu non distingué dans l'oracle agrégé).
+ehcvm_conso, Café soluble,Achat,83,Cafe moulu,agrege,Regroupé sous 'Cafe moulu'.
+ehcvm_conso, Café soluble,Don,83,Cafe moulu,agrege,Regroupé sous 'Cafe moulu'.
+ehcvm_conso," Caramel, bonbons, confiseries, etc",Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso," Caramel, bonbons, confiseries, etc",Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Chocolat en poudre,Achat,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso, Chocolat en poudre,Don,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso," Chocolat à croquer, pâte à tartiner",Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso," Chocolat à croquer, pâte à tartiner",Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Concentré de tomate,Achat,61,Pate de tomate,exact,Correspondance directe 'Pate de tomate'.
+ehcvm_conso, Concentré de tomate,Don,61,Pate de tomate,exact,Correspondance directe 'Pate de tomate'.
+ehcvm_conso," Cube alimentaire (Maggi, Jumbo, )",Achat,68,Bouillon,exact,Correspondance directe 'Bouillon'.
+ehcvm_conso," Cube alimentaire (Maggi, Jumbo, )",Don,68,Bouillon,exact,Correspondance directe 'Bouillon'.
+ehcvm_conso, Eau minérale/ filtrée,Achat,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso, Eau minérale/ filtrée,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 86 Boissons non alcoolisees."
+ehcvm_conso, Eau minérale/ filtrée,Don,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso, Farines de manioc,Achat,50,S/prod. mil/mais/sorgho,incertain,Rattaché à 'S/prod. mil/mais/sorgho' (sous-produit transformé) faute de poste manioc transformé ; à vérifier.
+ehcvm_conso, Farines de manioc,Don,50,S/prod. mil/mais/sorgho,incertain,Rattaché à 'S/prod. mil/mais/sorgho' (sous-produit transformé) faute de poste manioc transformé ; à vérifier.
+ehcvm_conso, Feuilles d'oseille (bissap),Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Feuilles d'oseille (bissap),Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Feuilles d'oseille (bissap),Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Feuilles de baobab/ 'laalo',Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Feuilles de baobab/ 'laalo',Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Feuilles de baobab/ 'laalo',Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Feuilles de haricot/ 'niébé',Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Feuilles de haricot/ 'niébé',Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Feuilles de haricot/ 'niébé',Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Feuilles nébédaye (moringa),Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Feuilles nébédaye (moringa),Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Feuilles nébédaye (moringa),Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Fromage à base de soja,Achat,56,Autres s/p arachide,incertain,Rattaché à 'Autres s/p arachide' faute de poste soja dédié ; à vérifier (produit non arachidier).
+ehcvm_conso, Fruit de Kapokier,Achat,69,Fruits,agrege,"Regroupé sous 'Fruits' (fruit, libellé avec espace de tête dans la collection)."
+ehcvm_conso, Fruit de Kapokier,Don,69,Fruits,agrege,"Regroupé sous 'Fruits' (fruit, libellé avec espace de tête dans la collection)."
+ehcvm_conso," Gari, tapioca",Achat,50,S/prod. mil/mais/sorgho,incertain,Idem farines de manioc ; à vérifier.
+ehcvm_conso," Gari, tapioca",Don,50,S/prod. mil/mais/sorgho,incertain,Idem farines de manioc ; à vérifier.
+ehcvm_conso, Gingembre frais,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Gingembre frais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Gingembre frais,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Gingembre moulu,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Gingembre moulu,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Igname,Achat,67,Autres legumes,agrege,"Regroupé sous 'Autres legumes' (tubercule, poste résiduel)."
+ehcvm_conso, Igname,Don,67,Autres legumes,agrege,"Regroupé sous 'Autres legumes' (tubercule, poste résiduel)."
+ehcvm_conso," Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)",Achat,87,Jus fruits locaux,exact,Correspondance directe 'Jus fruits locaux'.
+ehcvm_conso," Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 87 Jus fruits locaux."
+ehcvm_conso," Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)",Don,87,Jus fruits locaux,exact,Correspondance directe 'Jus fruits locaux'.
+ehcvm_conso, Jus en poudre,Achat,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso, Jus en poudre,Don,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
+ehcvm_conso, Manioc,Achat,66,Manioc frais,exact,Correspondance directe 'Manioc frais'.
+ehcvm_conso, Manioc,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 66 Manioc frais."
+ehcvm_conso, Manioc,Don,66,Manioc frais,exact,Correspondance directe 'Manioc frais'.
+ehcvm_conso, Mayonnaise,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Mayonnaise,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Mayonnaise,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Miel,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Miel,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Miel,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Moutarde,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Moutarde,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Niébé/Haricots secs,Achat,65,Niebe sec,exact,Correspondance directe 'Niebe sec'.
+ehcvm_conso, Niébé/Haricots secs,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 65 Niebe sec."
+ehcvm_conso, Niébé/Haricots secs,Don,65,Niebe sec,exact,Correspondance directe 'Niebe sec'.
+ehcvm_conso, Noix de cajou,Achat,69,Fruits,agrege,Regroupé sous 'Fruits' (fruit à coque).
+ehcvm_conso, Noix de cajou,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso, Noix de cajou,Don,69,Fruits,agrege,Regroupé sous 'Fruits' (fruit à coque).
+ehcvm_conso, Noix de cola,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Noix de cola,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Noix de cola,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Noix de karité,Achat,,,sans_equivalent,Pas de poste noix de karité dans l'oracle.
+ehcvm_conso, Oignon frais,Achat,64,Oignons,exact,Correspondance directe 'Oignons'.
+ehcvm_conso, Oignon frais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 64 Oignons."
+ehcvm_conso, Oignon frais,Don,64,Oignons,exact,Correspondance directe 'Oignons'.
+ehcvm_conso, Patate douce,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Patate douce,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Patate douce,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Petit pois secs,Achat,65,Niebe sec,agrege,Regroupé sous 'Niebe sec' (légumineuse sèche).
+ehcvm_conso, Petit pois secs,Don,65,Niebe sec,agrege,Regroupé sous 'Niebe sec' (légumineuse sèche).
+ehcvm_conso, Petits pois,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Petits pois,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Piment frais,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Piment frais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Piment frais,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Piment séché,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Piment séché,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Piment séché,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Plantain,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Plantain,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Plantain,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Poivre,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Poivre,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Poivre,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Pomme de terre,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Pomme de terre,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso, Pomme de terre,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Pâte d'arachide,Achat,55,Pate d'arachide,exact,Correspondance directe 'Pate d'arachide'.
+ehcvm_conso, Pâte d'arachide,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 55 Pate d'arachide."
+ehcvm_conso, Pâte d'arachide,Don,55,Pate d'arachide,exact,Correspondance directe 'Pate d'arachide'.
+ehcvm_conso, Sel,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Sel,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Sel,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Soumbala (nététou),Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Soumbala (nététou),Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Soumbala (nététou),Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Sucre morceaux,Achat,80,Sucre en morceaux,exact,Correspondance directe 'Sucre en morceaux'.
+ehcvm_conso, Sucre morceaux,Don,80,Sucre en morceaux,exact,Correspondance directe 'Sucre en morceaux'.
+ehcvm_conso, Sucre poudre,Achat,81,Sucre granule,exact,Correspondance directe 'Sucre granule'.
+ehcvm_conso, Sucre poudre,Don,81,Sucre granule,exact,Correspondance directe 'Sucre granule'.
+ehcvm_conso, Sésame,Achat,56,Autres s/p arachide,agrege,"Regroupé sous 'Autres s/p arachide' (graine oléagineuse, poste résiduel)."
+ehcvm_conso, Sésame,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 56 Autres s/p arachide."
+ehcvm_conso," Taro, macabo",Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso," Taro, macabo",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso," Taro, macabo",Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso, Thé (Ataya),Achat,84,The vert,exact,Correspondance directe 'The vert'.
+ehcvm_conso, Thé (Ataya),Don,84,The vert,exact,Correspondance directe 'The vert'.
+ehcvm_conso, Vinaigre de citron,Achat,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso, Vinaigre de citron,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 71 Aut. condiments."
+ehcvm_conso, Vinaigre de citron,Don,71,Aut. condiments,agrege,Regroupé sous 'Aut. condiments'.
+ehcvm_conso,"Abats blancs (pieds, tête, etc.) et tripes (estomac, intestins, etc.)",Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,"Abats blancs (pieds, tête, etc.) et tripes (estomac, intestins, etc.)",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 76 Autres viandes."
+ehcvm_conso,"Abats blancs (pieds, tête, etc.) et tripes (estomac, intestins, etc.)",Don,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,"Abats rouges (foie, rognon,  poumon,  cœur, rate, etc.)",Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,"Abats rouges (foie, rognon,  poumon,  cœur, rate, etc.)",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 76 Autres viandes."
+ehcvm_conso,"Abats rouges (foie, rognon,  poumon,  cœur, rate, etc.)",Don,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,"Achat d'un motocycle (vélo, moto) pour usage personnel",Achat,1039,motocyclette,exact,Correspondance directe 'motocyclette'.
+ehcvm_conso,Achat d'un téléphone portable,Achat,1018,telephone portable,exact,Correspondance directe 'telephone portable'.
+ehcvm_conso,Achat d'une voiture pour usage personnel,Achat,1040,voiture,exact,Correspondance directe 'voiture'.
+ehcvm_conso,Alimentation funérailles/autres,Achat,121,Ceremonies,agrege,Regroupé sous 'Ceremonies'.
+ehcvm_conso,Alimentation fêtes,Achat,122,Fetes,exact,Correspondance directe 'Fetes'.
+ehcvm_conso,Alimentation mariage/baptême/comm.,Achat,121,Ceremonies,exact,Correspondance directe 'Ceremonies'.
+ehcvm_conso,"Aliments, frais d'entretien, frais de vétérinaire des animaux de compagnie (chiens, chats, etc.)",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Allumettes,Achat,102,Bougie,agrege,"Regroupé sous 'Bougie' (petit article d'éclairage/allumage, poste résiduel)."
+ehcvm_conso,Ampoules électriques pour le logement,Achat,1036,lampe torche,agrege,"Regroupé sous 'lampe torche' (éclairage, poste durable le plus proche)."
+ehcvm_conso,Ananas,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Ananas,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Antenne parabolique / décodeur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Appareil TV,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Appareil photo,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Appareils de musique et d'images: radio, radio-cassette, chaîne de musique, TV, lecteur CD/DVD, MP3, MP4, caméra, camescope",Achat,1014,television,agrege,"Regroupé sous 'television' (image/son, poste durable le plus proche)."
+ehcvm_conso,"Appareils électro-ménagers: frigo, climatiseurs, réchaud, four, cuisinière, lave-linge, chauffe-eau, fer à repasser,",Achat,1031,refrigerateur/Congel,agrege,"Regroupé sous 'refrigerateur/Congel' (électroménager, poste durable générique le plus proche)."
+ehcvm_conso,Armoires et autres meubles,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Articles de sport et de détente: ballon, jeu ludo, poids (pétanque), jeu de carte, jouets pour enfants, jeux vidéo, petits instruments de musique, etc",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Aspirateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Aubergine,",Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,"Aubergine,",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,"Aubergine,",Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,"Aut. (soutien, repet.) post-secondaire",Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (soutien scolaire, niveau post-secondaire)."
+ehcvm_conso,"Aut. (soutien, repet.) primaire",Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (soutien scolaire, niveau primaire)."
+ehcvm_conso,"Aut. (soutien, repet.) préscolaire",Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (soutien scolaire, niveau préscolaire)."
+ehcvm_conso,"Aut. (soutien, repet.) secondaire 1",Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (soutien scolaire, niveau secondaire 1)."
+ehcvm_conso,"Aut. (soutien, repet.) secondaire 2",Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (soutien scolaire, niveau secondaire 2)."
+ehcvm_conso,"Aut. (soutien, repet.) supérieur",Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (soutien scolaire, niveau supérieur)."
+ehcvm_conso,Aut. matériel post-secondaire,Achat,2,Livres 09/10,agrege,"Regroupé sous 'Livres 09/10' (fournitures diverses, niveau post-secondaire)."
+ehcvm_conso,Aut. matériel primaire,Achat,2,Livres 09/10,agrege,"Regroupé sous 'Livres 09/10' (fournitures diverses, niveau primaire)."
+ehcvm_conso,Aut. matériel préscolaire,Achat,2,Livres 09/10,agrege,"Regroupé sous 'Livres 09/10' (fournitures diverses, niveau préscolaire)."
+ehcvm_conso,Aut. matériel secondaire 1,Achat,2,Livres 09/10,agrege,"Regroupé sous 'Livres 09/10' (fournitures diverses, niveau secondaire 1)."
+ehcvm_conso,Aut. matériel secondaire 2,Achat,2,Livres 09/10,agrege,"Regroupé sous 'Livres 09/10' (fournitures diverses, niveau secondaire 2)."
+ehcvm_conso,Aut. matériel supérieur,Achat,2,Livres 09/10,agrege,"Regroupé sous 'Livres 09/10' (fournitures diverses, niveau supérieur)."
+ehcvm_conso,"Autre Poisson frais (dorade, youfouf, rouget, siket [capitaine], thiarumbekh [mollette], …..)",Achat,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,"Autre Poisson frais (dorade, youfouf, rouget, siket [capitaine], thiarumbekh [mollette], …..)",Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,"Autre Poisson frais (dorade, youfouf, rouget, siket [capitaine], thiarumbekh [mollette], …..)",Don,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,"Autre Poisson fumé (yaboye ou obo fumé, …)",Achat,73,Poissons fumes,exact,Correspondance directe 'Poissons fumes'.
+ehcvm_conso,"Autre Poisson fumé (yaboye ou obo fumé, …)",Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 73 Poissons fumes."
+ehcvm_conso,"Autre Poisson fumé (yaboye ou obo fumé, …)",Don,73,Poissons fumes,exact,Correspondance directe 'Poissons fumes'.
+ehcvm_conso,Autre volaille sur pied,Achat,79,Volaille,agrege,Regroupé sous 'Volaille'.
+ehcvm_conso,Autre volaille sur pied,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 79 Volaille."
+ehcvm_conso,Autre volaille sur pied,Don,79,Volaille,agrege,Regroupé sous 'Volaille'.
+ehcvm_conso,"Autres agrumes (mandarine, pamplemousse, etc.)",Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,"Autres agrumes (mandarine, pamplemousse, etc.)",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,"Autres agrumes (mandarine, pamplemousse, etc.)",Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Autres céréales,Achat,50,S/prod. mil/mais/sorgho,agrege,Regroupé sous 'S/prod. mil/mais/sorgho' (poste résiduel céréales de l'oracle).
+ehcvm_conso,Autres céréales,Don,50,S/prod. mil/mais/sorgho,agrege,Regroupé sous 'S/prod. mil/mais/sorgho' (poste résiduel céréales de l'oracle).
+ehcvm_conso,"Autres effets personnels: valise, sac de voyage, sac à main, perruques, chapeau, lunettes solaires, parapluies, parasol, canne, porte-monnaie,portefeuille, articles pour fumeurs  articles pour bébé , articles funéraires",Achat,,,sans_equivalent,Pas de poste effets personnels divers dans l'oracle.
+ehcvm_conso,Autres farines de céréales,Achat,50,S/prod. mil/mais/sorgho,agrege,Regroupé sous 'S/prod. mil/mais/sorgho'.
+ehcvm_conso,Autres farines de céréales,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 50 S/prod. mil/mais/sorgho."
+ehcvm_conso,Autres farines de céréales,Don,50,S/prod. mil/mais/sorgho,agrege,Regroupé sous 'S/prod. mil/mais/sorgho'.
+ehcvm_conso,"Autres fruits (tamarin noir, liane sauvage, raisin, fraise, pomme sauvage, etc.)",Achat,69,Fruits,exact,Correspondance directe 'Fruits' (poste unique fruits de l'oracle).
+ehcvm_conso,"Autres fruits (tamarin noir, liane sauvage, raisin, fraise, pomme sauvage, etc.)",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,"Autres fruits (tamarin noir, liane sauvage, raisin, fraise, pomme sauvage, etc.)",Don,69,Fruits,exact,Correspondance directe 'Fruits' (poste unique fruits de l'oracle).
+ehcvm_conso,Autres fruits de mer,Achat,72,Poissons frais,agrege,Regroupé sous 'Poissons frais'.
+ehcvm_conso,Autres fruits de mer,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,Autres fruits de mer,Don,72,Poissons frais,agrege,Regroupé sous 'Poissons frais'.
+ehcvm_conso,"Autres huiles n.d.a. (maïs, huile palmiste, huile d'olive, huile de tournesol, huile de lait de vache etc.)",Achat,60,Autres huiles,exact,Correspondance directe 'Autres huiles'.
+ehcvm_conso,"Autres huiles n.d.a. (maïs, huile palmiste, huile d'olive, huile de tournesol, huile de lait de vache etc.)",Autoconso,202,Autoc. prod. elev.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 60 Autres huiles."
+ehcvm_conso,"Autres huiles n.d.a. (maïs, huile palmiste, huile d'olive, huile de tournesol, huile de lait de vache etc.)",Don,60,Autres huiles,exact,Correspondance directe 'Autres huiles'.
+ehcvm_conso,"Autres matériaux pour la construction ou les grosses réparations de logement: tôles, bois de charpente, planches, lattes, contre-plaqués, matériaux d'électricité,  plomberie, peinture, carreaux, tapis",Achat,127,Grosses reparation maison,agrege,Regroupé sous 'Grosses reparation maison'.
+ehcvm_conso,"Autres produits de toilettes (rasoir, coton, crème/mousse à raser etc.)",Achat,104,Hygiene/soin corporel,agrege,Regroupé sous 'Hygiene/soin corporel'.
+ehcvm_conso,Autres produits laitiers,Achat,95,Autres prod. laitiers,exact,Correspondance directe 'Autres prod. laitiers'.
+ehcvm_conso,Autres semoules de céréales,Achat,50,S/prod. mil/mais/sorgho,agrege,Regroupé sous 'S/prod. mil/mais/sorgho'.
+ehcvm_conso,Autres semoules de céréales,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 50 S/prod. mil/mais/sorgho."
+ehcvm_conso,"Autres services récréatifs: services de photographe (développement, tirage), photo d'identité, etc",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,"Autres services: annonce à la radio, dans un journal/à la télévision, pompe funèbre",Achat,,,sans_equivalent,Pas de poste service divers (annonce/pompes funèbres) dans l'oracle.
+ehcvm_conso,"Autres ustensiles de ménage: seau, bouilloire, biberon, poubelle, tasses, cafétière non électrique, théière, calebasse, louche, jarre, canari,mortier, pilon",Achat,108,Petit equip. de maison,agrege,Regroupé sous 'Petit equip. de maison'.
+ehcvm_conso,Autres viandes non-déclarées ailleurs,Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Autres viandes non-déclarées ailleurs,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 76 Autres viandes."
+ehcvm_conso,Autres viandes non-déclarées ailleurs,Don,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Avocats,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Avocats,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Banane douce,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Banane douce,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Banane douce,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Batterie pour plaque solaire et autre équipement/matériel pour installation solaire,Achat,1037,panneau solaire,agrege,Regroupé sous 'panneau solaire'.
+ehcvm_conso,"Beignets, galettes",Achat,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits' (pâtisserie locale).
+ehcvm_conso,"Beignets, galettes",Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 91 Gateaux/biscuits."
+ehcvm_conso,"Beignets, galettes",Don,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits' (pâtisserie locale).
+ehcvm_conso,Beurre,Achat,,,sans_equivalent,Pas de poste beurre (matière grasse animale) dans l'oracle.
+ehcvm_conso,Beurre,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : sans."
+ehcvm_conso,Beurre,Don,,,sans_equivalent,Pas de poste beurre (matière grasse animale) dans l'oracle.
+ehcvm_conso,Beurre de karité,Achat,,,sans_equivalent,Pas de poste beurre de karité dans l'oracle.
+ehcvm_conso,Beurre de karité,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : sans."
+ehcvm_conso,Beurre de karité,Don,,,sans_equivalent,Pas de poste beurre de karité dans l'oracle.
+ehcvm_conso,Bicyclette/Vélo de course,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Bilan santé,Achat,35,Examens med. men.,agrege,Regroupé sous 'Examens med. men.'.
+ehcvm_conso,"Billet de loterie nationale, billet de PMU et tout autre pari sportif",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Biscuits,Achat,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits'.
+ehcvm_conso,Biscuits,Don,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits'.
+ehcvm_conso,Bières industrielles,Achat,88,Boissons alcoolisees,agrege,Regroupé sous 'Boissons alcoolisees'.
+ehcvm_conso,Bières industrielles,Don,88,Boissons alcoolisees,agrege,Regroupé sous 'Boissons alcoolisees'.
+ehcvm_conso,Blé,Achat,,,sans_equivalent,"Pas de poste 'blé en grain' dans l'oracle (seulement farines/semoules, voir ci-dessous)."
+ehcvm_conso,Blé,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : sans."
+ehcvm_conso,Blé,Don,,,sans_equivalent,"Pas de poste 'blé en grain' dans l'oracle (seulement farines/semoules, voir ci-dessous)."
+ehcvm_conso,Bois de chauffe acheté,Achat,100,Bois,exact,Correspondance directe 'Bois'.
+ehcvm_conso,Bois de chauffe ramassé (estimer la valeur),Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 100 Bois."
+ehcvm_conso,Boisson alcoolisée hors ménage,Achat,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Boisson alcoolisée hors ménage,Don,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Boisson funérailles/autres,Achat,121,Ceremonies,agrege,Regroupé sous 'Ceremonies'.
+ehcvm_conso,Boisson fêtes,Achat,122,Fetes,agrege,Regroupé sous 'Fetes'.
+ehcvm_conso,Boisson mariage/baptême/comm.,Achat,121,Ceremonies,agrege,Regroupé sous 'Ceremonies'.
+ehcvm_conso,Boisson non alcoolisée hors ménage,Achat,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Boisson non alcoolisée hors ménage,Don,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Boissons chaudes hors ménage,Achat,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Boissons chaudes hors ménage,Don,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Bonbonne de gaz,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Boucle d'oreilles, colliers, bracelets, bijoux, autres articles de bijouterie et joaillerie n.d.a",Achat,124,Bijoux,exact,Correspondance directe 'Bijoux'.
+ehcvm_conso,Bougies,Achat,102,Bougie,exact,Correspondance directe 'Bougie'.
+ehcvm_conso,Brosse à dents,Achat,104,Hygiene/soin corporel,agrege,Regroupé sous 'Hygiene/soin corporel'.
+ehcvm_conso,"Béquil./chaises roul./prothèses, etc.",Achat,38,Materiel trait. men.,exact,Correspondance directe 'Materiel trait. men.'.
+ehcvm_conso,Camescope,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Caméra Vidéo,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Canne à sucre,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Carburant pour groupe electrogène à usage domestique,Achat,114,Carburant,agrege,Regroupé sous 'Carburant'.
+ehcvm_conso,Carburant pour motocyclette,Achat,114,Carburant,agrege,Regroupé sous 'Carburant'.
+ehcvm_conso,Carburant pour véhicule,Achat,114,Carburant,exact,Correspondance directe 'Carburant'.
+ehcvm_conso,Carotte,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Carotte,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Carotte,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Champignon frais,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Champignon frais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Champignon frais,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Charbon de bois/Charbon minéral,Achat,99,Charbon de bois,exact,Correspondance directe 'Charbon de bois'.
+ehcvm_conso,"Charcuterie (jambon, saucisson), conserves de viandes",Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,"Charcuterie (jambon, saucisson), conserves de viandes",Don,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Chaussures enfants,Achat,112,Chaussures,agrege,Regroupé sous 'Chaussures'.
+ehcvm_conso,Chaussures femmes,Achat,112,Chaussures,agrege,Regroupé sous 'Chaussures'.
+ehcvm_conso,Chaussures hommes,Achat,112,Chaussures,exact,Correspondance directe 'Chaussures'.
+ehcvm_conso,Chaîne Hi Fi,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Choux,Achat,62,Choux,exact,Correspondance directe 'Choux'.
+ehcvm_conso,Choux,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 62 Choux."
+ehcvm_conso,Choux,Don,62,Choux,exact,Correspondance directe 'Choux'.
+ehcvm_conso,"Cigarettes, Tabac",Achat,105,Cigarette-tabac,exact,Correspondance directe 'Cigarette-tabac'.
+ehcvm_conso,Circonsition,Achat,36,Soins medic. men.,agrege,Regroupé sous 'Soins medic. men.'.
+ehcvm_conso,Citrons,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Citrons,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Citrons,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Climatiseurs/Splits amovibles,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Collation hors ménage,Achat,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Collation hors ménage,Don,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Con fumé,Achat,73,Poissons fumes,agrege,"Regroupé sous 'Poissons fumes' ('con' = poisson fumé, libellé tronqué EHCVM)."
+ehcvm_conso,Con fumé,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 73 Poissons fumes."
+ehcvm_conso,Con fumé,Don,73,Poissons fumes,agrege,"Regroupé sous 'Poissons fumes' ('con' = poisson fumé, libellé tronqué EHCVM)."
+ehcvm_conso,Concombre,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Concombre,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Concombre,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Congélateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Conserves de poisson,Achat,,,sans_equivalent,Pas de poste conserve de poisson dans l'oracle.
+ehcvm_conso,Conserves de poisson,Don,,,sans_equivalent,Pas de poste conserve de poisson dans l'oracle.
+ehcvm_conso,Consultation dentiste,Achat,32,Consultation menage,agrege,Regroupé sous 'Consultation menage'.
+ehcvm_conso,Consultation generaliste,Achat,32,Consultation menage,exact,Correspondance directe 'Consultation menage'.
+ehcvm_conso,Consultation guerisseur,Achat,32,Consultation menage,agrege,Regroupé sous 'Consultation menage'.
+ehcvm_conso,Consultation specialiste,Achat,32,Consultation menage,agrege,Regroupé sous 'Consultation menage'.
+ehcvm_conso,Contraceptifs,Achat,33,Medicaments/Pharm. men,agrege,Regroupé sous 'Medicaments/Pharm. men'.
+ehcvm_conso,Cotisations post-secondaire,Achat,1,Insc./scolarite 09/10,agrege,"Regroupé sous 'Insc./scolarite 09/10' (cotisations, niveau post-secondaire)."
+ehcvm_conso,Cotisations primaire,Achat,1,Insc./scolarite 09/10,agrege,"Regroupé sous 'Insc./scolarite 09/10' (cotisations, niveau primaire)."
+ehcvm_conso,Cotisations préscolaire,Achat,1,Insc./scolarite 09/10,agrege,"Regroupé sous 'Insc./scolarite 09/10' (cotisations, niveau préscolaire)."
+ehcvm_conso,Cotisations secondaire 1,Achat,1,Insc./scolarite 09/10,agrege,"Regroupé sous 'Insc./scolarite 09/10' (cotisations, niveau secondaire 1)."
+ehcvm_conso,Cotisations secondaire 2,Achat,1,Insc./scolarite 09/10,agrege,"Regroupé sous 'Insc./scolarite 09/10' (cotisations, niveau secondaire 2)."
+ehcvm_conso,Cotisations supérieur,Achat,1,Insc./scolarite 09/10,agrege,"Regroupé sous 'Insc./scolarite 09/10' (cotisations, niveau supérieur)."
+ehcvm_conso,Courge/Courgette,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Courge/Courgette,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Courge/Courgette,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Crabes,Achat,72,Poissons frais,agrege,Regroupé sous 'Poissons frais' (fruits de mer frais).
+ehcvm_conso,Crabes,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,Crabes,Don,72,Poissons frais,agrege,Regroupé sous 'Poissons frais' (fruits de mer frais).
+ehcvm_conso,Crevettes fraiches,Achat,72,Poissons frais,agrege,Regroupé sous 'Poissons frais'.
+ehcvm_conso,Crevettes fraiches,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,Crevettes fraiches,Don,72,Poissons frais,agrege,Regroupé sous 'Poissons frais'.
+ehcvm_conso,Crevettes séchées,Achat,74,Poissons seches,agrege,Regroupé sous 'Poissons seches'.
+ehcvm_conso,Crevettes séchées,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 74 Poissons seches."
+ehcvm_conso,Crevettes séchées,Don,74,Poissons seches,agrege,Regroupé sous 'Poissons seches'.
+ehcvm_conso,Croissants,Achat,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits' (viennoiserie).
+ehcvm_conso,Croissants,Don,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits' (viennoiserie).
+ehcvm_conso,Cuisinière à gaz ou électrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Cyclomoteur/Vélomoteur, motocyclette",Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Céréales de petit déjeuner,Achat,,,sans_equivalent,Pas de poste céréales petit-déjeuner dans l'oracle.
+ehcvm_conso,Céréales de petit déjeuner,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : sans."
+ehcvm_conso,Céréales de petit déjeuner,Don,,,sans_equivalent,Pas de poste céréales petit-déjeuner dans l'oracle.
+ehcvm_conso,Dattes,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Dattes,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Dattes,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,"Droit d'entrée (achat d'un ticket) pour cinéma, concert, pièce de théâtre, musée, expositions, etc",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Droit d'entrée (achat d'un ticket) à des manifestations sportives,Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Déjeuner hors menage,Achat,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Déjeuner hors menage,Don,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Dîner hors ménage,Achat,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Dîner hors ménage,Don,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Eau aupres revendeur,Achat,130,Eau chez voisin,proche,"Rattaché à 'Eau chez voisin' (eau non robinet, achetée hors facture)."
+ehcvm_conso,Escargots,Achat,72,Poissons frais,incertain,Rattaché par défaut à 'Poissons frais' (fruit de mer/produit aquatique) faute de poste dédié ; à vérifier.
+ehcvm_conso,Escargots,Autoconso,203,Autoc. prod. peche,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,Escargots,Don,72,Poissons frais,incertain,Rattaché par défaut à 'Poissons frais' (fruit de mer/produit aquatique) faute de poste dédié ; à vérifier.
+ehcvm_conso,Examens medicaux hors hosp.,Achat,35,Examens med. men.,exact,Correspondance directe 'Examens med. men.'.
+ehcvm_conso,Facture abonnement cable,Achat,141,Cable facture,exact,Correspondance directe 'Cable facture'.
+ehcvm_conso,Facture eau courante,Achat,129,Eau sur facture,exact,Correspondance directe 'Eau sur facture'.
+ehcvm_conso,Facture electricite,Achat,133,Electricite facture,exact,Correspondance directe 'Electricite facture'.
+ehcvm_conso,Facture internet,Achat,140,Internet facture,exact,Correspondance directe 'Internet facture'.
+ehcvm_conso,Facture telephone fixe,Achat,,,sans_equivalent,Pas de poste téléphone fixe/facture dans l'oracle (seuls internet/câble/loyer/eau/électricité ont un poste 'facture').
+ehcvm_conso,Farine de blé local ou importé,Achat,,,sans_equivalent,Pas de poste farine de blé dans l'oracle.
+ehcvm_conso,Farine de blé local ou importé,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : sans."
+ehcvm_conso,Farine de blé local ou importé,Don,,,sans_equivalent,Pas de poste farine de blé dans l'oracle.
+ehcvm_conso,Farine de maïs,Achat,50,S/prod. mil/mais/sorgho,agrege,"Regroupé sous 'S/prod. mil/mais/sorgho' (sous-produits céréaliers, pas de poste farine de maïs dédié)."
+ehcvm_conso,Farine de maïs,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 50 S/prod. mil/mais/sorgho."
+ehcvm_conso,Farine de maïs,Don,50,S/prod. mil/mais/sorgho,agrege,"Regroupé sous 'S/prod. mil/mais/sorgho' (sous-produits céréaliers, pas de poste farine de maïs dédié)."
+ehcvm_conso,Farine de mil,Achat,50,S/prod. mil/mais/sorgho,agrege,Idem -> sous-produits céréaliers.
+ehcvm_conso,Farine de mil,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 50 S/prod. mil/mais/sorgho."
+ehcvm_conso,Farine de mil,Don,50,S/prod. mil/mais/sorgho,agrege,Idem -> sous-produits céréaliers.
+ehcvm_conso,Fer à repasser à charbon,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Fer à repasser électrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Fonio,Achat,49,Fonio,exact,Correspondance directe 'Fonio'.
+ehcvm_conso,Fonio,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 49 Fonio."
+ehcvm_conso,Fonio,Don,49,Fonio,exact,Correspondance directe 'Fonio'.
+ehcvm_conso,"Formation professionnelle (en particulier directement auprès des ateliers, maîtres,",Achat,,,sans_equivalent,Pas de poste formation professionnelle adulte dans l'oracle (seuls postes scolaires par niveau).
+ehcvm_conso,Four à micro-onde ou électrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Foyers améliorés,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Frais accouchement,Achat,34,Hospitalisation men.,agrege,Regroupé sous 'Hospitalisation men.'.
+ehcvm_conso,Frais cantine post-secondaire,Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (cantine, niveau post-secondaire)."
+ehcvm_conso,Frais cantine primaire,Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (cantine, niveau primaire)."
+ehcvm_conso,Frais cantine préscolaire,Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (cantine, niveau préscolaire)."
+ehcvm_conso,Frais cantine secondaire 1,Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (cantine, niveau secondaire 1)."
+ehcvm_conso,Frais cantine secondaire 2,Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (cantine, niveau secondaire 2)."
+ehcvm_conso,Frais cantine supérieur,Achat,5,Autre education 09/10,agrege,"Regroupé sous 'Autre education 09/10' (cantine, niveau supérieur)."
+ehcvm_conso,Frais d'abonnement au réseau de distribution d'eau,Achat,129,Eau sur facture,agrege,Regroupé sous 'Eau sur facture'.
+ehcvm_conso,Frais d'abonnement au réseau de distribution d'électricité,Achat,133,Electricite facture,agrege,Regroupé sous 'Electricite facture'.
+ehcvm_conso,Frais d'acquisition d'un terrain ou d'un logement,Achat,120,Const. logement/Terrain,exact,Correspondance directe 'Const. logement/Terrain'.
+ehcvm_conso,"Frais d'assurance d'un moyen de transport individuel (auto, moto, etc.), assurance de voyage",Achat,,,sans_equivalent,Pas de poste assurance dans l'oracle.
+ehcvm_conso,Frais d'assurance d'une maison ou tout autre bien qu'un moyen de transport,Achat,,,sans_equivalent,Pas de poste assurance dans l'oracle.
+ehcvm_conso,Frais d'assurance maladie,Achat,,,sans_equivalent,Pas de poste assurance dans l'oracle.
+ehcvm_conso,Frais d'assurance vie,Achat,,,sans_equivalent,Pas de poste assurance dans l'oracle.
+ehcvm_conso,"Frais d'entretien et de réparation de chaussures: cirage, ressemelage, etc",Achat,112,Chaussures,agrege,Regroupé sous 'Chaussures'.
+ehcvm_conso,Frais d'envoi de fax,Achat,,,sans_equivalent,Pas de poste fax dans l'oracle.
+ehcvm_conso,Frais d'études et d'architecte,Achat,120,Const. logement/Terrain,agrege,Regroupé sous 'Const. logement/Terrain'.
+ehcvm_conso,"Frais de blanchiment des vêtements, linge, etc. (Pressing)",Achat,97,Savon/produits entretien,agrege,Regroupé sous 'Savon/produits entretien' (service d'entretien du linge).
+ehcvm_conso,"Frais de coiffure homme et femme (salon, tressage, mèches, coupe, etc.), manucure, pédicure",Achat,104,Hygiene/soin corporel,exact,Correspondance directe 'Hygiene/soin corporel'.
+ehcvm_conso,Frais de communication téléphonique dans une cabine/ télécentre,Achat,,,sans_equivalent,Pas de poste cabine téléphonique dans l'oracle (recharge mobile couverte à part).
+ehcvm_conso,Frais de confection et de réparation de vêtements enfants,Achat,111,Confection,agrege,Regroupé sous 'Confection'.
+ehcvm_conso,"Frais de confection et de réparation de vêtements femme: robe, pantalon, jupe, ensemble, réparation, location, etc",Achat,111,Confection,agrege,Regroupé sous 'Confection'.
+ehcvm_conso,"Frais de confection et de réparation de vêtements homme: ensemble, pantalon, chemise, réparation, location vêtemen",Achat,111,Confection,exact,Correspondance directe 'Confection'.
+ehcvm_conso,Frais de connexion au réseau de distribution d'eau,Achat,,,sans_equivalent,Pas de poste frais de connexion (investissement ponctuel) dans l'oracle.
+ehcvm_conso,Frais de connexion au réseau de distribution d'électricité,Achat,,,sans_equivalent,"Idem, pas de poste frais de connexion."
+ehcvm_conso,Frais de cours particuliers pour adultes (alphabétisation) et personnes non scolarisées,Achat,,,sans_equivalent,"Idem, pas de poste alphabétisation adulte."
+ehcvm_conso,Frais de déménagement,Achat,,,sans_equivalent,Pas de poste déménagement dans l'oracle.
+ehcvm_conso,"Frais de légalisation (confection) de documents administratifs (actes d'Etat-civil,diplômes)",Achat,,,sans_equivalent,Pas de poste frais administratifs dans l'oracle.
+ehcvm_conso,Frais de mouture des céréales,Achat,118,Frais mouture cereales,exact,Correspondance directe 'Frais mouture cereales'.
+ehcvm_conso,Frais de parking,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Frais de photocopies de document,Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Frais de pélérinage,Achat,,,sans_equivalent,Pas de poste pèlerinage dans l'oracle.
+ehcvm_conso,Frais de ramassage des ordures ménagères,Achat,137,Depense ordures,exact,Correspondance directe 'Depense ordures'.
+ehcvm_conso,"Frais de timbre postaux, d'expédition de mandat, etc",Achat,,,sans_equivalent,Pas de poste poste/mandat dans l'oracle.
+ehcvm_conso,"Frais de visa, taxes d'aéroport",Achat,,,sans_equivalent,Pas de poste visa/taxe aéroport dans l'oracle.
+ehcvm_conso,Frais insc./scol. post-secondaire,Achat,1,Insc./scolarite 09/10,agrege,Regroupé sous 'Insc./scolarite 09/10' (niveau post-secondaire).
+ehcvm_conso,Frais insc./scol. primaire,Achat,1,Insc./scolarite 09/10,agrege,Regroupé sous 'Insc./scolarite 09/10' (niveau primaire).
+ehcvm_conso,Frais insc./scol. préscolaire,Achat,1,Insc./scolarite 09/10,agrege,Regroupé sous 'Insc./scolarite 09/10' (niveau préscolaire).
+ehcvm_conso,Frais insc./scol. secondaire 1,Achat,1,Insc./scolarite 09/10,agrege,Regroupé sous 'Insc./scolarite 09/10' (niveau secondaire 1).
+ehcvm_conso,Frais insc./scol. secondaire 2,Achat,1,Insc./scolarite 09/10,agrege,Regroupé sous 'Insc./scolarite 09/10' (niveau secondaire 2).
+ehcvm_conso,Frais insc./scol. supérieur,Achat,1,Insc./scolarite 09/10,agrege,Regroupé sous 'Insc./scolarite 09/10' (niveau supérieur).
+ehcvm_conso,"Frais pour creuser ee, menuiseriet aménager un puits ou pour construire un forage",Achat,120,Const. logement/Terrain,incertain,"Rattaché à 'Const. logement/Terrain' (investissement logement) ; libellé source corrompu, à vérifier."
+ehcvm_conso,Frais transport post-secondaire,Achat,3,Transp. scolaire 09/10,agrege,Regroupé sous 'Transp. scolaire 09/10' (niveau post-secondaire).
+ehcvm_conso,Frais transport primaire,Achat,3,Transp. scolaire 09/10,agrege,Regroupé sous 'Transp. scolaire 09/10' (niveau primaire).
+ehcvm_conso,Frais transport préscolaire,Achat,3,Transp. scolaire 09/10,agrege,Regroupé sous 'Transp. scolaire 09/10' (niveau préscolaire).
+ehcvm_conso,Frais transport secondaire 1,Achat,3,Transp. scolaire 09/10,agrege,Regroupé sous 'Transp. scolaire 09/10' (niveau secondaire 1).
+ehcvm_conso,Frais transport secondaire 2,Achat,3,Transp. scolaire 09/10,agrege,Regroupé sous 'Transp. scolaire 09/10' (niveau secondaire 2).
+ehcvm_conso,Frais transport supérieur,Achat,3,Transp. scolaire 09/10,agrege,Regroupé sous 'Transp. scolaire 09/10' (niveau supérieur).
+ehcvm_conso,Frais verres correcteurs/monture,Achat,37,Lunettes/proth. men.,exact,Correspondance directe 'Lunettes/proth. men.'.
+ehcvm_conso,Fromage,Achat,95,Autres prod. laitiers,agrege,Regroupé sous 'Autres prod. laitiers'.
+ehcvm_conso,Fromage,Don,95,Autres prod. laitiers,agrege,Regroupé sous 'Autres prod. laitiers'.
+ehcvm_conso,Fruit de baobab (bouye),Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Fruit de baobab (bouye),Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Fruit de baobab (bouye),Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Gaz domestique,Achat,98,Gaz,exact,Correspondance directe 'Gaz'.
+ehcvm_conso,Gel hydro-alcoolique,Achat,,,sans_equivalent,"Idem, produit Covid-19 absent de l'oracle."
+ehcvm_conso,Gibiers,Achat,78,Aut. animaux sur pied,agrege,Regroupé sous 'Aut. animaux sur pied'.
+ehcvm_conso,Gibiers,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 78 Aut. animaux sur pied."
+ehcvm_conso,Gombo frais,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Gombo frais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Gombo frais,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Gombo sec,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Gombo sec,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Gombo sec,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Goyave,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Goyave,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Goyave,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Groupe électrogène,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Guitare,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Gâteaux,Achat,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits'.
+ehcvm_conso,Gâteaux,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 91 Gateaux/biscuits."
+ehcvm_conso,Gâteaux,Don,91,Gateaux/biscuits,agrege,Regroupé sous 'Gateaux/biscuits'.
+ehcvm_conso,Habits/chauss. fêtes,Achat,121,Ceremonies,incertain,Rattaché à 'Ceremonies' (habillement de cérémonie) plutôt qu'à 'Vetements' courant ; à vérifier.
+ehcvm_conso,Habits/chaussures funér./autres,Achat,121,Ceremonies,agrege,Regroupé sous 'Ceremonies'.
+ehcvm_conso,Habits/chaussures mar./bapt./comm.,Achat,121,Ceremonies,agrege,Regroupé sous 'Ceremonies'.
+ehcvm_conso,Haricot vert,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Haricot vert,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Haricot vert,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Hospitalisation,Achat,34,Hospitalisation men.,exact,Correspondance directe 'Hospitalisation men.'.
+ehcvm_conso,Huilde de karité,Achat,60,Autres huiles,agrege,Regroupé sous 'Autres huiles' (coquille 'Huilde' = huile de karité).
+ehcvm_conso,Huile d'arachide 'Segal',Achat,59,Huiles arachide,agrege,Regroupé sous 'Huiles arachide'.
+ehcvm_conso,Huile d'arachide 'Segal',Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 59 Huiles arachide."
+ehcvm_conso,Huile d'arachide 'Segal',Don,59,Huiles arachide,agrege,Regroupé sous 'Huiles arachide'.
+ehcvm_conso,Huile d'arachide raffinée,Achat,59,Huiles arachide,exact,Correspondance directe 'Huiles arachide'.
+ehcvm_conso,Huile d'arachide raffinée,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 59 Huiles arachide."
+ehcvm_conso,Huile d'arachide raffinée,Don,59,Huiles arachide,exact,Correspondance directe 'Huiles arachide'.
+ehcvm_conso,Huile de coton,Achat,58,Huiles vegetales,agrege,Regroupé sous 'Huiles vegetales'.
+ehcvm_conso,Huile de palme raffinée,Achat,57,Huiles de palme,agrege,Regroupé sous 'Huiles de palme'.
+ehcvm_conso,Huile de palme raffinée,Don,57,Huiles de palme,agrege,Regroupé sous 'Huiles de palme'.
+ehcvm_conso,Huile de palme rouge,Achat,57,Huiles de palme,exact,Correspondance directe 'Huiles de palme'.
+ehcvm_conso,Huile de palme rouge,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 57 Huiles de palme."
+ehcvm_conso,Huile de palme rouge,Don,57,Huiles de palme,exact,Correspondance directe 'Huiles de palme'.
+ehcvm_conso,Huile de soja,Achat,58,Huiles vegetales,agrege,Regroupé sous 'Huiles vegetales'.
+ehcvm_conso,Huile de soja,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 58 Huiles vegetales."
+ehcvm_conso,Huile de soja,Don,58,Huiles vegetales,agrege,Regroupé sous 'Huiles vegetales'.
+ehcvm_conso,Imprimante/Fax,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Insecticide, tortillon anti-moustique",Achat,97,Savon/produits entretien,agrege,Regroupé sous 'Savon/produits entretien' (produit d'entretien/hygiène du logement).
+ehcvm_conso,Journaux,Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,"Lait caillé, yaourt",Achat,92,Lait caille en vrac,exact,Correspondance directe 'Lait caille en vrac'.
+ehcvm_conso,"Lait caillé, yaourt",Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 92 Lait caille en vrac."
+ehcvm_conso,"Lait caillé, yaourt",Don,92,Lait caille en vrac,exact,Correspondance directe 'Lait caille en vrac'.
+ehcvm_conso,Lait concentré non-sucré,Achat,94,Lait (concentre ou frais),agrege,Regroupé sous 'Lait (concentre ou frais)'.
+ehcvm_conso,Lait concentré non-sucré,Don,94,Lait (concentre ou frais),agrege,Regroupé sous 'Lait (concentre ou frais)'.
+ehcvm_conso,Lait concentré sucré,Achat,94,Lait (concentre ou frais),agrege,Regroupé sous 'Lait (concentre ou frais)'.
+ehcvm_conso,Lait concentré sucré,Don,94,Lait (concentre ou frais),agrege,Regroupé sous 'Lait (concentre ou frais)'.
+ehcvm_conso,Lait en poudre,Achat,93,Lait poudre en vrac,exact,Correspondance directe 'Lait poudre en vrac'.
+ehcvm_conso,Lait en poudre,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 93 Lait poudre en vrac."
+ehcvm_conso,Lait en poudre,Don,93,Lait poudre en vrac,exact,Correspondance directe 'Lait poudre en vrac'.
+ehcvm_conso,Lait et farines pour bébé,Achat,95,Autres prod. laitiers,agrege,Regroupé sous 'Autres prod. laitiers'.
+ehcvm_conso,Lait et farines pour bébé,Don,95,Autres prod. laitiers,agrege,Regroupé sous 'Autres prod. laitiers'.
+ehcvm_conso,"Lait frais industriel (Bridel, Vitalait, etc.)",Achat,94,Lait (concentre ou frais),exact,Correspondance directe 'Lait (concentre ou frais)'.
+ehcvm_conso,"Lait frais industriel (Bridel, Vitalait, etc.)",Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 94 Lait (concentre ou frais)."
+ehcvm_conso,"Lait frais industriel (Bridel, Vitalait, etc.)",Don,94,Lait (concentre ou frais),exact,Correspondance directe 'Lait (concentre ou frais)'.
+ehcvm_conso,Lait frais non industriel (méwou rate non fermenté),Achat,94,Lait (concentre ou frais),proche,"Rattaché à 'Lait (concentre ou frais)' (lait frais, non industriel)."
+ehcvm_conso,Lait frais non industriel (méwou rate non fermenté),Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 94 Lait (concentre ou frais)."
+ehcvm_conso,Lait frais non industriel (méwou rate non fermenté),Don,94,Lait (concentre ou frais),proche,"Rattaché à 'Lait (concentre ou frais)' (lait frais, non industriel)."
+ehcvm_conso,"Lait, lotion de toilette corporelle (glycérine, vaseline, etc.), produits de maquillage",Achat,113,Produits cosmetiques,exact,Correspondance directe 'Produits cosmetiques'.
+ehcvm_conso,"Lampes électriques, lampes tempêtes, torches",Achat,1036,lampe torche,agrege,Regroupé sous 'lampe torche'.
+ehcvm_conso,Lavage de véhicules,Achat,115,Aut. dep. entret. vehicules,agrege,Regroupé sous 'Aut. dep. entret. vehicules'.
+ehcvm_conso,"Lave-linge, sèche linge",Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Linge de maison et articles associés (serviettes de bain, drap, couverture, couvre-lit, oreillers, moustiquaire, nattes, tapis, rideaux, éventail",Achat,1012,tapis,agrege,"Regroupé sous 'tapis' (linge/literie, poste durable le plus proche)."
+ehcvm_conso,Lit,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Lit, matelas, armoire et autres meubles de chambre à coucher",Achat,1056,chambre coucher,agrege,Regroupé sous 'chambre coucher' (poste durable chambre).
+ehcvm_conso,"Livres non scolaires, bande dessinée",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Livres/cahiers post-secondaire,Achat,2,Livres 09/10,agrege,Regroupé sous 'Livres 09/10' (niveau post-secondaire).
+ehcvm_conso,Livres/cahiers primaire,Achat,2,Livres 09/10,agrege,Regroupé sous 'Livres 09/10' (niveau primaire).
+ehcvm_conso,Livres/cahiers préscolaire,Achat,2,Livres 09/10,agrege,Regroupé sous 'Livres 09/10' (niveau préscolaire).
+ehcvm_conso,Livres/cahiers secondaire 1,Achat,2,Livres 09/10,agrege,Regroupé sous 'Livres 09/10' (niveau secondaire 1).
+ehcvm_conso,Livres/cahiers secondaire 2,Achat,2,Livres 09/10,agrege,Regroupé sous 'Livres 09/10' (niveau secondaire 2).
+ehcvm_conso,Livres/cahiers supérieur,Achat,2,Livres 09/10,agrege,Regroupé sous 'Livres 09/10' (niveau supérieur).
+ehcvm_conso,"Location d'un véhicule pour usage personnel: voiture, moto/vélo, etc",Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Location salle/chaise funér./autres,Achat,121,Ceremonies,agrege,Regroupé sous 'Ceremonies'.
+ehcvm_conso,Location salle/chaise fêtes,Achat,122,Fetes,agrege,Regroupé sous 'Fetes'.
+ehcvm_conso,Location salle/chaise mar./bapt./comm.,Achat,121,Ceremonies,agrege,Regroupé sous 'Ceremonies'.
+ehcvm_conso,Loyer maison,Achat,101,Loyer,exact,Correspondance directe 'Loyer'.
+ehcvm_conso,Loyer maison,Loyer imputee,143,Loyer impute,exact,"Loyer imputé -> poste 143 'Loyer impute' de la nomenclature SEN (présent dans l'oracle TaxIneq SEN, 7,6 % de la dépense non pondérée) ; diffère de la CIV dont la nomenclature ENV n'a pas ce poste."
+ehcvm_conso,Lubrifiants (huile moteur; huile de frein; liquide batterie (acide); graisses; autres lubrifiants n.d.a.),Achat,115,Aut. dep. entret. vehicules,agrege,Regroupé sous 'Aut. dep. entret. vehicules'.
+ehcvm_conso,Magnétoscope/CD/DVD,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Main-d'oeuvre et services d'entretien et de réparation courante du logement  (vidange fosse septique,main d'œuvre pour l'entretien du logement",Achat,117,Rep/entret./modif. logement,agrege,Regroupé sous 'Rep/entret./modif. logement'.
+ehcvm_conso,"Main-d'oeuvre pour la construction et les grosses réparation de logement (maçonnerie, toiture et charpente, électricité, plomberi",Achat,127,Grosses reparation maison,agrege,Regroupé sous 'Grosses reparation maison'.
+ehcvm_conso,Mangue,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Mangue,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Mangue,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Masque facial jetable  contre le COVID-19,Achat,,,sans_equivalent,"Produit lié à la pandémie de Covid-19, absent de l'oracle ESPS 2011 (antérieur à la pandémie)."
+ehcvm_conso,Masque facial lavable contre le COVID-19,Achat,,,sans_equivalent,"Idem, produit Covid-19 absent de l'oracle."
+ehcvm_conso,Matelas simple,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Matériaux de maçonnerie pour la construction ou les grosses réparations de logement: ciment, briques, fer à béton, sable, gravier, parpaings,",Achat,127,Grosses reparation maison,exact,Correspondance directe 'Grosses reparation maison'.
+ehcvm_conso,Matériel pour l'entretien et les petites réparations du logement,Achat,117,Rep/entret./modif. logement,exact,Correspondance directe 'Rep/entret./modif. logement'.
+ehcvm_conso,Maïs en grain,Achat,48,Mais,agrege,Regroupé sous 'Mais'.
+ehcvm_conso,Maïs en grain,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 48 Mais."
+ehcvm_conso,Maïs en grain,Don,48,Mais,agrege,Regroupé sous 'Mais'.
+ehcvm_conso,Maïs en épi,Achat,48,Mais,agrege,Regroupé sous 'Mais' (oracle ne distingue pas épi/grain).
+ehcvm_conso,Maïs en épi,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 48 Mais."
+ehcvm_conso,Maïs en épi,Don,48,Mais,agrege,Regroupé sous 'Mais' (oracle ne distingue pas épi/grain).
+ehcvm_conso,Medic. modernes privé hors hosp.,Achat,33,Medicaments/Pharm. men,agrege,Regroupé sous 'Medicaments/Pharm. men'.
+ehcvm_conso,Medic. modernes public hors hosp.,Achat,33,Medicaments/Pharm. men,agrege,Regroupé sous 'Medicaments/Pharm. men'.
+ehcvm_conso,Medic. tradi. hors hosp.,Achat,33,Medicaments/Pharm. men,agrege,Regroupé sous 'Medicaments/Pharm. men'.
+ehcvm_conso,Melon,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Melon,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Melon,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,"Meubles de salon et de salle à manger (fauteuils, table, chaises, armoires, etc.)",Achat,1006,table,agrege,"Regroupé sous 'table' (mobilier salon/salle à manger, durable ; cf. s12 'Salon'/'Table à manger')."
+ehcvm_conso,Mil,Achat,46,Mil,exact,Correspondance directe 'Mil'.
+ehcvm_conso,Mil,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 46 Mil."
+ehcvm_conso,Mil,Don,46,Mil,exact,Correspondance directe 'Mil'.
+ehcvm_conso,Mixeur/Presse-fruits non électrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Montres, réveils",Achat,1016,montre/reveil,exact,Correspondance directe 'montre/reveil'.
+ehcvm_conso,"Médicaments achetés en pharmacie sans ordonnance: alcool, pansements, paracétamol, médicaments les affections courantes (paludisme, toux, rhume, diarrhée/disenterie, vers intestinaux, etc.)",Achat,33,Medicaments/Pharm. men,exact,Correspondance directe 'Medicaments/Pharm. men'.
+ehcvm_conso,Noix de coco,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Noix de coco,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Noix de coco,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Noix de palme,Achat,60,Autres huiles,agrege,Regroupé sous 'Autres huiles'.
+ehcvm_conso,Noix de palme,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 60 Autres huiles."
+ehcvm_conso,Noix de palme,Don,60,Autres huiles,agrege,Regroupé sous 'Autres huiles'.
+ehcvm_conso,Néré,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Néré,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Néré,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Orange,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Orange,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Orange,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Ordinateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Ordinateur, imprimante, tablette,machine à écrire, etc",Achat,1019,ordinateur,agrege,Regroupé sous 'ordinateur'.
+ehcvm_conso,"Outillage de maison: outils de bricolage (marteau, tournevis, etc.); outil de jardinage",Achat,108,Petit equip. de maison,agrege,Regroupé sous 'Petit equip. de maison'.
+ehcvm_conso,Pain moderne,Achat,89,Pain de ble,exact,Correspondance directe 'Pain de ble'.
+ehcvm_conso,Pain moderne,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 89 Pain de ble."
+ehcvm_conso,Pain moderne,Don,89,Pain de ble,exact,Correspondance directe 'Pain de ble'.
+ehcvm_conso,Pain traditionnel,Achat,90,Autres pains,proche,Rattaché à 'Autres pains' (pain traditionnel distinct du pain de blé moderne).
+ehcvm_conso,Pain traditionnel,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 90 Autres pains."
+ehcvm_conso,Pain traditionnel,Don,90,Autres pains,proche,Rattaché à 'Autres pains' (pain traditionnel distinct du pain de blé moderne).
+ehcvm_conso,Papaye,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Papaye,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Papaye,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,"Papier rame, enveloppes, articles de dessin (pinceaux, papier, peinture etc.),",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Papier toilette,Achat,104,Hygiene/soin corporel,agrege,Regroupé sous 'Hygiene/soin corporel'.
+ehcvm_conso,Parfums,Achat,113,Produits cosmetiques,agrege,Regroupé sous 'Produits cosmetiques'.
+ehcvm_conso,Pastèque,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Pastèque,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Pastèque,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Petit déjeuner hors menage,Achat,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,Petit déjeuner hors menage,Don,70,Repas hors domicile,agrege,Regroupé sous 'Repas hors domicile'.
+ehcvm_conso,"Petit matériel électronique à usage personnel: cassettes, CD/DVD, clé USB, encre pour imprimante, papier d'impression photos, pellicule photos,",Achat,108,Petit equip. de maison,agrege,Regroupé sous 'Petit equip. de maison'.
+ehcvm_conso,Piano et autre appareil de musique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Piles électriques,",Achat,1036,lampe torche,agrege,Regroupé sous 'lampe torche' (accessoire d'éclairage à piles).
+ehcvm_conso,"Pièces détachées de moyens de transport individuel: pneu, batterie, bougie, carburateur, etc",Achat,115,Aut. dep. entret. vehicules,agrege,Regroupé sous 'Aut. dep. entret. vehicules'.
+ehcvm_conso,Plaque solaire,Achat,1037,panneau solaire,exact,Correspondance directe 'panneau solaire'.
+ehcvm_conso,Poisson frais thiof/ seudeu (baracouda),Achat,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,Poisson frais thiof/ seudeu (baracouda),Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,Poisson frais thiof/ seudeu (baracouda),Don,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,Poisson frais wass,Achat,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,Poisson frais wass,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,Poisson frais wass,Don,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,Poisson frais yaboye ou obo (sardinelle),Achat,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,Poisson frais yaboye ou obo (sardinelle),Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 72 Poissons frais."
+ehcvm_conso,Poisson frais yaboye ou obo (sardinelle),Don,72,Poissons frais,exact,Correspondance directe 'Poissons frais'.
+ehcvm_conso,Poisson fumé Kethiakh (sardinelle),Achat,73,Poissons fumes,exact,Correspondance directe 'Poissons fumes'.
+ehcvm_conso,Poisson fumé Kethiakh (sardinelle),Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 73 Poissons fumes."
+ehcvm_conso,Poisson fumé Kethiakh (sardinelle),Don,73,Poissons fumes,exact,Correspondance directe 'Poissons fumes'.
+ehcvm_conso,Poisson séché,Achat,74,Poissons seches,exact,Correspondance directe 'Poissons seches'.
+ehcvm_conso,Poisson séché,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 74 Poissons seches."
+ehcvm_conso,Poisson séché,Don,74,Poissons seches,exact,Correspondance directe 'Poissons seches'.
+ehcvm_conso,Poisson séché en condiment,Achat,74,Poissons seches,agrege,Regroupé sous 'Poissons seches'.
+ehcvm_conso,Poisson séché en condiment,Autoconso,203,Autoc. prod. peche,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 74 Poissons seches."
+ehcvm_conso,Poisson séché en condiment,Don,74,Poissons seches,agrege,Regroupé sous 'Poissons seches'.
+ehcvm_conso,Poivron frais,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Poivron frais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Poivron frais,Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Pommes,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Pommes,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
+ehcvm_conso,Pommes,Don,69,Fruits,agrege,Regroupé sous 'Fruits'.
+ehcvm_conso,Poulet sur pied,Achat,79,Volaille,exact,Correspondance directe 'Volaille'.
+ehcvm_conso,Poulet sur pied,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 79 Volaille."
+ehcvm_conso,Poulet sur pied,Don,79,Volaille,exact,Correspondance directe 'Volaille'.
+ehcvm_conso,"Produits pour le jardinage (plantes et fleurs ornementales), pas pour l'agriculture",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Pâte de manioc,Achat,66,Manioc frais,agrege,Regroupé sous 'Manioc frais'.
+ehcvm_conso,Pâte de manioc,Don,66,Manioc frais,agrege,Regroupé sous 'Manioc frais'.
+ehcvm_conso,Pâte dentifrice,Achat,104,Hygiene/soin corporel,agrege,Regroupé sous 'Hygiene/soin corporel'.
+ehcvm_conso,Pâtes alimentaires,Achat,,,sans_equivalent,Pas de poste 'pâtes alimentaires' dans l'oracle (céréales transformées non listées à ce niveau).
+ehcvm_conso,Pâtes alimentaires,Don,,,sans_equivalent,Pas de poste 'pâtes alimentaires' dans l'oracle (céréales transformées non listées à ce niveau).
+ehcvm_conso,Pétrole lampant,Achat,103,Petrole,exact,Correspondance directe 'Petrole'.
+ehcvm_conso,Radio simple/Radiocassette,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Recharge telephone mobile,Achat,28,Tel. mobile orange,incertain,"Rattaché à 'Tel. mobile orange' (poste opérateur) faute de poste recharge générique ; opérateur non distingué, à vérifier (sous-estime si l'abonné n'est pas Orange)."
+ehcvm_conso,"Revues, journal ou magazine mensuel etc",Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
+ehcvm_conso,Riz importé brisé,Achat,52,Riz brise importe,exact,Correspondance directe 'Riz brise importe'.
+ehcvm_conso,Riz importé brisé,Don,52,Riz brise importe,exact,Correspondance directe 'Riz brise importe'.
+ehcvm_conso,Riz importé entier,Achat,51,Riz entier importe,exact,Correspondance directe 'Riz entier importe'.
+ehcvm_conso,Riz importé entier,Don,51,Riz entier importe,exact,Correspondance directe 'Riz entier importe'.
+ehcvm_conso,Riz local brisé,Achat,53,Riz local (paddy),proche,"Riz local (brisé) rattaché à 'Riz local (paddy)', seul poste riz local de l'oracle."
+ehcvm_conso,Riz local brisé,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 53 Riz local (paddy)."
+ehcvm_conso,Riz local brisé,Don,53,Riz local (paddy),proche,"Riz local (brisé) rattaché à 'Riz local (paddy)', seul poste riz local de l'oracle."
+ehcvm_conso,Riz local entier,Achat,53,Riz local (paddy),proche,"Riz local (entier) rattaché à 'Riz local (paddy)', seul poste riz local de l'oracle."
+ehcvm_conso,Riz local entier,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 53 Riz local (paddy)."
+ehcvm_conso,Riz local entier,Don,53,Riz local (paddy),proche,"Riz local (entier) rattaché à 'Riz local (paddy)', seul poste riz local de l'oracle."
+ehcvm_conso,Robot de cuisine électrique (Moulinex),Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Réchaud (plaque) à gaz ou électrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Réfrigérateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Réparation d'appareils électro-ménagers (fer à repasser, frigo, cuisinière, four, réchaud, climatiseur, ventilateur, chauffe-eau",Achat,115,Aut. dep. entret. vehicules,incertain,"Rattaché à 'Aut. dep. entret. vehicules' par défaut (poste 'entretien', pas de poste réparation électroménager dédié) ; à vérifier, rattachement faible."
+ehcvm_conso,"Réparation d'appareils électroniques: radio, radio-cassettes, TV, camera, lecteur CD/DVD, ordinateur,",Achat,115,Aut. dep. entret. vehicules,incertain,"Rattaché par défaut (pas de poste réparation électronique) ; à vérifier, rattachement faible."
+ehcvm_conso,"Réparation de meubles (fauteuils, chaises, lits, armoires, etc.)",Achat,117,Rep/entret./modif. logement,incertain,"Rattaché à 'Rep/entret./modif. logement' (réparation, pas achat neuf) ; à vérifier."
+ehcvm_conso,Salade (laitue),Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,Salade (laitue),Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
+ehcvm_conso,Salade (laitue),Don,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
+ehcvm_conso,"Salaire du personnel de maison (gardien, boy, chauffeur, cuisinier, etc.)",Achat,107,Domestique,exact,Correspondance directe 'Domestique'.
+ehcvm_conso,Salon (Fauteuils et table basse),Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Savon de ménage, lessive en poudre, détergents (eau de javel, etc.)",Achat,97,Savon/produits entretien,exact,Correspondance directe 'Savon/produits entretien'.
+ehcvm_conso,"Savon de toilette, shampoing",Achat,104,Hygiene/soin corporel,agrege,Regroupé sous 'Hygiene/soin corporel'.
+ehcvm_conso,"Services d'hébergement: chambres d'hôtel, etc",Achat,,,sans_equivalent,Pas de poste hébergement/hôtel dans l'oracle.
+ehcvm_conso,"Services de réparation et d'entretien (vidange, graissage, etc.) de moyens de transport personnel (voitures, motos, bicyclette, etc.)",Achat,115,Aut. dep. entret. vehicules,exact,Correspondance directe 'Aut. dep. entret. vehicules'.
+ehcvm_conso,"Serviettes hygiéniques, couches jetables pour bébé, etc",Achat,104,Hygiene/soin corporel,agrege,Regroupé sous 'Hygiene/soin corporel'.
+ehcvm_conso,Sorgho,Achat,47,Sorgho,exact,Correspondance directe 'Sorgho'.
+ehcvm_conso,Sorgho,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 47 Sorgho."
+ehcvm_conso,Sorgho,Don,47,Sorgho,exact,Correspondance directe 'Sorgho'.
+ehcvm_conso,"Sous-vêtements femme (15 ans et plus): slip, jupon, tee shirt,soutien gorge, collant, etc",Achat,109,Vetements,agrege,Regroupé sous 'Vetements'.
+ehcvm_conso,"Sous-vêtements homme (15 ans et plus): slip, chaussettes, tee shirt et maillot de corps, etc",Achat,109,Vetements,agrege,Regroupé sous 'Vetements'.
+ehcvm_conso,Table à manger (table + chaises),Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Tablette,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Tapis,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Taxes d'habitation (immeubles bâties et non bâties), taxes de voiries",Achat,123,Impots/amendes,exact,Correspondance directe 'Impots/amendes'.
+ehcvm_conso,Test Covid,Achat,,,sans_equivalent,"Produit lié à la pandémie de Covid-19, absent de l'oracle."
+ehcvm_conso,Thé soluble ou infusion,Achat,85,Autres thes/quinqueliba,agrege,Regroupé sous 'Autres thes/quinqueliba'.
+ehcvm_conso,Thé soluble ou infusion,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 85 Autres thes/quinqueliba."
+ehcvm_conso,Thé soluble ou infusion,Don,85,Autres thes/quinqueliba,agrege,Regroupé sous 'Autres thes/quinqueliba'.
+ehcvm_conso,Ticket de peage et assimilé,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,"Tissus d'habillement: tissus pagne, tissu pagne du tisserand, tissu synthétique, etc",Achat,110,Tissus,exact,Correspondance directe 'Tissus'.
+ehcvm_conso,Tomate fraîche,Achat,63,Petites tomates,proche,Rattaché à 'Petites tomates' (seul poste tomate fraîche de l'oracle).
+ehcvm_conso,Tomate fraîche,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 63 Petites tomates."
+ehcvm_conso,Tomate fraîche,Don,63,Petites tomates,proche,Rattaché à 'Petites tomates' (seul poste tomate fraîche de l'oracle).
+ehcvm_conso,Tomate séchée,Achat,61,Pate de tomate,incertain,Rattaché à 'Pate de tomate' (tomate transformée) faute de poste tomate séchée dédié ; à vérifier.
+ehcvm_conso,Tomate séchée,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 61 Pate de tomate."
+ehcvm_conso,Tomate séchée,Don,61,Pate de tomate,incertain,Rattaché à 'Pate de tomate' (tomate transformée) faute de poste tomate séchée dédié ; à vérifier.
+ehcvm_conso,Tondeuse à gazon et autre article de jardinage,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Transport  interlocalité par eau (bateau, pirogue, pinasse)",Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,"Transport ambulance, etc.",Achat,39,Transp. sante men.,exact,Correspondance directe 'Transp. sante men.'.
+ehcvm_conso,Transport en avion dans le pays et à l'étranger,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport inter-localité par voitures,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport inter-localité à traction animale,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport inter-urbain en train dans le pays et à l'étranger,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport urbain en bus,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport urbain en taxi,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport urbain en train,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport urbain/rural en moto-taxi,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport urbain/rural par traction animale,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Transport urbain/rural par voie fluviale,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Téléphone fixe,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Téléphone portable,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Uniformes post-secondaire,Achat,4,Uniformes 09/10,agrege,Regroupé sous 'Uniformes 09/10' (niveau post-secondaire).
+ehcvm_conso,Uniformes primaire,Achat,4,Uniformes 09/10,agrege,Regroupé sous 'Uniformes 09/10' (niveau primaire).
+ehcvm_conso,Uniformes préscolaire,Achat,4,Uniformes 09/10,agrege,Regroupé sous 'Uniformes 09/10' (niveau préscolaire).
+ehcvm_conso,Uniformes secondaire 1,Achat,4,Uniformes 09/10,agrege,Regroupé sous 'Uniformes 09/10' (niveau secondaire 1).
+ehcvm_conso,Uniformes secondaire 2,Achat,4,Uniformes 09/10,agrege,Regroupé sous 'Uniformes 09/10' (niveau secondaire 2).
+ehcvm_conso,Uniformes supérieur,Achat,4,Uniformes 09/10,agrege,Regroupé sous 'Uniformes 09/10' (niveau supérieur).
+ehcvm_conso,"Ustensiles de cuisine: casserole, marmite, tamis local, réparation d'ustensiles de cuisine",Achat,108,Petit equip. de maison,agrege,Regroupé sous 'Petit equip. de maison'.
+ehcvm_conso,Vaccinations,Achat,36,Soins medic. men.,agrege,Regroupé sous 'Soins medic. men.'.
+ehcvm_conso,"Vaisselle: assiettes, couteau, fourchette, cuillère, gobelets, verres,",Achat,108,Petit equip. de maison,agrege,Regroupé sous 'Petit equip. de maison'.
+ehcvm_conso,Ventilateur sur pied,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,Viande d'autres volailles domestiques,Achat,79,Volaille,agrege,Regroupé sous 'Volaille'.
+ehcvm_conso,Viande d'autres volailles domestiques,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 79 Volaille."
+ehcvm_conso,Viande d'autres volailles domestiques,Don,79,Volaille,agrege,Regroupé sous 'Volaille'.
+ehcvm_conso,Viande de bœuf,Achat,75,Viande de boeuf,exact,Correspondance directe 'Viande de boeuf'.
+ehcvm_conso,Viande de bœuf,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 75 Viande de boeuf."
+ehcvm_conso,Viande de bœuf,Don,75,Viande de boeuf,exact,Correspondance directe 'Viande de boeuf'.
+ehcvm_conso,Viande de chèvre,Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Viande de chèvre,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 76 Autres viandes."
+ehcvm_conso,Viande de chèvre,Don,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Viande de mouton,Achat,77,Mouton sur pied,proche,Rattaché à 'Mouton sur pied' (seul poste mouton de l'oracle ; pas de distinction pied/viande).
+ehcvm_conso,Viande de mouton,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 77 Mouton sur pied."
+ehcvm_conso,Viande de mouton,Don,77,Mouton sur pied,proche,Rattaché à 'Mouton sur pied' (seul poste mouton de l'oracle ; pas de distinction pied/viande).
+ehcvm_conso,Viande de porc,Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Viande de porc,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 76 Autres viandes."
+ehcvm_conso,Viande de porc,Don,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Viande de poulet,Achat,79,Volaille,exact,Correspondance directe 'Volaille'.
+ehcvm_conso,Viande de poulet,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 79 Volaille."
+ehcvm_conso,Viande de poulet,Don,79,Volaille,exact,Correspondance directe 'Volaille'.
+ehcvm_conso,"Viande séchée (boeuf, mouton, chameau)",Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
+ehcvm_conso,Vignette automobile/ moto,Achat,123,Impots/amendes,incertain,Rattaché à 'Impots/amendes' (taxe automobile) ; à vérifier.
+ehcvm_conso,Vins modernes,Achat,88,Boissons alcoolisees,agrege,Regroupé sous 'Boissons alcoolisees'.
+ehcvm_conso,Voiture personnelle,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
+ehcvm_conso,"Vêtements enfants (0-14 ans): layette pour bébé, chemise, pantalon garçon, robe fillette, slip enfant, blouses, etc. (Pas inclure les uniformes scolaires)",Achat,109,Vetements,agrege,Regroupé sous 'Vetements'.
+ehcvm_conso,"Vêtements femmes (15 ans et plus): robe, jupe, pantalon, ensemble, etc",Achat,109,Vetements,agrege,Regroupé sous 'Vetements'.
+ehcvm_conso,"Vêtements hommes (15 ans et plus): chemise, pantalon, veste, ensemble, vêtements de travail, etc",Achat,109,Vetements,agrege,Regroupé sous 'Vetements'.
+ehcvm_conso,Whisky et autres liqueurs,Achat,88,Boissons alcoolisees,agrege,Regroupé sous 'Boissons alcoolisees'.
+ehcvm_conso,semoule de blé,Achat,,,sans_equivalent,Pas de poste semoule de blé dans l'oracle.
+ehcvm_conso,semoule de blé,Don,,,sans_equivalent,Pas de poste semoule de blé dans l'oracle.
+ehcvm_conso,semoule de mais,Achat,50,S/prod. mil/mais/sorgho,agrege,Idem farine de maïs -> sous-produits céréaliers.
+ehcvm_conso,semoule de mais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 50 S/prod. mil/mais/sorgho."
+ehcvm_conso,semoule de mais,Don,50,S/prod. mil/mais/sorgho,agrege,Idem farine de maïs -> sous-produits céréaliers.
+ehcvm_conso,semoule de mil,Achat,50,S/prod. mil/mais/sorgho,agrege,Idem -> sous-produits céréaliers.
+ehcvm_conso,semoule de mil,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 50 S/prod. mil/mais/sorgho."
+ehcvm_conso,semoule de mil,Don,50,S/prod. mil/mais/sorgho,agrege,Idem -> sous-produits céréaliers.
+ehcvm_conso,Œufs,Achat,,,sans_equivalent,Pas de poste 'œufs' dans l'oracle (absent de la nomenclature agrégée).
+ehcvm_conso,Œufs,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : sans."
+ehcvm_conso,Œufs,Don,,,sans_equivalent,Pas de poste 'œufs' dans l'oracle (absent de la nomenclature agrégée).
+s12,Antenne parabolique / décodeur,,1021,parabole,exact,Correspondance directe 'parabole'.
+s12,Appareil TV,,1014,television,exact,Correspondance directe 'television'.
+s12,Appareil photo,,108,Petit equip. de maison,incertain,Rattaché à 'Petit equip. de maison' faute de poste appareil photo dédié ; à vérifier.
+s12,Armoires et autres meubles,,1008,armoire,exact,Correspondance directe 'armoire'.
+s12,Aspirateur,,108,Petit equip. de maison,incertain,Rattaché à 'Petit equip. de maison' faute de poste aspirateur dédié ; à vérifier.
+s12,Bicyclette/Vélo de course,,1038,bicyclette,exact,Correspondance directe 'bicyclette'.
+s12,Bonbonne de gaz,,1032,"bouteille gaz 2,7kg",proche,Rattaché à la bouteille de gaz la plus petite (taille non distinguée côté EHCVM).
+s12,Camescope,,108,Petit equip. de maison,incertain,Idem appareil photo ; à vérifier.
+s12,Caméra Vidéo,,108,Petit equip. de maison,incertain,Rattaché à 'Petit equip. de maison' faute de poste caméra dédié ; à vérifier.
+s12,Chaîne Hi Fi,,1020,lecteur multimedia,agrege,Regroupé sous 'lecteur multimedia'.
+s12,Climatiseurs/Splits amovibles,,1002,climatiseur,exact,Correspondance directe 'climatiseur'.
+s12,Congélateur,,1031,refrigerateur/Congel,agrege,Regroupé sous 'refrigerateur/Congel'.
+s12,Cuisinière à gaz ou électrique,,1024,cuisiniere moderne,exact,Correspondance directe 'cuisiniere moderne'.
+s12,"Cyclomoteur/Vélomoteur, motocyclette",,1039,motocyclette,exact,Correspondance directe 'motocyclette'.
+s12,Fer à repasser à charbon,,1023,fer electrique,agrege,Regroupé sous 'fer electrique'.
+s12,Fer à repasser électrique,,1023,fer electrique,exact,Correspondance directe 'fer electrique'.
+s12,Four à micro-onde ou électrique,,1024,cuisiniere moderne,agrege,Regroupé sous 'cuisiniere moderne'.
+s12,Foyers améliorés,,1025,fourneau malgache,proche,Rattaché à 'fourneau malgache' (foyer amélioré traditionnel).
+s12,Fusils de chasse,,108,Petit equip. de maison,incertain,Rattaché à 'Petit equip. de maison' faute de poste arme dédié ; à vérifier.
+s12,Groupe électrogène,,1035,groupe electro.,exact,Correspondance directe 'groupe electro.'.
+s12,Guitare,,108,Petit equip. de maison,incertain,Rattaché à 'Petit equip. de maison' faute de poste instrument de musique ; à vérifier.
+s12,Immeuble/Maison,,120,Const. logement/Terrain,proche,Rattaché à 'Const. logement/Terrain' (actif immobilier) plutôt qu'à un poste de dépense de biens durables mobiliers.
+s12,Imprimante/Fax,,1019,ordinateur,agrege,Regroupé sous 'ordinateur'.
+s12,"Lave-linge, sèche linge",,1027,machine a laver,exact,Correspondance directe 'machine a laver'.
+s12,Lit,,1005,lit,exact,Correspondance directe 'lit'.
+s12,Magnétoscope/CD/DVD,,1020,lecteur multimedia,exact,Correspondance directe 'lecteur multimedia'.
+s12,Matelas simple,,1003,matelas eponge,proche,Rattaché à 'matelas eponge' (seul poste matelas générique de l'oracle).
+s12,Mixeur/Presse-fruits non électrique,,1029,robot multi-usage,agrege,Regroupé sous 'robot multi-usage'.
+s12,Ordinateur,,1019,ordinateur,exact,Correspondance directe 'ordinateur'.
+s12,Piano et autre appareil de musique,,108,Petit equip. de maison,incertain,Idem guitare ; à vérifier.
+s12,Pirogue et hors-bord (bateaux de plaisance),,1046,pirogue,exact,Correspondance directe 'pirogue'.
+s12,Radio simple/Radiocassette,,1015,Radio,exact,Correspondance directe 'Radio'.
+s12,Robot de cuisine électrique (Moulinex),,1029,robot multi-usage,exact,Correspondance directe 'robot multi-usage'.
+s12,Réchaud (plaque) à gaz ou électrique,,1024,cuisiniere moderne,agrege,Regroupé sous 'cuisiniere moderne'.
+s12,Réfrigérateur,,1031,refrigerateur/Congel,exact,Correspondance directe 'refrigerateur/Congel'.
+s12,Salon  (Fauteuils et table basse),,1055,salon,exact,Correspondance directe 'salon'.
+s12,Table à manger  (table + chaises),,1006,table,exact,Correspondance directe 'table'.
+s12,Tablette,,1019,ordinateur,agrege,Regroupé sous 'ordinateur'.
+s12,Tapis,,1012,tapis,exact,Correspondance directe 'tapis'.
+s12,Terrain non bâti,,120,Const. logement/Terrain,agrege,Regroupé sous 'Const. logement/Terrain'.
+s12,Tondeuse à gazon et autre article de jardinage,,108,Petit equip. de maison,agrege,Regroupé sous 'Petit equip. de maison'.
+s12,Téléphone fixe,,1017,telephone fixe,exact,Correspondance directe 'telephone fixe'.
+s12,Téléphone portable,,1018,telephone portable,exact,Correspondance directe 'telephone portable'.
+s12,Ventilateur sur pied,,1001,ventilateur,exact,Correspondance directe 'ventilateur'.
+s12,Voiture personnelle,,1040,voiture,exact,Correspondance directe 'voiture'.

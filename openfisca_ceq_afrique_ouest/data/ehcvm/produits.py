@@ -30,8 +30,18 @@ LOG = logging.getLogger(__name__)
 DOSSIER_PARAMETRES = files("openfisca_ceq_afrique_ouest.data.ehcvm") / "parametres"
 
 DURABLES = (75, 119)
-"""``prod_id`` ENV 2015 des biens durables (``exp_equip_K1..K45``, do-file 1d l. 716) ; commun aux pays/millésimes."""
+"""``prod_id`` ENV 2015 des biens durables (``exp_equip_K1..K45``, do-file 1d l. 716) ; CIV seulement (plage
+continue propre à cette nomenclature). Valeur par défaut de :attr:`ConfigProduits.durables`."""
 SOURCES_ACHATS_DURABLES = ("s12", "conso")
+
+
+def _est_durable(prod_id, durables):
+    """``prod_id`` est-il un bien durable selon ``durables`` : un couple ``(min, max)`` (plage continue, CIV/ENV
+    2015) ou un ensemble explicite de ``prod_id`` (SEN/oracle TaxeIneq, nomenclature non contiguë : ``108``,
+    ``125``, ``1001``-``1056``)."""
+    if isinstance(durables, tuple) and len(durables) == 2 and all(isinstance(x, int) for x in durables):
+        return prod_id.between(*durables)
+    return prod_id.isin(set(durables))
 
 
 @dataclass(frozen=True)
@@ -43,6 +53,9 @@ class ConfigProduits:
     s12_possede: str = "oui"
     """Valeur de ``s12q02`` indiquant la possession (CIV 2021 : ``"oui"`` ; CIV 2018 : ``"Oui"``, casse
     différente, vérifiée sur la collection)."""
+    durables: tuple = DURABLES
+    """``prod_id`` des biens durables dans la nomenclature cible de ce pays : un couple ``(min, max)`` (plage
+    continue, CIV/ENV 2015) ou un ensemble/tuple explicite de valeurs (SEN/oracle TaxeIneq, non contigu)."""
 
     def t(self, racine):
         return self.enquete.nom_table(racine)
@@ -52,6 +65,19 @@ CIV_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("civ", 2021),
                                    fichier_correspondance="correspondance_ehcvm2021_env2015.csv", s12_possede="oui")
 CIV_2018_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("civ", 2018),
                                    fichier_correspondance="correspondance_ehcvm2018_env2015.csv", s12_possede="Oui")
+
+SEN_DURABLES = (108, 125, *range(1001, 1057))
+"""``prod_id`` durables de l'oracle ``TaxeIneq_prdt_SEN`` (ESPS 2011) : 108 ``Petit equip. de maison``, 125
+``Biens durables`` (postes catch-all) et 1001-1056 (actifs détaillés) -- nomenclature NON contiguë, distincte de
+ENV 2015/CIV (voir ``docstring`` de :func:`_est_durable`). Vérifié ligne à ligne sur la colonne ``durable`` du
+fichier oracle (``~/Dropbox/Projet_Micro_Sim/resultats/TaxeIneq_prdt_SEN.dta``, lecture seule) : 1057 n'est PAS
+durable (``transferts versés par le ménage``) ; 1054 (``Autres a preciser``) non plus."""
+SEN_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("sen", 2021),
+                                   fichier_correspondance="correspondance_ehcvm2021_sen.csv", s12_possede="Oui",
+                                   durables=SEN_DURABLES)
+"""Correspondance (lot 7, plan ``docs/notes/plan-ehcvm-taxineq.md``) vers la nomenclature de l'oracle
+``TaxeIneq_prdt_SEN`` (ESPS 2011 : 168 ``prod_id``, pas ENV 2015/CIV). ``s12_possede`` vérifié sur la collection
+(``s12q02`` SEN 2021 : valeurs 'Oui'/'Non', casse comme CIV 2018)."""
 
 
 def correspondance(config):
@@ -93,7 +119,7 @@ def _produits_et_retraits(config, dossier, menages, achats_durables):
     sans = conso["prod_id"].isna()
     retraits.append(compter(conso[sans], "sans_equivalent", "depan", "ehcvm_conso"))
     conso = conso[~sans]
-    durable = conso["prod_id"].between(*DURABLES)
+    durable = _est_durable(conso["prod_id"], config.durables)
     if achats_durables == "s12":
         retraits.append(compter(conso[durable], "durables_autre_source", "depan", "ehcvm_conso"))
         conso = conso[~durable]
@@ -134,7 +160,7 @@ def _produits_et_retraits(config, dossier, menages, achats_durables):
                                       "montant_pondere": [0.0]}))
     p = p[~nulle].merge(menages, on="hhid", how="inner", validate="m:1")
     p["prod_id"] = p["prod_id"].astype("int64")
-    p["bien_durable"] = p["prod_id"].between(*DURABLES).astype(float)
+    p["bien_durable"] = _est_durable(p["prod_id"], config.durables).astype(float)
     prdt = p.sort_values(["hh_id", "prod_id"])[["hh_id", "prod_id", "depense", "bien_durable"]].reset_index(drop=True)
     colonnes = ["source", "codpr", "modep", "motif", "lignes", "montant", "montant_pondere"]
     retraits = pd.concat([r[colonnes] for r in retraits if r is not None], ignore_index=True)
@@ -165,5 +191,6 @@ def construire_produits(config, achats_durables="s12"):
     return produits(config, dossier, _perimetre(config, dossier), achats_durables)
 
 
-__all__ = ["CIV_2018_PRODUITS", "CIV_2021_PRODUITS", "ConfigProduits", "DURABLES", "SOURCES_ACHATS_DURABLES",
-           "construire_produits", "correspondance", "produits", "retraits_produits"]
+__all__ = ["CIV_2018_PRODUITS", "CIV_2021_PRODUITS", "ConfigProduits", "DURABLES", "SEN_2021_PRODUITS",
+           "SEN_DURABLES", "SOURCES_ACHATS_DURABLES", "construire_produits", "correspondance", "produits",
+           "retraits_produits"]
