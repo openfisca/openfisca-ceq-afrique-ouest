@@ -1,0 +1,727 @@
+source,codpr,modep,prod_id,label_env,methode,justification
+ehcvm_conso,Riz local Gambiaka,Achat,101,Riz,agrege,Regroupé sous 'Riz'.
+ehcvm_conso,Riz local Gambiaka,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Riz local Gambiaka,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Riz local fumé (malo-woussou),Achat,101,Riz,agrege,Regroupé sous 'Riz'.
+ehcvm_conso,Riz local fumé (malo-woussou),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Riz local fumé (malo-woussou),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Riz importé parfumé,Achat,101,Riz,agrege,Regroupé sous 'Riz'.
+ehcvm_conso,Riz importé parfumé,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Riz brisé importé,Achat,101,Riz,agrege,Regroupé sous 'Riz'.
+ehcvm_conso,Riz brisé importé,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Maïs en épi,Achat,107,Maïs en grain crus,proche,"Maïs en épi rattaché à 'Maïs en grain crus' (même céréale, forme différente)."
+ehcvm_conso,Maïs en épi,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Maïs en épi,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Maïs en grain,Achat,107,Maïs en grain crus,exact,Correspondance directe 'Maïs en grain crus'.
+ehcvm_conso,Maïs en grain,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Maïs en grain,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Mil,Achat,102,Mil,exact,Correspondance directe 'Mil'.
+ehcvm_conso,Mil,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Mil,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Sorgho,Achat,104,Sorgho,exact,Correspondance directe 'Sorgho'.
+ehcvm_conso,Sorgho,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Sorgho,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Blé,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Blé,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Blé,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Fonio,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Fonio,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Fonio,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Farine de maïs,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Farine de maïs,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Farine de maïs,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,semoule de mais,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,semoule de mais,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,semoule de mais,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Farine de mil,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Farine de mil,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Farine de mil,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,semoule de mil,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,semoule de mil,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,semoule de mil,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Farine de blé local ou importé,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Farine de blé local ou importé,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Farine de blé local ou importé,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,semoule de blé,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,semoule de blé,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autres farines de céréales,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Autres farines de céréales,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autres semoules de céréales (semoule de riz),Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Pâtes alimentaires,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Pâtes alimentaires,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Pain moderne,Achat,112,Pain,agrege,Regroupé sous 'Pain'.
+ehcvm_conso,Pain moderne,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Pain traditionnel,Achat,112,Pain,agrege,Regroupé sous 'Pain'.
+ehcvm_conso,Pain traditionnel,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Pain traditionnel,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Croissants,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Croissants,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Biscuits,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Biscuits,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Gâteaux,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Gâteaux,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Gâteaux,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Beignets, galettes",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Beignets, galettes",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Beignets, galettes",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Viande de bœuf,Achat,105,Viande de boeuf fraîche,exact,Correspondance directe 'Viande de boeuf fraîche'.
+ehcvm_conso,Viande de bœuf,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Viande de bœuf,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Viande de chameau,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Viande de chameau,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Viande de chameau,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Viande de mouton,Achat,114,Viande de mouton ou de chèvre fraîche,agrege,Regroupé sous 'Viande de mouton ou de chèvre fraîche'.
+ehcvm_conso,Viande de mouton,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Viande de mouton,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Viande de chèvre,Achat,114,Viande de mouton ou de chèvre fraîche,agrege,Regroupé sous 'Viande de mouton ou de chèvre fraîche'.
+ehcvm_conso,Viande de chèvre,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Viande de chèvre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Abats et tripes (foie, rognon, etc.)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Abats et tripes (foie, rognon, etc.)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Abats et tripes (foie, rognon, etc.)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Viande de porc,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Viande de porc,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Viande de porc,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Poulet sur pied,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Poulet sur pied,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Poulet sur pied,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Viande de poulet,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Viande de poulet,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Viande de poulet,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Viande d'autres volailles domestiques,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Viande d'autres volailles domestiques,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Viande d'autres volailles domestiques,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Charcuterie (jambon, saucisson), conserves de viandes",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Viande séchée (boeuf, mouton, chameau)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Viande séchée (boeuf, mouton, chameau)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Viande séchée (boeuf, mouton, chameau)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Gibiers,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Gibiers,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Gibiers,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Autres viandes n.d.a. (Pintades, Perdrie)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Autres viandes n.d.a. (Pintades, Perdrie)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Autres viandes n.d.a. (Pintades, Perdrie)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Carpe,Achat,110,Poisson frais,agrege,Regroupé sous 'Poisson frais'.
+ehcvm_conso,Carpe,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Carpe,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Capitaine,Achat,110,Poisson frais,agrege,Regroupé sous 'Poisson frais'.
+ehcvm_conso,Capitaine,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Capitaine,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Chinchard (Tièkè Dièguè),Achat,110,Poisson frais,agrege,Regroupé sous 'Poisson frais'.
+ehcvm_conso,Chinchard (Tièkè Dièguè),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Chinchard (Tièkè Dièguè),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Machoiron,Achat,110,Poisson frais,agrege,Regroupé sous 'Poisson frais'.
+ehcvm_conso,Machoiron,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Machoiron,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Poisson fumé (Silure),Achat,109,"Poisson fumé, séchés, salés",agrege,"Regroupé sous 'Poisson fumé, séchés, salés'."
+ehcvm_conso,Poisson fumé (Silure),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Poisson fumé (Silure),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Poisson fumé (Machoiron),Achat,109,"Poisson fumé, séchés, salés",agrege,"Regroupé sous 'Poisson fumé, séchés, salés'."
+ehcvm_conso,Poisson fumé (Machoiron),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Poisson fumé (Machoiron),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Poisson séché,Achat,109,"Poisson fumé, séchés, salés",agrege,"Regroupé sous 'Poisson fumé, séchés, salés'."
+ehcvm_conso,Poisson séché,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Poisson séché,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Conserves de poisson,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Conserves de poisson,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Conserves de poisson,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Lait frais,Achat,115,Lait frais local,exact,Correspondance directe 'Lait frais local'.
+ehcvm_conso,Lait frais,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Lait frais,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Lait caillé, yaourt",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Lait caillé, yaourt",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Lait caillé, yaourt",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Lait concentré sucré,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Lait concentré sucré,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Lait concentré non-sucré,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Lait concentré non-sucré,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Lait en poudre,Achat,119,Lait en poudre,exact,Correspondance directe 'Lait en poudre'.
+ehcvm_conso,Lait en poudre,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Lait en poudre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Fromage,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Fromage,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Fromage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Lait et farines pour bébé,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Lait et farines pour bébé,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Lait et farines pour bébé,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autres produits laitiers,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Autres produits laitiers,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Œufs,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Œufs,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Œufs,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Beurre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Beurre,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Beurre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Beurre de karité,Achat,108,Beurre de karité,exact,Correspondance directe 'Beurre de karité'.
+ehcvm_conso,Beurre de karité,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Beurre de karité,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Huile de palme rouge,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Huile de palme rouge,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Huile de palme rouge,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Huile d'arachide raffinée,Achat,111,Huile d'arachide,agrege,Regroupé sous 'Huile d'arachide'.
+ehcvm_conso,Huile d'arachide raffinée,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Huile d'arachide raffinée,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Huile d'arachide artisanale,Achat,111,Huile d'arachide,agrege,Regroupé sous 'Huile d'arachide'.
+ehcvm_conso,Huile d'arachide artisanale,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Huile d'arachide artisanale,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Huile de Soja,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Huile de Soja,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Huile de coton,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Huile de coton,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Huile de palme raffinée,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Huile de palme raffinée,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Autres huiles n.d.a. (maïs, huile de vache, etc.)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Mangue,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Mangue,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Mangue,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Ananas,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Ananas,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Orange,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Orange,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Orange,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Citrons,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Citrons,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Citrons,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Autres agrumes (Poire,raisin, Pamplemousse,)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Autres agrumes (Poire,raisin, Pamplemousse,)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Autres agrumes (Poire,raisin, Pamplemousse,)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Banane douce,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Banane douce,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Banane douce,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Avocats,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Avocats,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Pastèque,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Pastèque,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Pastèque,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Melon,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Melon,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Melon,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Dattes,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Dattes,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Dattes,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Noix de coco,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Noix de coco,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Canne à sucre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Canne à sucre,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Canne à sucre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Pommes,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Pommes,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Pommes,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Papaye,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Papaye,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Papaye,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Fruit de baobab,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Fruit de baobab,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Fruit de baobab,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Néré,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Néré,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Néré,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Autres fruits (tamarin noir, liane sauvage, raisin, fraise, etc)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Autres fruits (tamarin noir, liane sauvage, raisin, fraise, etc)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Autres fruits (tamarin noir, liane sauvage, raisin, fraise, etc)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Salade (laitue),Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Salade (laitue),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Salade (laitue),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Choux,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Choux,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Choux,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Carotte,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Carotte,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Carotte,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso, Haricot vert,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso, Haricot vert,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Concombre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Concombre,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Concombre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Aubergine,",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Aubergine,",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Aubergine,",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Courge/Courgette,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Courge/Courgette,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Courge/Courgette,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Poivron frais,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Poivron frais,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Poivron frais,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Tomate fraîche,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Tomate fraîche,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Tomate fraîche,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Tomate séchée,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Tomate séchée,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Tomate séchée,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Gombo frais,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Gombo frais,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Gombo frais,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Gombo sec,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Gombo sec,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Gombo sec,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Oignon frais,Achat,117,Oignon frais,exact,Correspondance directe 'Oignon frais'.
+ehcvm_conso,Oignon frais,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Oignon frais,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Ail,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Ail,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Ail,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Feuilles de  Haricot,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Feuilles de  Haricot,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Feuilles de  Haricot,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Feuilles de patate,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Feuilles de patate,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Feuilles de patate,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Feuilles de Epinar,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Feuilles de Epinar,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Feuilles de Epinar,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Feuilles de Fakoye (Feuille de corete),Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Feuilles de Fakoye (Feuille de corete),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Feuilles de Fakoye (Feuille de corete),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Autres légumes en feuilles (Feuille d'oseille, feuille de manioc, feuille de citrouille (Djéboulou))",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Autres légumes en feuilles (Feuille d'oseille, feuille de manioc, feuille de citrouille (Djéboulou))",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Autres légumes en feuilles (Feuille d'oseille, feuille de manioc, feuille de citrouille (Djéboulou))",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autre légumes frais n.d.a.,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Autre légumes frais n.d.a.,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Autre légumes frais n.d.a.,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Concentré de tomate,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Concentré de tomate,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Concentré de tomate,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Petits pois,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Petits pois,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Petits pois,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Petit pois secs,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Petit pois secs,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Petit pois secs,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autres légumes secs n.d.a.,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Niébé/Haricots secs,Achat,120,Haricots secs,exact,Correspondance directe 'Haricots secs'.
+ehcvm_conso,Niébé/Haricots secs,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Niébé/Haricots secs,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Arachides fraîches en coques,Achat,113,Arachide décortiquée,proche,Autre forme d'arachide rattachée à 'Arachide décortiquée' (même produit).
+ehcvm_conso,Arachides fraîches en coques,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Arachides fraîches en coques,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Arachides séchées en coques,Achat,113,Arachide décortiquée,proche,Autre forme d'arachide rattachée à 'Arachide décortiquée' (même produit).
+ehcvm_conso,Arachides séchées en coques,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Arachides séchées en coques,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Arachides décortiquées,Achat,113,Arachide décortiquée,exact,Correspondance directe 'Arachide décortiquée'.
+ehcvm_conso,Arachides décortiquées,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Arachides décortiquées,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Arachides pilées,Achat,113,Arachide décortiquée,proche,Autre forme d'arachide rattachée à 'Arachide décortiquée' (même produit).
+ehcvm_conso,Arachides pilées,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Arachides pilées,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Arachide grillée,Achat,113,Arachide décortiquée,proche,Autre forme d'arachide rattachée à 'Arachide décortiquée' (même produit).
+ehcvm_conso,Arachide grillée,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Arachide grillée,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Pâte d'arachide,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Pâte d'arachide,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Pâte d'arachide,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Fromage à base de soja,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Fromage à base de soja,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Sésame,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Sésame,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Sésame,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Noix de karité,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Noix de karité,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Manioc,Achat,116,Tubercules et plantain,agrege,Regroupé sous 'Tubercules et plantain'.
+ehcvm_conso,Manioc,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Manioc,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Igname,Achat,116,Tubercules et plantain,agrege,Regroupé sous 'Tubercules et plantain'.
+ehcvm_conso,Igname,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Igname,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Plantain,Achat,116,Tubercules et plantain,agrege,Regroupé sous 'Tubercules et plantain'.
+ehcvm_conso,Plantain,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Plantain,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Pomme de terre,Achat,116,Tubercules et plantain,agrege,Regroupé sous 'Tubercules et plantain'.
+ehcvm_conso,Pomme de terre,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Pomme de terre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Taro, macabo",Achat,116,Tubercules et plantain,agrege,Regroupé sous 'Tubercules et plantain'.
+ehcvm_conso,"Taro, macabo",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Taro, macabo",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Patate douce,Achat,116,Tubercules et plantain,agrege,Regroupé sous 'Tubercules et plantain'.
+ehcvm_conso,Patate douce,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Patate douce,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autres tubercules n.d.a.,Achat,116,Tubercules et plantain,agrege,Regroupé sous 'Tubercules et plantain'.
+ehcvm_conso,Autres tubercules n.d.a.,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Farines de manioc,Achat,116,Tubercules et plantain,incertain,Dérivé transformé du manioc rattaché à 'Tubercules et plantain' ; à vérifier.
+ehcvm_conso,"Gari, tapioca",Achat,116,Tubercules et plantain,incertain,Dérivé transformé du manioc rattaché à 'Tubercules et plantain' ; à vérifier.
+ehcvm_conso,"Gari, tapioca",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Attiéke,Achat,116,Tubercules et plantain,incertain,Dérivé transformé du manioc rattaché à 'Tubercules et plantain' ; à vérifier.
+ehcvm_conso,Attiéke,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Fruit de Kapokier,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Fruit de Kapokier,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Sucre poudre,Achat,103,Sucre,agrege,Regroupé sous 'Sucre'.
+ehcvm_conso,Sucre poudre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Sucre morceaux,Achat,103,Sucre,agrege,Regroupé sous 'Sucre'.
+ehcvm_conso,Sucre morceaux,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Sucre morceaux,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Miel,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Miel,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Miel,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Chocolat à croquer, pâte à tartiner",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Chocolat à croquer, pâte à tartiner",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Caramel, bonbons, confiseries, etc.",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Caramel, bonbons, confiseries, etc.",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Caramel, bonbons, confiseries, etc.",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Sel,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Sel,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Piment séché,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Piment séché,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Piment frais,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Piment frais,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Piment frais,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Gingembre frais,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Gingembre frais,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Gingembre frais,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Cube alimentaire (Maggi, Jumbo, )",Achat,118,"Cube (Maggi, Jumbo, etc.)",exact,"Correspondance directe 'Cube (Maggi, Jumbo, etc.)'."
+ehcvm_conso,"Cube alimentaire (Maggi, Jumbo, )",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Cube alimentaire (Maggi, Jumbo, )",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Arôme (Maggi, Jumbo, etc.)",Achat,118,"Cube (Maggi, Jumbo, etc.)",proche,"Arôme Maggi/Jumbo rattaché au poste cube (même marque, même usage)."
+ehcvm_conso,"Arôme (Maggi, Jumbo, etc.)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Soumbala (moutarde africaine),Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Soumbala (moutarde africaine),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Soumbala (moutarde africaine),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Mayonnaise,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Mayonnaise,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Mayonnaise,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Vinaigre de citron,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Vinaigre de citron,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Vinaigre de citron,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autres vinaigre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Autres vinaigre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Moutarde,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Moutarde,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Poivre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Poivre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Autres condiments ( Datou, oignon grillé, Potasse, laurillé, etc.)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Autres condiments ( Datou, oignon grillé, Potasse, laurillé, etc.)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Noix de cola,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Noix de cola,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Noix de cola,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Autres produits alimentaires (Tamarin),Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Autres produits alimentaires (Tamarin),Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Autres produits alimentaires (Tamarin),Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Café en poudre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Café en poudre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Café soluble,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Café soluble,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Thé,Achat,106,Thé,exact,Correspondance directe 'Thé'.
+ehcvm_conso,Thé,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Chocolat en poudre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Chocolat en poudre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Eau minérale/ filtrée,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Eau minérale/ filtrée,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Eau minérale/ filtrée,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Boissons gazeuses (coca, etc.)",Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,"Boissons gazeuses (coca, etc.)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Boissons gazeuses (coca, etc.)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Jus en poudre,Achat,,,sans_equivalent,"Aliment hors des 20 produits alimentaires de la nomenclature MLI (101-120, do-file 2a l. 165-184) : l'oracle n'a pas de poste pour les autres aliments achetés."
+ehcvm_conso,Jus en poudre,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Jus en poudre,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,"Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)",Achat,2,Boissons alcoolisées et tabac,agrege,Regroupé sous 'Boissons alcoolisées et tabac'.
+ehcvm_conso,"Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)",Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,"Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)",Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Bières industrielles,Achat,2,Boissons alcoolisées et tabac,agrege,Regroupé sous 'Boissons alcoolisées et tabac'.
+ehcvm_conso,Bières industrielles,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Petit déjeuner hors menage,Achat,,,sans_equivalent,Repas/boisson hors domicile : la nomenclature MLI n'a pas de poste restaurant.
+ehcvm_conso,Petit déjeuner hors menage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Déjeuner hors menage,Achat,,,sans_equivalent,Repas/boisson hors domicile : la nomenclature MLI n'a pas de poste restaurant.
+ehcvm_conso,Déjeuner hors menage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Dîner hors ménage,Achat,,,sans_equivalent,Repas/boisson hors domicile : la nomenclature MLI n'a pas de poste restaurant.
+ehcvm_conso,Dîner hors ménage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Collation hors ménage,Achat,,,sans_equivalent,Repas/boisson hors domicile : la nomenclature MLI n'a pas de poste restaurant.
+ehcvm_conso,Collation hors ménage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Boissons chaudes hors ménage,Achat,,,sans_equivalent,Repas/boisson hors domicile : la nomenclature MLI n'a pas de poste restaurant.
+ehcvm_conso,Boissons chaudes hors ménage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Boisson non alcoolisée hors ménage,Achat,,,sans_equivalent,Repas/boisson hors domicile : la nomenclature MLI n'a pas de poste restaurant.
+ehcvm_conso,Boisson non alcoolisée hors ménage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Boisson alcoolisée hors ménage,Achat,2,Boissons alcoolisées et tabac,incertain,Boisson alcoolisée consommée hors domicile : pas de poste restaurant dans la nomenclature MLI ; rattachée aux boissons alcoolisées.
+ehcvm_conso,Boisson alcoolisée hors ménage,Don,,,sans_equivalent,"Don reçu exclu, comme l'oracle MLI : le do-file 2a (l. 70-100, 386-394) met les dons (mode_acq==3) à part (gift_*) et ne les verse pas au fichier produits (comme le SEN, qui les exclut aussi depuis le 24/12/2026)."
+ehcvm_conso,Cigarettes/Tabac,Achat,2,Boissons alcoolisées et tabac,agrege,Regroupé sous 'Boissons alcoolisées et tabac'.
+ehcvm_conso,Pétrole lampant,Achat,12,Combustibles liquides,agrege,Regroupé sous 'Combustibles liquides'.
+ehcvm_conso,Charbon de bois/minéral,Achat,13,Combustibles solides,agrege,Regroupé sous 'Combustibles solides'.
+ehcvm_conso,Bois de chauffe acheté,Achat,13,Combustibles solides,agrege,Regroupé sous 'Combustibles solides'.
+ehcvm_conso,Bois de chauffe ramassé,Autoconso,200,Auto-consommation annuelle,agrege,"Autoconsommation -> poste 200 'Auto-consommation annuelle' de l'oracle MLI (do-file 2a l. 402, toutes les autoconsommations agrégées, comme 201-203 au SEN)."
+ehcvm_conso,Bougies,Achat,49,Autres articles ménagers non durables,agrege,Regroupé sous 'Autres articles ménagers non durables'.
+ehcvm_conso,Allumettes,Achat,49,Autres articles ménagers non durables,agrege,Regroupé sous 'Autres articles ménagers non durables'.
+ehcvm_conso,Carburant pour véhicule,Achat,19,"Essence, autres combustibles (transport) et lubrifiants",agrege,"Regroupé sous 'Essence, autres combustibles (transport) et lubrifiants'."
+ehcvm_conso,Carburant pour moto,Achat,19,"Essence, autres combustibles (transport) et lubrifiants",agrege,"Regroupé sous 'Essence, autres combustibles (transport) et lubrifiants'."
+ehcvm_conso,Transport urb. en taxi,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Transport urb. en bus,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Transport urb. en moto-taxi,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Transport urb. voie fluviale,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Transport urb. traction animale,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Journaux,Achat,34,Journaux,agrege,Regroupé sous 'Journaux'.
+ehcvm_conso,Frais moulure céréales,Achat,,,sans_equivalent,Service de mouture : pas de poste.
+ehcvm_conso,Whisky/autres liqueurs,Achat,2,Boissons alcoolisées et tabac,agrege,Regroupé sous 'Boissons alcoolisées et tabac'.
+ehcvm_conso,Vins modernes,Achat,2,Boissons alcoolisées et tabac,agrege,Regroupé sous 'Boissons alcoolisées et tabac'.
+ehcvm_conso,Gaz domestique,Achat,11,Gaz,exact,Correspondance directe 'Gaz'.
+ehcvm_conso,Carburant pour groupe elec.,Achat,12,Combustibles liquides,agrege,Regroupé sous 'Combustibles liquides'.
+ehcvm_conso,Piles électriques,Achat,49,Autres articles ménagers non durables,agrege,Regroupé sous 'Autres articles ménagers non durables'.
+ehcvm_conso,Savon/détergents,Achat,49,Autres articles ménagers non durables,agrege,Regroupé sous 'Autres articles ménagers non durables'.
+ehcvm_conso,"Insecticide, tortillon anti-moustique",Achat,49,Autres articles ménagers non durables,agrege,Regroupé sous 'Autres articles ménagers non durables'.
+ehcvm_conso,Salaire personnel de maison,Achat,14,Services domestiques,exact,Correspondance directe 'Services domestiques'.
+ehcvm_conso,Frais blanchiment vêtements,Achat,9,Autres services et coûts domestiques,agrege,Regroupé sous 'Autres services et coûts domestiques'.
+ehcvm_conso,Frais ramassage ordures,Achat,8,Ramassage d'ordure et évacuation des eaux usées,exact,Correspondance directe 'Ramassage d'ordure et évacuation des eaux usées'.
+ehcvm_conso,Lavage de véhicules,Achat,18,Maintenance et réparation des véhicules,agrege,Regroupé sous 'Maintenance et réparation des véhicules'.
+ehcvm_conso,Frais de parking,Achat,21,Autres coûts liés au transport,agrege,Regroupé sous 'Autres coûts liés au transport'.
+ehcvm_conso,Communication tél. cabine,Achat,24,Autres services téléphoniques /fax,agrege,Regroupé sous 'Autres services téléphoniques /fax'.
+ehcvm_conso,Billet lotterie/PMU,Achat,32,Jeux de chance,exact,Correspondance directe 'Jeux de chance'.
+ehcvm_conso,"Revues, journal ou magazine",Achat,34,Journaux,agrege,Regroupé sous 'Journaux'.
+ehcvm_conso,"Frais coif., manucure, pédicure",Achat,39,Salon de coiffure,exact,Correspondance directe 'Salon de coiffure'.
+ehcvm_conso,"Savon toilette, shampoing",Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,Dentifrice,Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,Papier toilette,Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,"Serv. hyg., couches jetables bébé",Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,"Lait corporel, produits maquillage",Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,Masque jetable COVID-19,Achat,15,Médicament et produits et équipement thérapeutiques,proche,Produit ou équipement thérapeutique (libellé du poste 15).
+ehcvm_conso,Gel hydro-alcoolique,Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,Aut. prod. toil. (rasoir/coton),Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,Loyer maison,Achat,5,Loyer,exact,Correspondance directe 'Loyer'.
+ehcvm_conso,Loyer maison,Loyer imputee,83,Loyer impute,exact,"Loyer imputé -> poste 83 de l'oracle MLI (do-file 2a l. 349), comme 143 au SEN."
+ehcvm_conso,Facture eau courante,Achat,7,Approvisionnement en eau,agrege,Regroupé sous 'Approvisionnement en eau'.
+ehcvm_conso,Eau aupres revendeur,Achat,7,Approvisionnement en eau,agrege,Regroupé sous 'Approvisionnement en eau'.
+ehcvm_conso,Facture electricite,Achat,10,Electricité,agrege,Regroupé sous 'Electricité'.
+ehcvm_conso,Facture telephone fixe,Achat,24,Autres services téléphoniques /fax,agrege,Regroupé sous 'Autres services téléphoniques /fax'.
+ehcvm_conso,Facture internet,Achat,24,Autres services téléphoniques /fax,agrege,Regroupé sous 'Autres services téléphoniques /fax'.
+ehcvm_conso,Facture abonnement cable,Achat,30,"Frais pour la TV, radio, etc",exact,"Correspondance directe 'Frais pour la TV, radio, etc'."
+ehcvm_conso,Recharge telephone mobile,Achat,23,Services d'appel téléphonique (portable),exact,Correspondance directe 'Services d'appel téléphonique (portable)'.
+ehcvm_conso,Frais ent./rép. chaussures,Achat,4,Chaussures et réparation,agrege,Regroupé sous 'Chaussures et réparation'.
+ehcvm_conso,Ampoules électriques,Achat,49,Autres articles ménagers non durables,agrege,Regroupé sous 'Autres articles ménagers non durables'.
+ehcvm_conso,Lubrifiants,Achat,19,"Essence, autres combustibles (transport) et lubrifiants",incertain,Classé 'personal care' par la coicop EHCVM mais libellé 'Lubrifiants' : rattaché aux lubrifiants du transport (19) ; à vérifier dans le questionnaire.
+ehcvm_conso,Services rép./ent. trans. perso.,Achat,18,Maintenance et réparation des véhicules,agrege,Regroupé sous 'Maintenance et réparation des véhicules'.
+ehcvm_conso,Transport inter-localité car,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Transport inter-localité traction animale,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Transport interlocalité par eau,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,"Timbre postaux, expédition mandat",Achat,22,Poste,agrege,Regroupé sous 'Poste'.
+ehcvm_conso,Frais envoi de fax,Achat,22,Poste,agrege,Regroupé sous 'Poste'.
+ehcvm_conso,Produits de jardinage,Achat,27,"Jardins, plantes et fleurs",exact,"Correspondance directe 'Jardins, plantes et fleurs'."
+ehcvm_conso,Aliments/Entretien animaux de compagnie,Achat,28,Animaux domestiques et les coûts,exact,Correspondance directe 'Animaux domestiques et les coûts'.
+ehcvm_conso,Droit entrée manifestations sportives,Achat,29,"Frais pour le sport, cinéma, musée",agrege,"Regroupé sous 'Frais pour le sport, cinéma, musée'."
+ehcvm_conso,"Droit entrée cinéma/concert/théâtre, etc.",Achat,29,"Frais pour le sport, cinéma, musée",agrege,"Regroupé sous 'Frais pour le sport, cinéma, musée'."
+ehcvm_conso,Autres services récréatifs (photo),Achat,33,Autres services de loisirs,exact,Correspondance directe 'Autres services de loisirs'.
+ehcvm_conso,Masque lavable contre la COVID-19,Achat,15,Médicament et produits et équipement thérapeutiques,proche,Produit ou équipement thérapeutique (libellé du poste 15).
+ehcvm_conso,Médicaments en pharmacie sans ordonnance,Achat,15,Médicament et produits et équipement thérapeutiques,agrege,Regroupé sous 'Médicament et produits et équipement thérapeutiques'.
+ehcvm_conso,Parfum,Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,Brosse à dents,Achat,41,Voyage et autres articles personnels,incertain,Produits de toilette : pas de poste dédié dans la nomenclature MLI ; rattachés à 'Voyage et autres articles personnels' (41) par défaut.
+ehcvm_conso,Contraceptifs,Achat,15,Médicament et produits et équipement thérapeutiques,agrege,Regroupé sous 'Médicament et produits et équipement thérapeutiques'.
+ehcvm_conso,Frais de photocopies de document,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Ticket de peage et assimilé,Achat,21,Autres coûts liés au transport,agrege,Regroupé sous 'Autres coûts liés au transport'.
+ehcvm_conso,Tissus habillement,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Vêtements femmes,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Sous-vêtements femme,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Vêtements enfants,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Vêtements hommes,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Sous-vêtements homme,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais confection vêtements homme,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais confection vêtements femme,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais de confection vêtements enfants,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Chaussures hommes,Achat,4,Chaussures et réparation,agrege,Regroupé sous 'Chaussures et réparation'.
+ehcvm_conso,Chaussures femmes,Achat,4,Chaussures et réparation,agrege,Regroupé sous 'Chaussures et réparation'.
+ehcvm_conso,Chaussures enfants,Achat,4,Chaussures et réparation,agrege,Regroupé sous 'Chaussures et réparation'.
+ehcvm_conso,Habits/Chaussures fêtes,Achat,3,Habillement,incertain,"Habits ET chaussures en un seul code EHCVM : rattaché à 'Habillement' (3) par défaut, part des chaussures (4) non séparable."
+ehcvm_conso,Matériel entretien/répar. du logement,Achat,6,Entretien de la maison,agrege,Regroupé sous 'Entretien de la maison'.
+ehcvm_conso,Main-oeuvre entretien/répar. logement,Achat,6,Entretien de la maison,agrege,Regroupé sous 'Entretien de la maison'.
+ehcvm_conso,"Mat. const. (ciment, briques, etc.)",Achat,,,sans_equivalent,Investissement logement (coicop 'not included') : hors consommation de l'oracle.
+ehcvm_conso,"Aut. mat. const. (tôles, bois, élec., etc.)",Achat,,,sans_equivalent,Investissement logement (coicop 'not included') : hors consommation de l'oracle.
+ehcvm_conso,Main-oeuvre construction,Achat,,,sans_equivalent,Investissement logement (coicop 'not included') : hors consommation de l'oracle.
+ehcvm_conso,Frais puits/forage,Achat,,,sans_equivalent,Investissement logement (coicop 'not included') : hors consommation de l'oracle.
+ehcvm_conso,Frais acquisition terrain logement,Achat,,,sans_equivalent,Investissement logement (coicop 'not included') : hors consommation de l'oracle.
+ehcvm_conso,Frais études architecte,Achat,,,sans_equivalent,Investissement logement (coicop 'not included') : hors consommation de l'oracle.
+ehcvm_conso,Frais abonnement réseau eau,Achat,7,Approvisionnement en eau,agrege,Regroupé sous 'Approvisionnement en eau'.
+ehcvm_conso,Frais abonnement électricité,Achat,10,Electricité,agrege,Regroupé sous 'Electricité'.
+ehcvm_conso,Frais connexion eau,Achat,7,Approvisionnement en eau,incertain,Frais de branchement (investissement logement) rattachés à l'eau.
+ehcvm_conso,Frais connexion électricité,Achat,10,Electricité,incertain,Frais de branchement rattachés à l'électricité.
+ehcvm_conso,Meubles salon,Achat,51,Meubles et revêtement de sol,agrege,Regroupé sous 'Meubles et revêtement de sol'.
+ehcvm_conso,Lit/matelas et aut. meubles chambre,Achat,51,Meubles et revêtement de sol,agrege,Regroupé sous 'Meubles et revêtement de sol'.
+ehcvm_conso,Réparation de meubles,Achat,6,Entretien de la maison,agrege,Regroupé sous 'Entretien de la maison'.
+ehcvm_conso,Linge de maison,Achat,52,Textiles domestiques,agrege,Regroupé sous 'Textiles domestiques'.
+ehcvm_conso,Appareils électro-ménagers,Achat,63,Autres petits appareils électroménagers,incertain,Électroménager non détaillé rattaché aux petits appareils.
+ehcvm_conso,Plaque solaire ,Achat,65,Gros outillages et matériel pour la maintenance,incertain,Équipement solaire rattaché au gros outillage/matériel de maintenance faute de poste énergie.
+ehcvm_conso,Batterie plaque solaire/aut. équip. solaire,Achat,65,Gros outillages et matériel pour la maintenance,incertain,Équipement solaire rattaché au gros outillage/matériel de maintenance faute de poste énergie.
+ehcvm_conso,Réparation appareils électro-ménagers,Achat,9,Autres services et coûts domestiques,incertain,Réparation d'appareils : pas de poste dédié non durable (80 'Réparation de matériel audiovisuel' est durable annuel) ; rattachée aux autres services domestiques.
+ehcvm_conso,Vaisselle,Achat,64,"Verrerie, vaisselle et ustensiles de cuisine",agrege,"Regroupé sous 'Verrerie, vaisselle et ustensiles de cuisine'."
+ehcvm_conso,Ustensiles cuisine,Achat,64,"Verrerie, vaisselle et ustensiles de cuisine",agrege,"Regroupé sous 'Verrerie, vaisselle et ustensiles de cuisine'."
+ehcvm_conso,Autres ustensiles de ménage,Achat,64,"Verrerie, vaisselle et ustensiles de cuisine",agrege,"Regroupé sous 'Verrerie, vaisselle et ustensiles de cuisine'."
+ehcvm_conso,Outillage de maison,Achat,66,Petits outillages et accessoires divers,agrege,Regroupé sous 'Petits outillages et accessoires divers'.
+ehcvm_conso,"Lampes (élect., tempêtes, torches)",Achat,66,Petits outillages et accessoires divers,incertain,Petits équipements rattachés aux petits outillages et accessoires divers.
+ehcvm_conso,Achat voiture personnelle,Achat,67,"Nouvelle voiture, moto et minibus",agrege,"Regroupé sous 'Nouvelle voiture, moto et minibus'."
+ehcvm_conso,Achat moto personnelle,Achat,69,Cycles et motocycles,exact,Correspondance directe 'Cycles et motocycles'.
+ehcvm_conso,Pièces détachées moyen loco.,Achat,18,Maintenance et réparation des véhicules,agrege,Regroupé sous 'Maintenance et réparation des véhicules'.
+ehcvm_conso,Frais assurance moyen loco,Achat,45,Assurance voyage et incendie,incertain,Assurance du véhicule rattachée à 'Assurance voyage et incendie'.
+ehcvm_conso,Vignette auto/moto,Achat,21,Autres coûts liés au transport,agrege,Regroupé sous 'Autres coûts liés au transport'.
+ehcvm_conso,Location véhicule usage perso.,Achat,21,Autres coûts liés au transport,agrege,Regroupé sous 'Autres coûts liés au transport'.
+ehcvm_conso,Transport inter-urb. en train,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,Transport en avion,Achat,71,Voyages internationaux,proche,"Transport aérien rattaché à 'Voyages internationaux' (71, non durable)."
+ehcvm_conso,Frais de déménagement,Achat,9,Autres services et coûts domestiques,agrege,Regroupé sous 'Autres services et coûts domestiques'.
+ehcvm_conso,"Frais visa, taxes aéroport",Achat,71,Voyages internationaux,incertain,Frais de voyage à l'étranger rattachés aux voyages internationaux.
+ehcvm_conso,Achat téléphone portable,Achat,72,Téléphones portables,exact,Correspondance directe 'Téléphones portables'.
+ehcvm_conso,Appareils musique/images,Achat,76,Autre matériel du son et de l'image,agrege,Regroupé sous 'Autre matériel du son et de l'image'.
+ehcvm_conso,"Ordi./imprimante/tablette, etc.",Achat,79,Ordinateurs personnels,exact,Correspondance directe 'Ordinateurs personnels'.
+ehcvm_conso,Réparation appareils électroniques,Achat,9,Autres services et coûts domestiques,incertain,Réparation d'appareils : pas de poste dédié non durable (80 'Réparation de matériel audiovisuel' est durable annuel) ; rattachée aux autres services domestiques.
+ehcvm_conso,Petit mat. électronique usage perso.,Achat,66,Petits outillages et accessoires divers,incertain,Petits équipements rattachés aux petits outillages et accessoires divers.
+ehcvm_conso,Articles sport et détente,Achat,26,"Equipement de sport, camping",exact,"Correspondance directe 'Equipement de sport, camping'."
+ehcvm_conso,"Livre non scolaire, bande dessinée",Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Papier rame/envelop./article dessin,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Frais pélérinage,Achat,37,Vacances organisées,incertain,Pèlerinage rattaché aux vacances organisées (voyage organisé).
+ehcvm_conso,Formation professionnelle,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Frais cours particuliers pour adultes,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,"Services hébergement: hôtel, etc.",Achat,36,Hôtel et services de logement,exact,Correspondance directe 'Hôtel et services de logement'.
+ehcvm_conso,"Montres, réveils",Achat,40,"Bijoux, horloges et montres",agrege,"Regroupé sous 'Bijoux, horloges et montres'."
+ehcvm_conso,Bijoux,Achat,40,"Bijoux, horloges et montres",agrege,"Regroupé sous 'Bijoux, horloges et montres'."
+ehcvm_conso,Autres effets personnels,Achat,41,Voyage et autres articles personnels,agrege,Regroupé sous 'Voyage et autres articles personnels'.
+ehcvm_conso,Frais assurance maison/moyen trans.,Achat,43,Assurance maison,exact,Correspondance directe 'Assurance maison'.
+ehcvm_conso,Taxes habitation/voiries,Achat,,,sans_equivalent,"Impôt, pas une consommation (coicop 'NOT CONSUMPTION')."
+ehcvm_conso,Frais assurance vie,Achat,,,sans_equivalent,Assurance vie exclue du poste 46 (libellé 'sans l'assurance vie').
+ehcvm_conso,Frais assurance maladie,Achat,44,Assurance maladie,exact,Correspondance directe 'Assurance maladie'.
+ehcvm_conso,Frais évacuations sanitaires,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Frais légalisation doc. adm.,Achat,,,sans_equivalent,Frais administratifs : pas de poste.
+ehcvm_conso,"Aut. serv. (radio/tv, pompe funèbre, etc.)",Achat,50,Frais funérailles et autres services,incertain,Dépense de funérailles rattachée au poste 50 'Frais funérailles et autres services'.
+ehcvm_conso,Frais insc./scol. préscolaire,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Cotisations préscolaire,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Livres/cahiers préscolaire,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Aut. matériel préscolaire,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Uniformes préscolaire,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais cantine préscolaire,Achat,38,Frais de scolarité et de prise en charge de l'enfant,incertain,Cantine scolaire rattachée aux frais de scolarité et de prise en charge de l'enfant (pas de poste repas).
+ehcvm_conso,Frais transport préscolaire,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,"Aut. (soutien, repet.) préscolaire",Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Frais insc./scol. primaire,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Cotisations primaire,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Livres/cahiers primaire,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Aut. matériel primaire,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Uniformes primaire,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais cantine primaire,Achat,38,Frais de scolarité et de prise en charge de l'enfant,incertain,Cantine scolaire rattachée aux frais de scolarité et de prise en charge de l'enfant (pas de poste repas).
+ehcvm_conso,Frais transport primaire,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,"Aut. (soutien, repet.) primaire",Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Frais insc./scol. secondaire 1,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Cotisations secondaire 1,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Livres/cahiers secondaire 1,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Aut. matériel secondaire 1,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Uniformes secondaire 1,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais cantine secondaire 1,Achat,38,Frais de scolarité et de prise en charge de l'enfant,incertain,Cantine scolaire rattachée aux frais de scolarité et de prise en charge de l'enfant (pas de poste repas).
+ehcvm_conso,Frais transport secondaire 1,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,"Aut. (soutien, repet.) secondaire 1",Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Frais insc./scol. secondaire 2,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Cotisations secondaire 2,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Livres/cahiers secondaire 2,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Aut. matériel secondaire 2,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Uniformes secondaire 2,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais cantine secondaire 2,Achat,38,Frais de scolarité et de prise en charge de l'enfant,incertain,Cantine scolaire rattachée aux frais de scolarité et de prise en charge de l'enfant (pas de poste repas).
+ehcvm_conso,Frais transport secondaire 2,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,"Aut. (soutien, repet.) secondaire 2",Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Frais insc./scol. supérieur,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Cotisations supérieur,Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Livres/cahiers supérieur,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Aut. matériel supérieur,Achat,35,"Livres, papiers et d'autre fournitures",agrege,"Regroupé sous 'Livres, papiers et d'autre fournitures'."
+ehcvm_conso,Uniformes supérieur,Achat,3,Habillement,agrege,Regroupé sous 'Habillement'.
+ehcvm_conso,Frais cantine supérieur,Achat,38,Frais de scolarité et de prise en charge de l'enfant,incertain,Cantine scolaire rattachée aux frais de scolarité et de prise en charge de l'enfant (pas de poste repas).
+ehcvm_conso,Frais transport supérieur,Achat,20,Bus et taxi,agrege,Regroupé sous 'Bus et taxi'.
+ehcvm_conso,"Aut. (soutien, repet.) supérieur",Achat,38,Frais de scolarité et de prise en charge de l'enfant,agrege,Regroupé sous 'Frais de scolarité et de prise en charge de l'enfant'.
+ehcvm_conso,Consultation generaliste,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Consultation specialiste,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Consultation dentiste,Achat,17,Soins dentaires,exact,Correspondance directe 'Soins dentaires'.
+ehcvm_conso,Consultation guerisseur,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Examens medicaux hors hosp.,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Medic. modernes public hors hosp.,Achat,15,Médicament et produits et équipement thérapeutiques,agrege,Regroupé sous 'Médicament et produits et équipement thérapeutiques'.
+ehcvm_conso,Medic. modernes privé hors hosp.,Achat,15,Médicament et produits et équipement thérapeutiques,agrege,Regroupé sous 'Médicament et produits et équipement thérapeutiques'.
+ehcvm_conso,Medic. tradi. hors hosp.,Achat,15,Médicament et produits et équipement thérapeutiques,agrege,Regroupé sous 'Médicament et produits et équipement thérapeutiques'.
+ehcvm_conso,Vaccinations,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Circonsition,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Bilan santé,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Test Covid,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,"Transport ambulance, etc.",Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Hospitalisation,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Frais accouchement,Achat,16,Soins médicaux,agrege,Regroupé sous 'Soins médicaux'.
+ehcvm_conso,Frais verres correcteurs/monture,Achat,15,Médicament et produits et équipement thérapeutiques,proche,Produit ou équipement thérapeutique (libellé du poste 15).
+ehcvm_conso,"Béquil./chaises roul./prothèses, etc.",Achat,15,Médicament et produits et équipement thérapeutiques,proche,Produit ou équipement thérapeutique (libellé du poste 15).
+ehcvm_conso,VU Salon (Fauteuils/table basse),Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Table manger (table/chaises),Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Lit,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Matelas simple,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Armoires et autres meubles,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Tapis,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Fer repasser electrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Fer repasser charbon,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Cuisiniere gaz/electrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Bonbonne de gaz,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Rechaud (plaque) gaz/electrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Four micro-onde/electrique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Foyers ameliores,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Mixeur/Presse-fruits non elec.,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Refrigerateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Congelateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Ventilateur sur pied,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Radio simple/Radiocassette,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Appareil TV,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Magnetoscope/CD/DVD,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Antenne parabolique/decodeur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,"VU Lave-linge, seche linge",Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Aspirateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Climatiseurs/splits,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Tondeuse gazon/jardinage,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Groupe electrogene,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Voiture personnelle,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Cyclomoteur/Vélomoteur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Bicyclette,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Appareil photo,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Chaine Hi Fi,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Telephone fixe,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Telephone portable,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Tablette,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Ordinateur,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Guitare,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,VU Piano/appareil musique,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV et le SEN : les durables viennent du module s12."
+ehcvm_conso,Alimentation fêtes,Achat,,,sans_equivalent,"Alimentation de cérémonie, non détaillée par produit : hors des 20 postes alimentaires de l'oracle."
+ehcvm_conso,Alimentation mariage/baptême/comm.,Achat,,,sans_equivalent,"Alimentation de cérémonie, non détaillée par produit : hors des 20 postes alimentaires de l'oracle."
+ehcvm_conso,Alimentation funérailles/autres,Achat,,,sans_equivalent,"Alimentation de cérémonie, non détaillée par produit : hors des 20 postes alimentaires de l'oracle."
+ehcvm_conso,Boisson fêtes,Achat,,,sans_equivalent,"Alimentation de cérémonie, non détaillée par produit : hors des 20 postes alimentaires de l'oracle."
+ehcvm_conso,Boisson mariage/baptême/comm.,Achat,,,sans_equivalent,"Alimentation de cérémonie, non détaillée par produit : hors des 20 postes alimentaires de l'oracle."
+ehcvm_conso,Boisson funérailles/autres,Achat,,,sans_equivalent,"Alimentation de cérémonie, non détaillée par produit : hors des 20 postes alimentaires de l'oracle."
+ehcvm_conso,Habits/chaussures mar./bapt./comm.,Achat,3,Habillement,incertain,"Habits ET chaussures en un seul code EHCVM : rattaché à 'Habillement' (3) par défaut, part des chaussures (4) non séparable."
+ehcvm_conso,Habits/chaussures funér./autres,Achat,3,Habillement,incertain,"Habits ET chaussures en un seul code EHCVM : rattaché à 'Habillement' (3) par défaut, part des chaussures (4) non séparable."
+ehcvm_conso,Location salle/chaise fêtes,Achat,33,Autres services de loisirs,incertain,Location pour fêtes/cérémonies rattachée aux autres services de loisirs.
+ehcvm_conso,Location salle/chaise mar./bapt./comm.,Achat,33,Autres services de loisirs,incertain,Location pour fêtes/cérémonies rattachée aux autres services de loisirs.
+ehcvm_conso,Location salle/chaise funér./autres,Achat,50,Frais funérailles et autres services,incertain,Dépense de funérailles rattachée au poste 50 'Frais funérailles et autres services'.
+s12,Antenne parabolique / décodeur,,75,"Télé, y compris l'antenne, vidéo",exact,"Correspondance directe 'Télé, y compris l'antenne, vidéo'."
+s12,Appareil TV,,75,"Télé, y compris l'antenne, vidéo",exact,"Correspondance directe 'Télé, y compris l'antenne, vidéo'."
+s12,Appareil photo,,77,"Appareils photos, caméras",exact,"Correspondance directe 'Appareils photos, caméras'."
+s12,Armoires et autres meubles,,51,Meubles et revêtement de sol,agrege,Regroupé sous 'Meubles et revêtement de sol'.
+s12,Aspirateur,,61,Aspirateurs,exact,Correspondance directe 'Aspirateurs'.
+s12,"Bicyclette, vélo de course",,69,Cycles et motocycles,exact,Correspondance directe 'Cycles et motocycles'.
+s12,Bonbonne de gaz,,54,"Gazinières, cuisinières électriques",incertain,"Rattaché à 'Gazinières, cuisinières électriques' faute de poste dédié ; à vérifier."
+s12,Camescope,,77,"Appareils photos, caméras",agrege,"Regroupé sous 'Appareils photos, caméras'."
+s12,Caméra Vidéo,,77,"Appareils photos, caméras",agrege,"Regroupé sous 'Appareils photos, caméras'."
+s12,Chaîne Hi Fi,,74,Radio ou autre équipement audio,proche,Rattaché à 'Radio ou autre équipement audio' (proche).
+s12,Climatiseurs/Splits amovibles,,57,Gros appareils ménagers,proche,Rattaché à 'Gros appareils ménagers' (proche).
+s12,Congélateur,,53,Réfrigérateurs et congélateurs,exact,Correspondance directe 'Réfrigérateurs et congélateurs'.
+s12,Cuisinière à gaz ou électrique,,54,"Gazinières, cuisinières électriques",exact,"Correspondance directe 'Gazinières, cuisinières électriques'."
+s12,"Cyclomoteur/Vélomoteur, motocyclette",,69,Cycles et motocycles,exact,Correspondance directe 'Cycles et motocycles'.
+s12,Fer à repasser à charbon,,58,Fer à repasser,exact,Correspondance directe 'Fer à repasser'.
+s12,Fer à repasser électrique,,58,Fer à repasser,exact,Correspondance directe 'Fer à repasser'.
+s12,Four à micro-onde ou électrique,,60,Fours micro-ondes,exact,Correspondance directe 'Fours micro-ondes'.
+s12,Foyers améliorés,,54,"Gazinières, cuisinières électriques",incertain,"Rattaché à 'Gazinières, cuisinières électriques' faute de poste dédié ; à vérifier."
+s12,Fusils de chasse,,,,sans_equivalent,Arme : pas de poste.
+s12,Groupe électrogène,,65,Gros outillages et matériel pour la maintenance,incertain,Rattaché à 'Gros outillages et matériel pour la maintenance' faute de poste dédié ; à vérifier.
+s12,Guitare,,81,Instruments de musique,exact,Correspondance directe 'Instruments de musique'.
+s12,Immeuble/Maison,,,,sans_equivalent,"Actif immobilier, pas un bien durable de consommation."
+s12,Imprimante/Fax,,79,Ordinateurs personnels,agrege,Regroupé sous 'Ordinateurs personnels'.
+s12,"Lave-linge, sèche linge",,56,Machines à laver et à sécher,exact,Correspondance directe 'Machines à laver et à sécher'.
+s12,Lit,,51,Meubles et revêtement de sol,agrege,Regroupé sous 'Meubles et revêtement de sol'.
+s12,Magnétoscope/CD/DVD,,76,Autre matériel du son et de l'image,exact,Correspondance directe 'Autre matériel du son et de l'image'.
+s12,Matelas simple,,51,Meubles et revêtement de sol,agrege,Regroupé sous 'Meubles et revêtement de sol'.
+s12,Mixeur/Presse-fruits non électrique,,59,Mixeurs de tout genre,exact,Correspondance directe 'Mixeurs de tout genre'.
+s12,Ordinateur,,79,Ordinateurs personnels,exact,Correspondance directe 'Ordinateurs personnels'.
+s12,Piano et autre appareil de musique,,81,Instruments de musique,exact,Correspondance directe 'Instruments de musique'.
+s12,Pirogue et hors-bord (bateaux de plaisance),,70,Autre équipement de transport,proche,Rattaché à 'Autre équipement de transport' (proche).
+s12,Radio simple/Radiocassette,,74,Radio ou autre équipement audio,exact,Correspondance directe 'Radio ou autre équipement audio'.
+s12,Robot de cuisine électrique (Moulinex),,59,Mixeurs de tout genre,proche,Rattaché à 'Mixeurs de tout genre' (proche).
+s12,Réchaud (plaque) à gaz ou électrique,,54,"Gazinières, cuisinières électriques",proche,"Rattaché à 'Gazinières, cuisinières électriques' (proche)."
+s12,Réfrigérateur,,53,Réfrigérateurs et congélateurs,exact,Correspondance directe 'Réfrigérateurs et congélateurs'.
+s12,Salon  (Fauteuils et table basse),,51,Meubles et revêtement de sol,agrege,Regroupé sous 'Meubles et revêtement de sol'.
+s12,Table à manger  (table + chaises),,51,Meubles et revêtement de sol,agrege,Regroupé sous 'Meubles et revêtement de sol'.
+s12,Tablette,,79,Ordinateurs personnels,agrege,Regroupé sous 'Ordinateurs personnels'.
+s12,Tapis,,51,Meubles et revêtement de sol,exact,Correspondance directe 'Meubles et revêtement de sol'.
+s12,Terrain non bâti,,,,sans_equivalent,"Actif foncier, pas un bien durable de consommation."
+s12,Tondeuse à gazon et autre article de jardinage,,65,Gros outillages et matériel pour la maintenance,incertain,Rattaché à 'Gros outillages et matériel pour la maintenance' faute de poste dédié ; à vérifier.
+s12,Téléphone fixe,,73,Autres équipements de téléphones et fax,exact,Correspondance directe 'Autres équipements de téléphones et fax'.
+s12,Téléphone portable,,72,Téléphones portables,exact,Correspondance directe 'Téléphones portables'.
+s12,Ventilateur sur pied,,57,Gros appareils ménagers,proche,Rattaché à 'Gros appareils ménagers' (proche).
+s12,Voiture personnelle,,67,"Nouvelle voiture, moto et minibus",agrege,"Regroupé sous 'Nouvelle voiture, moto et minibus'."

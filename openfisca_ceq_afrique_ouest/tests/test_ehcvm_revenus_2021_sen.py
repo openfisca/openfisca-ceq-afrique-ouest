@@ -1,0 +1,267 @@
+"""A4 lot 5 : Sénégal 2021, volet revenus (``TaxeIneq_inc_harm_SEN``), config :data:`revenus_2021.SEN_2021`.
+
+Pas d'oracle SEN (contrairement à la Côte d'Ivoire). Preuve en quatre temps (lecture de la collection
+``ehcvm_senegal`` 2021, parquets lus par colonnes) :
+
+1. test démographique PRÉALABLE (ménages/individus = collection, clés uniques, ``pond_i`` = ``hhweight``) ;
+2. ``cov_m_conso`` (= ``dtot``) pondéré = total pondéré du fichier ``ehcvm_welfare`` ;
+3. tableau des totaux pondérés par colonne + NaN, journalisé (:data:`revenus_2021.JOURNAL_ABSENCES`,
+   :data:`revenus_2021.JOURNAL_S15`, journal des plafonds passé en argument) ;
+4. garde de non-régression (lignes, empreinte, totaux) : valeurs figées le 23/12/2026, mutation-testées
+   indirectement par le test CIV existant (même code, pas de copie).
+
+Tous les tests sont SAUTÉS si la collection ``ehcvm_senegal_2021`` est introuvable.
+"""
+
+import dataclasses
+import math
+
+import pandas as pd
+import pytest
+
+from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2021 as r
+from openfisca_ceq_afrique_ouest.data.ehcvm.socle import COLONNES_INC, repertoire_collection, table
+
+pytestmark = pytest.mark.skipif(
+    repertoire_collection(r.SEN_2021.enquete) is None, reason="collection EHCVM Sénégal 2021 introuvable"
+)
+
+# Garde SEN 2021 : valeurs figées le 23/12/2026 (A4 lot 5), vérifiées une fois contre la collection. Un écart ici
+# est soit un écart de portage du code, soit une évolution de la collection locale : JAMAIS ajusté sans regarder.
+GARDE_SEN_2021 = {
+    "inc_lignes": 63530,
+    # Lot 6 (24/12/2026) : empreinte mise à jour par l'ajout du volet pêche (voir rev_i_agricoles ci-dessous) ;
+    # ancienne empreinte (pêche à 0, choix provisoire) : 3657895350480010592.
+    # 24/12/2026 : bornage agricole [−2, 10] × dtot activé pour le SEN (ConfigPays.bornage_agricole) ; empreinte
+    # avant bornage : 4947281293361359435.
+    # 24/12/2026 (décision de l'utilisateur, analyse SEN dons/élevage) : élevage = ventes + lait transformé s17q40,
+    # charges sans achats d'animaux s17q09 (ConfigPays.elevage_lait_transforme / elevage_achats_animaux_en_charge) ;
+    # empreinte avant ces deux options (bornage seul) : 7334434140217703298.
+    # 24/12/2026 (décision A, analyse MLI) : ventes d'élevage à propriétaire absent du registre (23 lignes)
+    # rattachées au chef (ConfigPays.proprietaire_hors_registre) ; empreinte avant : 4696030790284877000.
+    "inc_hash": 6295223624699097595,
+    "inc_nan": {
+        "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
+        "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
+        "cov_i_no_pere": 39429, "cov_i_secteur_activite": 63530, "cov_i_secteur_calage": 63530,
+        "cov_i_secteur_formel_informel": 41479, "cov_i_secteur_publique_prive": 41479,
+        "cov_i_statut_matrimonial": 16, "cov_i_type_ecole": 49005,
+        "rev_i_transferts_publics": 63530,  # AUCUN barème sourcé pour le Sénégal (A4 lot 5) : colonne entière NaN.
+    },
+    "inc_totaux": {
+        "cov_i_age": 436588524.042619, "cov_i_cadre": 47298440.30589907, "cov_i_categorie_CGU": 0.0,
+        "cov_i_chomage": 187124.98175732399, "cov_i_classe_frequente": 12374786.200762797,
+        "cov_i_conso": 10082667993023.863, "cov_i_inactif": 10777230.245752,
+        "cov_i_lien_cm": 79246018.1398232, "cov_i_no_mere": 59039015.182494156,
+        "cov_i_no_pere": 22354456.537116878, "cov_i_secteur_activite": 0.0, "cov_i_secteur_calage": 0.0,
+        "cov_i_secteur_formel_informel": 344406.0655906247, "cov_i_secteur_publique_prive": 237852.77131624048,
+        "cov_i_sexe": 27430564.394342154, "cov_i_statut_matrimonial": 29423254.566783115,
+        "cov_i_type_ecole": 3074096.204008545,
+        "cov_m_conso": 95486815924763.94, "cov_m_conso_incl_equipement": 95486815924763.94,
+        "cov_m_proprietaire": 15323259.811063953, "cov_m_region": 100440624.89151356,
+        "cov_m_taille": 204772426.61330712, "cov_m_urbain_rural": 27165737.3985101,
+        "pond_i": 8560951207.699165,
+        # Lot 6 (24/12/2026) : pêche désormais CALCULÉE (s18_1/2/3_me, structure vérifiée — voir le commentaire
+        # de SEN_2021 dans revenus_2021.py), charges 50,3 Md > ventes 31,9 Md pondérées -> peche = -18,4 Md.
+        # ANOMALIE SIGNALÉE, NON ÉTABLIE (voir test_sen_2021_agricoles_anomalie_signalee) : élevage (s17, -154,5 Md
+        # pondérés) toujours négatif ; aucun code de valeur manquante ni erreur d'unité/période trouvé dans la
+        # documentation DDI ni dans les .dta (pas de code 99999999, périodes cohérentes avec la CIV) ; le plus gros
+        # contributeur (grappe 84/ménage 9 : 47,19 M FCFA de charges d'aliments pour volailles, poids 641,6 ->
+        # -27,1 Md à lui seul) déclare des charges ~4x sa propre consommation annuelle (dtot = 12,07 M) : indice
+        # fort d'un montant implausible, mais NON prouvé (pourrait être un élevage commercial réel). Aucun plafond
+        # ad hoc appliqué : rester à -99,86 Md tant que la cause n'est pas établie.
+        # 24/12/2026 : bornage [−2, 10] × dtot de chaque volet du ménage (décision par pays, même règle que les
+        # indépendants) : −99,86 → −82,66 Md ; 9 ménages bornés en élevage, 1 en pêche, 0 en cultures. Le solde
+        # négatif reste : il n'est PAS porté par quelques extrêmes (voir test_sen_2021_agricoles_anomalie_signalee).
+        # 24/12/2026 (options élevage SEN, même motif que inc_hash) : −82,66 → −78,90 Md (+ s17q40) → −32,01 Md
+        # (s17q09 hors charges) ; élevage borné −141,5 → −90,9 Md. Ancienne valeur : -82662280265.83597.
+        # 24/12/2026 (décision A) : 23 ventes d'élevage à propriétaire hors registre rattachées au chef (4,57 Md de
+        # ventes pondérées) : −32,01 → −29,80 Md ; aucune ligne s10/cultures/pêche concernée. Ancienne valeur :
+        # -32006287969.3841.
+        "rev_i_agricoles": -29799357973.72729,
+        "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 61411835712.15364,
+        "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 987011946226.2512,
+        "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
+        "rev_i_locatifs": 147477418781.551, "rev_i_loyers_imputes": 870854495070.0435,
+        "rev_i_pensions": 191841895103.08612, "rev_i_salaires_formels": 881234531412.0923,
+        "rev_i_salaires_informels": 1208011018987.7698, "rev_i_transferts_publics": 0.0,
+    },
+}
+
+
+def _empreinte(frame):
+    return int(pd.util.hash_pandas_object(frame, index=False).sum() % (2**63))
+
+
+def test_sen_2021_demographique_prealable():
+    """Porte d'entrée : effectifs et clés de ``demographie`` = collection, ``pond_i`` = ``hhweight``."""
+    dossier = repertoire_collection(r.SEN_2021.enquete)
+    demo = r.demographie(r.SEN_2021, dossier)
+
+    ind = table(dossier, r.SEN_2021.t("ehcvm_individu"), ["hhid", "grappe", "menage", "vague", "numind", "hhweight"])
+    wel = table(dossier, r.SEN_2021.t("ehcvm_welfare"), ["hhid", "hhweight"])
+
+    assert len(demo) == len(ind), "effectif individus : demographie() doit couvrir toute la collection"
+    assert demo["hh_id"].astype("int64").nunique() == wel["hhid"].nunique() == len(wel)
+    # clé unique (hh_id, pers_id)
+    assert demo[["hh_id", "pers_id"]].drop_duplicates().shape[0] == len(demo)
+    # pond_i == hhweight ménage (ehcvm_welfare), vérifié ligne à ligne
+    chk = ind.merge(wel.rename(columns={"hhweight": "hhweight_welfare"}), on="hhid", how="left")
+    assert (chk["hhweight"].astype("float64") - chk["hhweight_welfare"].astype("float64")).abs().max() == 0.0
+    # Pas de population totale publiée trouvée dans les métadonnées de la collection (config.ini / JSON) pour
+    # comparaison : la somme des poids (pond_i, 1 ligne/individu) est seulement rapportée, pas comparée à une
+    # référence externe.
+    assert float(demo["pond_i"].astype("float64").sum()) > 0
+
+
+def test_sen_2021_dtot_egal_welfare():
+    """``cov_m_conso`` (= ``dtot``) pondéré, dédoublonné par ménage, égal au total pondéré d'``ehcvm_welfare``."""
+    dossier = repertoire_collection(r.SEN_2021.enquete)
+    demo = r.demographie(r.SEN_2021, dossier)
+    cov_m_conso, _ = r.consommation(r.SEN_2021, dossier, demo)
+    m = pd.DataFrame({"hh_id": demo["hh_id"], "cov_m_conso": cov_m_conso.to_numpy(), "pond_i": demo["pond_i"]})
+    m = m.drop_duplicates(subset=["hh_id"])
+    total_inc = float((m["cov_m_conso"] * m["pond_i"]).sum())
+
+    wel = table(dossier, r.SEN_2021.t("ehcvm_welfare"), ["dtot", "hhweight"])
+    total_welfare = float((wel["dtot"].astype("float64") * wel["hhweight"].astype("float64")).sum())
+    assert math.isclose(total_inc, total_welfare, rel_tol=1e-12)
+
+
+def test_sen_2021_peche_calculee():
+    """Lot 6 (24/12/2026) : la collection SEN ne regroupe pas la pêche en 5 modules (s18_1..s18_5) comme la CIV
+    mais en 3 (s18_1_me : charges ménage ; s18_2_me/s18_3_me : ventes saison haute/basse, par espèce) — mêmes
+    numéros de question (s18q19/s18q19a__0, s18q25/s18q25a__0) que la CIV, aucune table absente. Volet calculé,
+    pas omis : charges pondérées 50,3 Md > ventes pondérées 31,9 Md -> pêche nette -18,4 Md (sur 87 ménages avec
+    vente identifiée, 3 avec charges sans vente)."""
+    dossier = repertoire_collection(r.SEN_2021.enquete)
+    demo = r.demographie(r.SEN_2021, dossier)
+    r.JOURNAL_ABSENCES.pop(("sen", 2021), None)
+    montants, n_avec, n_sans = r.peche(r.SEN_2021, dossier, demo)
+    poids = demo["pond_i"].astype("float64")
+    total = float((montants * poids).sum())
+    assert not (montants == 0.0).all()
+    assert n_avec == 87 and n_sans == 3
+    assert math.isclose(total, -18381020796.473053, rel_tol=1e-9)
+    assert "peche" not in r.JOURNAL_ABSENCES.get(("sen", 2021), {})
+
+
+def test_sen_2021_s15_beneficiaires_sans_bareme():
+    """Aucun barème sourcé pour le Sénégal : bénéficiaires déclarés par programme (:data:`r.JOURNAL_S15`), AUCUN
+    montant imputé (``rev_i_transferts_publics`` entièrement NaN)."""
+    dossier = repertoire_collection(r.SEN_2021.enquete)
+    demo = r.demographie(r.SEN_2021, dossier)
+    r.JOURNAL_S15.pop(("sen", 2021), None)
+    montants, lignes = r.transferts_publics(r.SEN_2021, dossier, demo)
+    assert pd.isna(montants).all()
+    agg = r.JOURNAL_S15[("sen", 2021)]
+    # 16 des 17 programmes ont au moins un bénéficiaire déclaré (le 17e, VIH, code 10, n'en a aucun : absent de
+    # l'agrégat, pas une erreur).
+    assert set(agg["code"]) == set(r.SEN_2021.s15_libelles) - {10}
+    assert (agg["menages"] > 0).all()
+    assert (agg["menages_pond"] > 0).all()
+
+
+def test_sen_2021_garde_totaux_et_empreinte():
+    """Garde de non-régression SEN 2021 (lignes, 39 totaux pondérés à 1e-9, NaN, empreinte exacte)."""
+    ref = GARDE_SEN_2021
+    journal = {}
+    inc = r.construire(r.SEN_2021, journal=journal)
+    assert list(inc.columns) == COLONNES_INC
+    assert len(inc) == ref["inc_lignes"]
+    poids = inc["pond_i"].astype("float64")
+    ecarts = {}
+    for colonne, total in ref["inc_totaux"].items():
+        obtenu = float((inc[colonne].astype("float64") * poids).sum())
+        if not math.isclose(obtenu, total, rel_tol=1e-9, abs_tol=1e-3):
+            ecarts[colonne] = (obtenu, total)
+    assert ecarts == {}
+    assert {c: int(n) for c, n in inc.isna().sum().items() if n} == ref["inc_nan"]
+    assert _empreinte(inc) == ref["inc_hash"]
+    assert set(journal) == {"independants_2021", "transferts_prives_2021", "cultures_2021", "elevage_2021", "peche_2021"}
+    # 24/12/2026 : 7 → 6 ménages planchés en élevage après retrait de s17q09 des charges.
+    assert (journal["elevage_2021"]["plafonnees"], journal["elevage_2021"]["planchees"]) == (2, 6)
+
+
+def test_sen_2021_agricoles_anomalie_signalee():
+    """ANOMALIE SIGNALÉE, CAUSE NON ÉTABLIE : ``rev_i_agricoles`` total pondéré négatif (−99,9 Md FCFA), porté
+    par l'élevage (s17, −154,5 Md) et par la pêche nette (−18,4 Md, lot 6 : volet désormais calculé, voir
+    test_sen_2021_peche_calculee), compensés partiellement par les cultures (s16, +73,0 Md). Lot 6 : vérification
+    spécifique à l'élevage AVANT tout bornage (documentation DDI + .dta s17_me_sen2021) — aucun code de valeur
+    manquante (type 9999999) trouvé dans les colonnes de charges/ventes, périodes de référence identiques à la CIV
+    (12 derniers mois, moyenne mensuelle × nombre de mois), aucune ligne dupliquée par espèce. Le plus gros
+    contributeur (grappe 84/ménage 9, espèce « Poules/poulets ») déclare 4 950 000 FCFA/mois pendant 9 mois
+    d'aliments (max du fichier, 6,4x le max CIV de 770 000), charges totales 47,19 M FCFA — près de 4x sa propre
+    consommation annuelle (dtot = 12,07 M) — pondérées par un poids de 641,6 -> −27,1 Md à lui seul. Indice fort
+    d'un montant implausible mais NON PROUVÉ (ferme commerciale réelle non exclue) : cause rendue NON ÉTABLIE,
+    PAS DE PLAFOND AD HOC. 10 plus gros contributeurs (grappe, menage, vague, charges, ventes, marge, poids) :
+    (84,9,2,47188000,5000000,-42188000,641.58), (57,13,1,15206000,940000,-14266000,753.78),
+    (260,2,2,41561250,12000000,-29561250,133.22), (156,8,2,10850000,2919000,-7931000,714.62),
+    (244,10,1,14437100,960000,-13477100,272.21), (361,13,2,7705000,750000,-6955000,787.12),
+    (64,8,2,9003000,0,-9003000,692.09), (36,6,2,20908000,14500000,-6408000,556.76),
+    (258,1,2,25752000,0,-25752000,126.57), (78,5,2,5840000,0,-5840000,563.72).
+    24/12/2026 : bornage [−2, 10] × dtot des volets agricoles activé pour le SEN (décision par pays, notée au
+    journal) ; il ne retire que 17,2 Md sur −99,9 Md : le solde négatif est diffus (charges > ventes monétaires
+    dans de nombreux ménages), pas porté par quelques extrêmes. Piste (non testée) : les ventes comptent seulement
+    le monétaire, alors que les charges couvrent aussi les animaux autoconsommés ou gardés (variation du cheptel
+    non comptée)."""
+    dossier = repertoire_collection(r.SEN_2021.enquete)
+    demo = r.demographie(r.SEN_2021, dossier)
+    m_cultures, _, _ = r.cultures(r.SEN_2021, dossier, demo)
+    m_elevage, _, _ = r.elevage(r.SEN_2021, dossier, demo)
+    m_peche, _, _ = r.peche(r.SEN_2021, dossier, demo)
+    poids = demo["pond_i"].astype("float64")
+    total_cultures = float((m_cultures * poids).sum())
+    total_elevage = float((m_elevage * poids).sum())
+    total_peche = float((m_peche * poids).sum())
+    assert total_cultures > 0
+    assert total_elevage < 0  # ANOMALIE CONFIRMÉE : figé pour suivre toute évolution, pas pour la valider
+    assert total_peche < 0  # pêche nette aussi négative (charges > ventes sur le périmètre déclaré)
+    # Volets appelés SANS bornage : total brut figé (avant le bornage du 24/12/2026, voir GARDE_SEN_2021).
+    # 24/12/2026 : options élevage SEN (s17q40 en vente, s17q09 hors charges) : −99,86 → −39,50 Md (élevage brut
+    # −154,53 → −94,16 Md). Ancienne valeur : -99861445667.09465.
+    # 24/12/2026 (décision A, propriétaires hors registre au chef) : −39,50 → −37,29 Md. Ancienne valeur :
+    # -39495004424.23865.
+    assert math.isclose(total_cultures + total_elevage + total_peche, -37288074428.58186, rel_tol=1e-9)
+
+
+def _elevage_brut(config):
+    dossier = repertoire_collection(config.enquete)
+    demo = r.demographie(config, dossier)
+    montants, _, _ = r.elevage(config, dossier, demo)
+    return float((montants * demo["pond_i"].astype("float64")).sum())
+
+
+def test_sen_2021_option_lait_transforme_sensible():
+    """24/12/2026 : ``elevage_lait_transforme`` (s17q40) activée pour le SEN ; la désactiver retire ~3,8 Md
+    pondérés de ventes (−94,16 → −97,93 Md, avant bornage). Échoue si l'option est désactivée dans SEN_2021."""
+    assert r.SEN_2021.elevage_lait_transforme
+    avec = _elevage_brut(r.SEN_2021)
+    sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_lait_transforme=False))
+    assert math.isclose(avec, -91957030029.78722, rel_tol=1e-9)  # 24/12/2026 : A (avant : −94,16 Md)
+    assert 3.5e9 < avec - sans < 4.0e9
+
+
+def test_sen_2021_option_achats_animaux_hors_charges_sensible():
+    """24/12/2026 : ``elevage_achats_animaux_en_charge=False`` (s17q09, investissement en cheptel) pour le SEN ;
+    remettre les achats en charge coûte ~56,6 Md pondérés (−94,16 → −150,76 Md, avant bornage). Échoue si
+    l'option est désactivée dans SEN_2021."""
+    assert not r.SEN_2021.elevage_achats_animaux_en_charge
+    avec = _elevage_brut(r.SEN_2021)
+    sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_achats_animaux_en_charge=True))
+    assert math.isclose(avec, -91957030029.78722, rel_tol=1e-9)  # 24/12/2026 : A (avant : −94,16 Md)
+    assert 55e9 < avec - sans < 58e9
+
+
+def test_sen_2021_option_proprietaire_hors_registre_sensible():
+    """24/12/2026 (décision A) : ventes d'élevage dont le propriétaire est absent du registre (23 lignes) rattachées
+    au chef, journalisées ; sans l'option leur part de marge est perdue (élevage brut −91,96 → −94,16 Md). Les
+    2 805 lignes s10b sans propriétaire (s10q15__0 NaN) sont vides (marge nulle) et ne sont pas concernées."""
+    assert r.SEN_2021.proprietaire_hors_registre == "chef"
+    r.JOURNAL_CORRECTIONS.pop(("sen", 2021), None)
+    avec = _elevage_brut(r.SEN_2021)
+    journal = r.JOURNAL_CORRECTIONS[("sen", 2021)]["hors_registre_elevage"]
+    assert (journal["lignes"], journal["sans_chef"]) == (23, 0)
+    sans = _elevage_brut(dataclasses.replace(r.SEN_2021, proprietaire_hors_registre=None))
+    assert math.isclose(sans, -94163960025.444, rel_tol=1e-9)
+    assert 2.0e9 < avec - sans < 2.4e9
