@@ -18,7 +18,6 @@ Changements au portage (aucune valeur produite ne change : empreintes de la cons
 
 ## Reports
 
-- Lignage : aucun sur la branche portée. La branche `lignage-pilote` d'openfisca-senegal (8 commits au-delà de
-  `data-enquete-2011`, non poussée) réécrit consommation et revenus en fonctions-variables (+1 022 lignes dans
-  `revenus.py`), ajoute `lignage_esps_2011.py`, une copie `_lignage.py` du socle et `test_lignage.py` : portage non
-  trivial, non fait (à faire sur `data/_graphe.py` + openfisca_data_manager.lineage, comme l'EMOP 2011).
+- Lignage : porté depuis la branche `lignage-pilote` d'openfisca-senegal (`data/esps_2011/lignage.py`,
+  `LIGNAGE.md`, `tests/test_esps_2011_lignage.py`), sur `openfisca_data_manager.lineage` (colonnes, graphe des
+  variables `VariableGraph`, contrôles `check_steps` et `to_markdown`, depuis 7.6).

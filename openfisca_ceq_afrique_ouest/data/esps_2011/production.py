@@ -21,12 +21,32 @@ from importlib.metadata import version
 from pathlib import Path
 
 import pandas as pd
+from openfisca_data_manager.lineage import MARKDOWN_LABELS_FR
 
-from openfisca_ceq_afrique_ouest.data.esps_2011.consommation import GRAPHE as GRAPHE_CONSOMMATION
-from openfisca_ceq_afrique_ouest.data.esps_2011.consommation import construire_consommation
-from openfisca_ceq_afrique_ouest.data.esps_2011.enquete import FICHIER_EQUIPEMENTS, FICHIER_INDIVIDUS, FICHIER_MENAGES
-from openfisca_ceq_afrique_ouest.data.esps_2011.lignage import CONSOMMATION, LIGNAGE, REVENUS, markdown
-from openfisca_ceq_afrique_ouest.data.esps_2011.revenus import COLONNES, ETIQUETTES, GRAPHE, calculer, construire_revenus
+from openfisca_ceq_afrique_ouest.data.esps_2011.consommation import (
+    GRAPHE as GRAPHE_CONSOMMATION,
+)
+from openfisca_ceq_afrique_ouest.data.esps_2011.consommation import (
+    construire_consommation,
+)
+from openfisca_ceq_afrique_ouest.data.esps_2011.enquete import (
+    FICHIER_EQUIPEMENTS,
+    FICHIER_INDIVIDUS,
+    FICHIER_MENAGES,
+)
+from openfisca_ceq_afrique_ouest.data.esps_2011.lignage import (
+    CONSOMMATION,
+    LIGNAGE,
+    REVENUS,
+    TITRE,
+)
+from openfisca_ceq_afrique_ouest.data.esps_2011.revenus import (
+    COLONNES,
+    ETIQUETTES,
+    GRAPHE,
+    calculer,
+    construire_revenus,
+)
 
 FICHIER_CONSOMMATION = "TaxeIneq_prdt_SEN.dta"
 FICHIER_REVENUS = "TaxeIneq_inc_harm_SEN.dta"
@@ -120,17 +140,17 @@ def main(argv=None):
     p.add_argument("--enquete", required=True, type=Path, help="Dossier DONNEES de l'ESPS 2011")
     args = parser.parse_args(argv)
     if args.commande == "lignage":
-        titre = "Lignage des fichiers TaxIneq de l'ESPS 2011"
-        print(markdown(LIGNAGE, titre) if args.format == "md" else LIGNAGE.to_json(), end="")
+        rendu = LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR) if args.format == "md" else LIGNAGE.to_json()
+        print(rendu, end="")
         return
     if args.commande in ("graphe", "fiche"):
         graphe = GRAPHE_CONSOMMATION if args.consommation else GRAPHE
         if args.commande == "fiche":
-            print(graphe.fiche(args.variable, args.sans))
+            print(graphe.describe(args.variable, args.sans))
             return
         garder = ["consommation"] if args.consommation else COLONNES
-        mermaid = graphe.mermaid(
-            args.cibles or None, compact=not args.complet, sans=args.sans, contracter=args.contracter, garder=garder
+        mermaid = graphe.to_mermaid(
+            args.cibles or None, compact=not args.complet, without=args.sans, contract=args.contracter, keep=garder
         )
         print(mermaid, end="")
         return
@@ -139,7 +159,7 @@ def main(argv=None):
         lignes = valeurs["pers_id"].index[valeurs["pers_id"] == args.pers_id]
         if len(lignes) != 1:
             raise SystemExit(f"pers_id {args.pers_id} : {len(lignes)} individu(s)")
-        print(GRAPHE.expliquer(valeurs, args.variable, lignes[0], args.sans))
+        print(GRAPHE.explain(valeurs, args.variable, lignes[0], args.sans))
         return
     fiche = produire(args.enquete, args.sortie)
     print(json.dumps(fiche["effectifs"], ensure_ascii=False))

@@ -12,6 +12,7 @@ requires-python = ">=3.11"
 dependencies = [
     "OpenFisca-CEQ >=3.0,<4",  # 3.0 : OpenFisca-Policy remplace OpenFisca-Survey-Manager (aucune API ne change)
     "OpenFisca-Policy >=7.0.0,<8",  # 7.0 : scission de Survey-Manager (statshelpers, scenarios.abstract_scenario) ; apporte OpenFisca-Data-Manager
+    "OpenFisca-Data-Manager >=7.6,<8",  # 7.6 : lignage (openfisca_data_manager.lineage : VariableGraph, variable, Lineage.check_steps, to_markdown)
     "OpenFisca-Core >=44.0.0,<45.0",
     "numexpr",
     "openpyxl",

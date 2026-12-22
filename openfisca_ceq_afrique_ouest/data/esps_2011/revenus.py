@@ -18,9 +18,16 @@ import sys
 
 import numpy as np
 import pandas as pd
+from openfisca_data_manager.lineage import VariableGraph, variable
 
-from openfisca_ceq_afrique_ouest.data._graphe import Graphe, variable
-from openfisca_ceq_afrique_ouest.data._stata import chaine, corriger_aberrants, f32, le, lt, rowtotal
+from openfisca_ceq_afrique_ouest.data._stata import (
+    chaine,
+    corriger_aberrants,
+    f32,
+    le,
+    lt,
+    rowtotal,
+)
 from openfisca_ceq_afrique_ouest.data.esps_2011.consommation import PRODUIT_LOYER_IMPUTE
 from openfisca_ceq_afrique_ouest.data.esps_2011.enquete import (
     BRANCHES_AGRICOLES,
@@ -856,7 +863,7 @@ COLONNES = [
     "cov_i_taxe_Ntaxe",
 ]
 
-GRAPHE = Graphe(sys.modules[__name__])
+GRAPHE = VariableGraph(sys.modules[__name__])
 GROUPES_MENAGE = ("P2", "I8")  # groupes de colonnes du fichier ménage lus en bloc (entrées menage_P2, menage_I8)
 
 
@@ -875,7 +882,7 @@ def entrees(enquete, consommation):
 
 def calculer(enquete, consommation, cibles=COLONNES, cache=None):
     """Toutes les variables nécessaires aux ``cibles`` (``{nom: valeur}``, intermédiaires comprises)."""
-    return GRAPHE.calculer(list(cibles) + ["ordre_lignes"], entrees(enquete, consommation), cache)
+    return GRAPHE.compute(list(cibles) + ["ordre_lignes"], entrees(enquete, consommation), cache)
 
 
 def construire_revenus(enquete, consommation):

@@ -2,27 +2,28 @@
 
 Portés depuis la branche ``data-enquete-2011`` d'openfisca-mali (``tests/data/test_lignage.py``). Le test de copie
 conforme de ``_lignage.py`` n'a plus d'objet : la copie est remplacée par openfisca_data_manager.lineage (colonnes)
-et :mod:`openfisca_ceq_afrique_ouest.data._graphe` (graphe des variables, commun avec l'ENV 2015).
+et son graphe des variables (``VariableGraph``, ``variable``, depuis openfisca-data-manager 7.6, commun avec l'ENV 2015).
 """
 
 import os
 from pathlib import Path
 
 import pytest
+from openfisca_data_manager.lineage import MARKDOWN_LABELS_FR
 
-from openfisca_ceq_afrique_ouest.data.emop_2011.lignage import LIGNAGE, REVENUS, markdown, verifier_etapes
+from openfisca_ceq_afrique_ouest.data.emop_2011.lignage import LIGNAGE, REVENUS, TITRE
 
 DOSSIER_DATA = Path(__file__).resolve().parents[1] / "data" / "emop_2011"
 
 
 def test_etapes_et_variables_brutes():
-    assert verifier_etapes() == []
+    assert LIGNAGE.check_steps() == []
 
 
 def test_documentation_a_jour():
     """``data/emop_2011/LIGNAGE.md`` = ``python -m openfisca_ceq_afrique_ouest.data.emop_2011 lignage >
     openfisca_ceq_afrique_ouest/data/emop_2011/LIGNAGE.md``."""
-    attendu = markdown(LIGNAGE, "Lignage des fichiers TaxIneq de l'EMOP 2011")
+    attendu = LIGNAGE.to_markdown(TITRE, labels=MARKDOWN_LABELS_FR)
     assert (DOSSIER_DATA / "LIGNAGE.md").read_text(encoding="utf-8") == attendu
 
 
@@ -50,10 +51,10 @@ def test_graphe_des_revenus():
     """Chaque colonne produite est une variable du graphe, et toute variable calculée sert une colonne produite."""
     from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import COLONNES, GRAPHE
 
-    assert set(COLONNES) <= set(GRAPHE.noeuds)
-    assert set(GRAPHE.noeuds) - GRAPHE.amont(COLONNES) == set()
+    assert set(COLONNES) <= set(GRAPHE.nodes)
+    assert set(GRAPHE.nodes) - GRAPHE.upstream(COLONNES) == set()
     assert set(LIGNAGE.file(REVENUS)) == set(COLONNES)
-    assert {"consommation", "depenses", "graine", "individus_p1", "transferts"} <= set(GRAPHE.entrees())
+    assert {"consommation", "depenses", "graine", "individus_p1", "transferts"} <= set(GRAPHE.inputs())
 
 
 def test_graphe_de_la_consommation():
@@ -61,6 +62,6 @@ def test_graphe_de_la_consommation():
     from openfisca_ceq_afrique_ouest.data.emop_2011 import revenus
     from openfisca_ceq_afrique_ouest.data.emop_2011.consommation import GRAPHE
 
-    assert set(GRAPHE.noeuds) - GRAPHE.amont(["consommation"]) == set()
-    assert "consommation" in revenus.GRAPHE.entrees()
-    assert set(GRAPHE.entrees()) == {"depenses", "menages", "idmenage"}
+    assert set(GRAPHE.nodes) - GRAPHE.upstream(["consommation"]) == set()
+    assert "consommation" in revenus.GRAPHE.inputs()
+    assert set(GRAPHE.inputs()) == {"depenses", "menages", "idmenage"}
