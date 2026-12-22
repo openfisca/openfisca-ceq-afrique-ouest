@@ -12,6 +12,7 @@ requires-python = ">=3.11"
 dependencies = [
     "OpenFisca-CEQ >=3.0,<4",  # 3.0 : OpenFisca-Policy remplace OpenFisca-Survey-Manager (aucune API ne change)
     "OpenFisca-Policy >=7.0.0,<8",  # 7.0 : scission de Survey-Manager (statshelpers, scenarios.abstract_scenario) ; apporte OpenFisca-Data-Manager
+    "OpenFisca-Data-Manager >=7.6,<8",  # 7.6 : lignage (openfisca_data_manager.lineage : VariableGraph, variable, Lineage.check_steps, to_markdown)
     "OpenFisca-Core >=44.0.0,<45.0",
     "numexpr",
     "openpyxl",
@@ -65,7 +66,8 @@ docs = [
 include = ["openfisca_ceq_afrique_ouest*"]
 
 [tool.setuptools.package-data]
-openfisca_ceq_afrique_ouest = ["assets/*", "data/ehcvm/parametres/*.csv"]
+openfisca_ceq_afrique_ouest = ["assets/*", "data/ehcvm/parametres/*.csv", "data/env_2015/parametres/*.csv",
+    "data/esps_2011/parametres/*.csv", "data/emop_2011/parametres/*.csv"]
 
 [tool.uv.sources]
 # Développement et CI (openfisca-policy-app n'est pas sur PyPI). uv lit aussi cette source quand le paquet est tiré

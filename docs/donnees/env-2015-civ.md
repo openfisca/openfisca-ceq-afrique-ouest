@@ -1,0 +1,32 @@
+# ENV 2015 Côte d'Ivoire : builder TaxIneq porté depuis openfisca-cote-d-ivoire
+
+Code : `openfisca_ceq_afrique_ouest/data/env_2015/` (porté de la branche `data-enquete-2015`
+d'openfisca-cote-d-ivoire, `openfisca_cote_d_ivoire/data/`). Commande :
+`python -m openfisca_ceq_afrique_ouest.data.env_2015 produire --wb <WB> --afd <AFD> --sortie <dossier>`.
+
+Tests : `tests/test_env_2015_{lignage,reproduction_taxineq,stata}.py`. Les tests sur données demandent
+`OPENFISCA_COTE_D_IVOIRE_ENV_2015` (dossier contenant `WB/` et `AFD/`) et `OPENFISCA_COTE_D_IVOIRE_TAXINEQ`
+(projet TaxIneq : `resultats/`, `data/micro/CIV/wip/`, `do/`) ; sinon ils sont sautés.
+
+Changements au portage (aucune valeur produite ne change : empreintes des 14 tables des trois voies identiques avant
+et après, voir le compte rendu du portage) :
+
+- module `env_2015.py` renommé `enquete.py`, `lignage_env_2015.py` renommé `lignage.py` ;
+- partie « colonnes » du lignage : `openfisca_data_manager.lineage` (`Column`, `Lineage`) au lieu de la copie du
+  socle `_lignage.py` ; statuts en anglais (`verified`, `conditional`) ; `lignage.json` produit au format
+  `openfisca-lineage` v2 (relisible par `read_lineage`) ;
+- partie « graphe des variables » (décorateur `variable`, `VariableGraph` : calcul en ordre topologique, tranches,
+  Mermaid, fiche) et contrôles `check_steps`, `to_markdown` : `openfisca_data_manager.lineage` depuis 7.6 (copies
+  locales `data/_graphe.py` et `data/_controles_lignage.py` retirées ; `LIGNAGE.md` rendu avec `MARKDOWN_LABELS_FR`,
+  identique) ;
+- gestes Stata : `data/_stata.py`, commun aux trois enquêtes TaxIneq (ENV 2015, EMOP 2011, ESPS 2011) depuis le
+  portage du 24/12 (empreintes des 14 tables identiques après la fusion) ;
+- `cov_i_sexe -> homme` ajouté aux cibles déclarées (le test de conformité à `data_ceq_correspondence` était sauté
+  dans le dépôt ivoirien, faute de ce paquet).
+
+## Reports
+
+- Alimentation (`aliment_apureT.dta`) toujours absente : colonnes qui en dépendent vérifiées conditionnellement.
+- Les tests unitaires EHCVM 2018/2021 de la branche ivoirienne (invariants sur données : conservation, exclusivité,
+  couverture) ne sont pas portés, sauf les gardes sans données des correspondances
+  (`tests/test_ehcvm_correspondance_civ.py`).

@@ -8,3 +8,4 @@ dist/
 
 # MkDocs build output
 site
+uv.lock
