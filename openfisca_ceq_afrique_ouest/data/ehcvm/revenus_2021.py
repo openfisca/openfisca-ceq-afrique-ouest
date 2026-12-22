@@ -180,10 +180,6 @@ CIV_2021 = ConfigPays(
     deflateur="def_spa",
 )
 
-# Esquisses NON VALIDÉES (lot 6) : modalités, libellés s15 et hhid restent à lire et vérifier pour le Mali.
-ESQUISSE_MLI_2021 = dict(enquete=EnqueteEhcvm("mli", 2021),
-                         tables_absentes=frozenset({"s18_2_me", "s18_3_me", "s18_4_me", "s18_5_me"}),
-                         deflateur="m10")
 
 
 # --- Configuration Sénégal 2021 (modalités lues dans la collection ehcvm_senegal_2021 le 23/12/2026, A4 lot 5) ----
@@ -258,7 +254,73 @@ SEN_2021 = dataclasses.replace(
     deflateur="def_spa",
 )
 
-CONFIGS = {("civ", 2021): CIV_2021, ("sen", 2021): SEN_2021}
+# --- Configuration Mali 2021 (modalités lues dans la collection ehcvm_mali_2021 le 24/12/2026, A4 lot 8a) ---------
+#
+# Ce qui DIFFÈRE de la CIV et du SEN (vérifié sur la collection, parquets lus par colonnes) :
+# - hhid = grappe × 1000 + menage (et non × 100) : vérifié sur les 6 143 ménages d'ehcvm_welfare (100 % des lignes ;
+#   0 % avec le facteur 100), hhid unique, un seul (grappe, menage) par ménage ; ehcvm_menage = ehcvm_welfare =
+#   6 143 ménages, ehcvm_individu = 43 472 individus.
+# - Pêche : la collection n'a AUCUNE table s18 (49 tables, aucune ``s18_*``). Les quatre tables du schéma CIV sont
+#   déclarées absentes et le volet pêche est OMIS (0), journalisé dans :data:`JOURNAL_ABSENCES` — pas inventé.
+# - Modalités codées par pays (décision du 24/12) : ``csp`` n'a que 9 modalités (pas d'« Ouvrier ou employé
+#   qualifié »), donc code 3 = « Ouvrier ou employé non qualifié » au Mali (≠ CIV/SEN) ; ``mstat`` « séparé(e) » en
+#   minuscule ; 9 régions ; ``s02q16`` 1re à 9e année. Ordre des tables = ordre des catégories du parquet MLI
+#   (questionnaire), non recopié du SEN.
+# - s15 : 16 programmes (libellés propres au Mali, dont 5 programmes d'aide humanitaire/État absents du SEN), codés
+#   par ordre alphabétique des libellés comme le SEN ; AUCUN barème sourcé trouvé pour le Mali (ni dans ce dépôt,
+#   ni dans openfisca-mali) : bénéficiaires journalisés, montants NaN (:data:`JOURNAL_S15`).
+# - Déflateur : la colonne ``m10`` de l'esquisse du lot 6 N'EXISTE PAS ; ehcvm_welfare MLI porte ``def_spa`` et
+#   ``def_temp_prix2021m10`` (informatif seulement : dtot est pris nominal).
+MLI_2021 = dataclasses.replace(
+    CIV_2021,
+    enquete=EnqueteEhcvm("mli", 2021),
+    facteur_hhid=1000,
+    # 24/12 : bornage ACTIVÉ, décidé sur les données MLI (motif différent du SEN) : avant bornage, l'élevage vaut
+    # +536,3 Md pondérés, dont +455,6 Md (85 %) pour UN ménage (grappe 478, ménage 8 : ventes de lait s17q35 =
+    # 1 050 000 FCFA × s17q30 × 30 → marge 377,7 M FCFA, 217 × sa consommation annuelle dtot = 1,74 M) et +31,2 Md
+    # pour un autre (grappe 1247, ménage 9 : 100 M FCFA pour 30 bovins vendus, 85 × dtot) — montants implausibles
+    # (erreur d'unité probable, non prouvée). Voir test_mli_2021_agricoles_ordres_de_grandeur.
+    bornage_agricole=True,
+    codes={
+        "region": ("Kayes", "Koulikoro", "Sikasso", "Segou", "Mopti", "Tombouctou", "Gao", "Kidal", "Bamako"),
+        "milieu": ("Urbain", "Rural"),
+        "sexe": ("Masculin", "Féminin"),
+        "lien": ("Chef de ménage", "Conjoint ( e )", "Fils, Fille", "Père, Mère", "Petit fils, petite fille",
+                 "Grand-parents", "Frère, sœur", "Neveu/Nièce", "Autres Parents du CM/Conjoint",
+                 "Personne non apparentée au CM/Conjoint", "Domestique ou parent du domestique"),
+        "mstat": ("Célibataire", "Marié(e) monogame", "Marié(e) polygame", "Union libre", "Veuf(ve)",
+                  "Divorcé(e)", "séparé(e)"),
+        "csp": ("Cadre supérieur", "Cadre moyen/agent de maîtrise", "Ouvrier ou employé non qualifié",
+                "Manœuvre, aide ménagère", "Stagiaire ou Apprenti rénuméré", "Stagiaire ou Apprenti non rénuméré",
+                "Travailleur Familial contribuant pour une entreprise familial", "Travailleur pour compte propre",
+                "Patron"),
+        "s02q16": ("1ére année", "2ème année", "3ème année", "4ème année", "5ème année", "6ème année",
+                   "7ème année", "8ème année", "9ème année"),
+    },
+    sectins_public=("Etat/Collectivités locales", "Entreprise publique/ parapublique",
+                    "Organisme international /Ambassade"),
+    activ7j_chomage=("Chomeur", "TF cherchant emploi"),
+    activ7j_inactif=("Inactif", "TF cherchant pas"),
+    proprietaire=("Propriétaire avec titre ou acte de propriété", "Propriétaire sans titre ou acte de propriété",
+                  "Copropriétaire avec titre ou acte", "Copropriétaire sans titre ni acte"),
+    tables_absentes=frozenset({"s18_2_me", "s18_3_me", "s18_4_me", "s18_5_me"}),
+    s15_libelles={
+        1: "Don (achat) des instruments de musique", 2: "Don de céréales", 3: "Don de farines de céréales",
+        4: "Don de moustiquaire imprégnée", 5: "Don de nourriture pour les élèves",
+        6: "Don des couvertures, des tentes", 7: "Nourriture contre travail",
+        8: "Prise en charge des rencontres tripartites", 9: "Prises en charge des dépenses du mois de solidarité",
+        10: "Programme de prise en charge des femmes enceintes", 11: "Provisions pour la restauration",
+        12: "Soins pour les enfants de moins de 5 ans", 13: "Soutien à cause de la COVID-19",
+        14: "Supplément alimentaire pour les enfants malnutrits", 15: "Transferts en cash du gouvernement/ONG",
+        16: "Travaux publics à haute intensité de main-d'oeuvre",
+    },
+    s15_regles={},
+    s15_montant_plein=frozenset(),
+    fichier_baremes=None,
+    deflateur="def_spa",
+)
+
+CONFIGS = {("civ", 2021): CIV_2021, ("sen", 2021): SEN_2021, ("mli", 2021): MLI_2021}
 
 
 # --- Outils -------------------------------------------------------------------------------------------------------
@@ -737,5 +799,5 @@ def construire(config, dossier=None, journal=None):
     return out[COLONNES_INC]
 
 
-__all__ = ["CIV_2021", "SEN_2021", "CONFIGS", "ConfigPays", "ModaliteInconnue", "TablePeche", "construire", "coder",
+__all__ = ["CIV_2021", "MLI_2021", "SEN_2021", "CONFIGS", "ConfigPays", "ModaliteInconnue", "TablePeche", "construire", "coder",
            "repertoire_collection", "JOURNAL_S15"]

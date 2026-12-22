@@ -80,6 +80,21 @@ SEN_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("sen", 2021),
 (``s12q02`` SEN 2021 : valeurs 'Oui'/'Non', casse comme CIV 2018)."""
 
 
+MLI_DURABLES = (*range(51, 71), *range(72, 78), 79, 80, 81)
+"""``prod_id`` durables de l'oracle ``TaxeIneq_prdt_MLI`` (ELIM/EMOP 2011, do-file ``2a-gen-cons-data.do`` : 51-82
+dépenses annuelles d'équipement) : colonne ``durable`` = 1 pour 51-70, 72-77, 79-81 ; 71 (« Voyages
+internationaux »), 78 (« Instruments optiques ») et 82 (« Loisir et la culture ») valent 0 dans l'oracle (lecture
+seule de ``~/Dropbox/Projet_Micro_Sim/resultats/TaxeIneq_prdt_MLI.dta``, 24/12/2026)."""
+MLI_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("mli", 2021),
+                                   fichier_correspondance="correspondance_ehcvm2021_mli.csv", s12_possede="Oui",
+                                   durables=MLI_DURABLES)
+"""Correspondance (lot 8b) vers la nomenclature de l'oracle ``TaxeIneq_prdt_MLI`` (103 ``prod_id`` : 2-50 services
+et biens non alimentaires, 51-82 équipement, 83 loyer imputé, 101-120 les 20 SEULS produits alimentaires de
+l'oracle, 200 autoconsommation). Choix propres au Mali, tirés du do-file de l'oracle : autoconsommation -> 200,
+loyer imputé -> 83, dons reçus EXCLUS (l'oracle les met à part), aliments hors des 20 postes sans équivalent.
+``s12_possede`` vérifié sur la collection (``s12q02`` : 'Oui'/'Non')."""
+
+
 def correspondance(config):
     """Table ``(source, codpr, modep) -> prod_id`` ENV 2015 fournie par le pays (copie du fichier CIV, méthode et
     justification par ligne dans ``justification`` ; voir ``openfisca_cote_d_ivoire.data.ehcvm_2021.correspondance``
@@ -191,6 +206,7 @@ def construire_produits(config, achats_durables="s12"):
     return produits(config, dossier, _perimetre(config, dossier), achats_durables)
 
 
-__all__ = ["CIV_2018_PRODUITS", "CIV_2021_PRODUITS", "ConfigProduits", "DURABLES", "SEN_2021_PRODUITS",
+__all__ = ["CIV_2018_PRODUITS", "CIV_2021_PRODUITS", "ConfigProduits", "DURABLES", "MLI_2021_PRODUITS",
+           "MLI_DURABLES", "SEN_2021_PRODUITS",
            "SEN_DURABLES", "SOURCES_ACHATS_DURABLES", "construire_produits", "correspondance", "produits",
            "retraits_produits"]
