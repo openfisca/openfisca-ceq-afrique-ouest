@@ -46,7 +46,8 @@ appliqué est dit, avec ce que coûte un retour en arrière.
 
 ### Q2. Bornage des volets agricoles, par pays
 - Faits (vérifiés) : la même borne est appliquée aux volets cultures / élevage / pêche au SEN et au MLI, pas en CIV
-  (pas d'anomalie). SEN : retire 17,2 Md ; l'élevage reste négatif de façon diffuse (voir Q3). MLI : après les
+  (pas d'anomalie). SEN : retire 17,2 Md ; l'élevage reste négatif, de façon CONCENTRÉE et non diffuse (voir Q3 bis : 23
+  ménages à achats d'aliments > dtot pèsent −78,8 Md, le bornage n'en retire qu'environ 3 Md). MLI : après les
   correctifs d'unités du lait (Q4), le bornage ne retire plus que 11,9 Md (1 ménage plafonné, probablement 1247/9 :
   30 bovins pour 100 M FCFA, 3,33 M/tête contre une médiane nationale de 200 000 ; identité du ménage non vérifiée).
 - Options : (a) garder le choix par pays (SEN, MLI oui ; CIV non) ; (b) borner partout ; (c) ne borner nulle part
@@ -62,7 +63,7 @@ appliqué est dit, avec ce que coûte un retour en arrière.
   actifs agricoles, `3b` l. 244 ; MLI : `2b` l. 695, idem ; CIV ENV 2015 : ventes nettes g10 + g12 sans charges,
   `1b` l. 140-159). La variation de cheptel n'est pas calculable en 2021 (pas d'effectif de début). SEN 2021 (vérifié) :
   achats d'aliments 332,7 Md > toutes les ventes 261,9 Md (dont ovins 172,9 : embouche de Tabaski ? non vérifié) ;
-  23 ménages à aliments > dtot pèsent 101,4 Md.
+  23 ménages à aliments > dtot pèsent 101,4 Md d'aliments (détail en Q3 bis).
 - APPLIQUÉ au SEN seul (décision du 24/12) : s17q40 ajouté aux ventes, s17q09 sorti des charges : élevage brut
   −154,53 → −94,16 Md ; `rev_i_agricoles` −82,66 → −32,01 (puis −29,80 avec Q5-A).
 - NON APPLIQUÉ (vérifié le 24/12 sur master 39a080c, script /tmp/mli_s17q09/mesure.py) : CIV : s17q40 absent de
@@ -77,6 +78,31 @@ appliqué est dit, avec ce que coûte un retour en arrière.
   comparabilité avec 2011-2015 (d).
 - Sous-question : autoconsommation animale et abattus (Tabaski), lait autoconsommé ou donné (s17q32) ne sont pas
   valorisés en revenu ; faut-il les compter ?
+
+### Q3 bis. Achats d'aliments (s17q51) : dépense mensuelle saisie en total de période ? (SEN surtout)
+- Faits (vérifiés le 25/12, master b8d72f4, élevage SEN brut −91,96 Md avant bornage) : le négatif est concentré.
+  Calcul ligne à ligne, sans bornage : 2 249 ménages négatifs portent −250,9 Md, compensés par +157,3 Md de
+  positifs ; les 10 premiers pèsent −69,6 Md, les 23 ménages à aliments > dtot −78,8 Md. Par espèce (ventes /
+  aliments / net) : ovins 84,7 / 172,9 / −97,0 ; poules 35,3 / 77,7 / −44,2 ; bovins 93,5 / 33,9 / +52,2.
+- Le niveau d'ensemble paraît réel : aliments mensuels par tête, médiane ovins SEN 3 750 FCFA (MLI 2 000, CIV 675) ;
+  SEN 2018 : 3 000 (260,1 Md d'aliments) ; libellé de s17q51 identique partout (« en moyenne chaque mois »).
+- La queue ressemble à une saisie du total de la période : R = aliments annuels / (effectif servi × prix médian de
+  vente sur pied de l'espèce) ; médiane SEN 0,40 (CIV 0,13 ; MLI 0,11), p99 14,0. Ex. 57/13 : 7 ovins, 1 248 000
+  FCFA/mois × 12 (178 000 FCFA/tête/mois). Indice de saisie annuelle (s17q51 multiple de s17q50) : 42 % des lignes
+  à R > 2 contre 19 % ailleurs, sur 24 lignes seulement : FAIBLE, non probant. Certains cas sont plutôt des pertes
+  réelles (84/9 : 4 700 poussins achetés, 2 500 vendus).
+- Option PRÉPARÉE, NON ACTIVÉE (`ConfigPays.elevage_aliments_seuil`) : s17q51 lu en total de période si R > seuil
+  et s17q50 > 1, journalisé. Seuil 5 : SEN 144 lignes, aliments −92,5 Md, élevage brut −91,96 → +0,40 Md ; MLI
+  40 lignes, 68,1 → 105,2 ; CIV 16 lignes, 32,3 → 35,3. Seuil 10 : SEN 57 lignes, → −44,5 Md.
+- Options : (a) rien (−92 Md assumé et signalé) ; (b) activer l'option (seuil 5, ou autre) ; (c) plafonner les
+  seuls aliments (≤ dtot ou ≤ k × valeur du cheptel) ; (d) s'en remettre à une source (ANSD, apurement EHCVM).
+- + / − : (a) aucune règle sans preuve, mais un élevage négatif de 92 Md au SEN ; (b) ramène l'élevage SEN à ≈ 0,
+  mais règle non prouvée et seuil arbitraire ; (c) simple, mais tronque aussi de vraies pertes ; (d) le plus sûr,
+  dépend d'un tiers.
+- Reco : (b) au seuil 5 pour SEN et MLI si vous ne connaissez pas de règle d'apurement ; (d) si l'ANSD ou la Banque
+  mondiale en a une. Non appliqué en attendant votre avis.
+- Ce qui reste non compté en revenu (lié à Q3) : ovins abattus au prix médian 28,5 Md (prix de Tabaski plus élevé,
+  non vérifié) ; aliments déclarés à l'identique sur plusieurs espèces : 3,2 Md de copies (83 ménages).
 
 ### Q4. Lait saisi en annuel dans des champs journaliers (MLI) — pour information
 - Faits (vérifiés) : 478/8 (2 555 l/animal/jour = 7 × 365) et 118/5 (2 250 l/animal/jour) ; lus en annuel au-delà de
@@ -165,5 +191,5 @@ appliqué est dit, avec ce que coûte un retour en arrière.
 - CIV 2018 : nourriture contre travail (109 ménages) exclue faute de barème.
 
 ## Ordre de lecture proposé pour le mail
-Q0, Q1, Q3, Q5, Q7 (décisions de méthode qui déplacent des agrégats) ; puis Q2, Q6, Q10 ; puis Q4, Q8, Q9
+Q0, Q1, Q3, Q3 bis, Q5, Q7 (décisions de méthode qui déplacent des agrégats) ; puis Q2, Q6, Q10 ; puis Q4, Q8, Q9
 (vérifications ponctuelles). Un mail court renvoyant à cette note en pièce jointe.

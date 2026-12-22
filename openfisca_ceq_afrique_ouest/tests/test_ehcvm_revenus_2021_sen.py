@@ -292,3 +292,26 @@ def test_sen_2021_dons_en_nature_dans_rev_i_autres():
     assert math.isclose(float((par_menage * poids.reindex(par_menage.index)).sum()), 449061619169.70154, rel_tol=1e-9)
     sans = dataclasses.replace(cfg, dons_en_nature_dans_revenus=False)
     assert r.dons_en_nature(sans, dossier, demo).sum() == dons.sum()  # le calcul ne dépend pas de l'option
+
+
+def test_option_aliments_total_periode_desactivee_partout():
+    """25/12/2026 : ``elevage_aliments_seuil`` préparée mais NON activée (saisie annuelle de s17q51 non prouvée,
+    question aux coauteurs) ; l'activer pour un pays exige de mettre à jour ce test et la garde du pays."""
+    assert r.CIV_2021.elevage_aliments_seuil is None
+    assert r.SEN_2021.elevage_aliments_seuil is None
+    assert r.MLI_2021.elevage_aliments_seuil is None
+
+
+def test_sen_2021_option_aliments_total_periode_sensible():
+    """25/12/2026 (diagnostic suite 132) : au seuil R > 5, 144 lignes s17 voient s17q51 lu en total de période ;
+    les aliments baissent de ~92,5 Md pondérés et l'élevage brut SEN passe de −91,96 à ~+0,40 Md."""
+    sans = _elevage_brut(r.SEN_2021)
+    r.JOURNAL_CORRECTIONS.pop(("sen", 2021), None)
+    avec = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_aliments_seuil=5.0))
+    entree = r.JOURNAL_CORRECTIONS[("sen", 2021)]["aliments_total_periode"]
+    assert entree["lignes"] == 144
+    assert math.isclose(entree["montant_pondere"], 92491311145.99843, rel_tol=1e-6)
+    assert math.isclose(sans, -91957030029.78722, rel_tol=1e-9)
+    # écart ~0,14 Md : poids individuel ≠ poids ménage et marge non attribuée (résidu perdu, voir Q6)
+    assert math.isclose(avec, 396e6, abs_tol=5e6)
+    assert math.isclose(avec - sans, entree["montant_pondere"], rel_tol=5e-3)

@@ -131,6 +131,14 @@ class ConfigPays:
     """Au-delà de ce nombre de litres par animal et par jour (``s17q31a``), la vente de lait ``s17q35`` est lue comme
     un montant ANNUEL (non multiplié par ``s17q30 × 30``). ``None`` : règle CIV. MLI 2021 : 50 (décision du
     24/12/2026, ménages 478/8 et 118/5 ; journalisé)."""
+    elevage_aliments_seuil: float | None = None
+    """Au-delà de ce rapport R = aliments annuels (``s17q51 × s17q50``) / (effectif servi × prix unitaire médian de
+    vente sur pied de l'espèce), avec effectif servi = ``s17q05`` + ``s17q10`` + abattus ``s17q18a``-``i`` et prix =
+    médiane de ``s17q13 / s17q10`` par espèce (``s17q01``), la dépense mensuelle ``s17q51`` est lue comme un TOTAL
+    de la période (non multipliée par ``s17q50``), si ``s17q50 > 1``. Lignes sans prix ou sans effectif : inchangées.
+    ``None`` : règle CIV, TOUS PAYS au 25/12/2026. Option préparée, NON activée : saisie annuelle non prouvée
+    (diagnostic SEN du 25/12/2026, plan-ehcvm-taxineq.md, suite 132 ; question aux coauteurs). Journalisée
+    (``aliments_total_periode``)."""
     marge_residuelle: str = "perdu"
     """Marge agricole du ménage qu'aucun membre ne reçoit (ventes totales ≤ 0 alors que des ventes existent ;
     ventes à propriétaire inconnu ou hors registre non rattaché) : ``"perdu"`` (règle CIV, défaut, tous pays au
@@ -675,7 +683,8 @@ def cultures(config, dossier, demo, borne=None):
 def elevage(config, dossier, demo, borne=None):
     """Ventes monétaires (animaux, viande, peaux, lait, œufs ; propriétaire de chaque vente) moins charges
     monétaires agrégées au ménage ; charges en nature exclues (voir le module ivoirien). Options du pays :
-    ``elevage_lait_transforme`` (ventes + ``s17q40``) et ``elevage_achats_animaux_en_charge`` (``s17q09``)."""
+    ``elevage_lait_transforme`` (ventes + ``s17q40``), ``elevage_achats_animaux_en_charge`` (``s17q09``) et
+    ``elevage_aliments_seuil`` (``s17q51`` lu en total de période, désactivée partout)."""
     ids = ["grappe", "menage", "vague"]
     cols = ["s17q13", "s17q14", "s17q15__0", "s17q21", "s17q22__0", "s17q24a", "s17q26", "s17q27__0",
             "s17q30", "s17q35", "s17q36__0", "s17q43", "s17q46", "s17q47__0", "s17q09",
@@ -684,6 +693,8 @@ def elevage(config, dossier, demo, borne=None):
         cols = cols + ["s17q40", "s17q41__0"]
     if config.elevage_lait_seuil_annuel is not None:
         cols = cols + ["s17q31a"]
+    if config.elevage_aliments_seuil is not None:
+        cols = cols + ["s17q01", "s17q05", "s17q10"] + [f"s17q18{x}" for x in "abcdefghi"]
     s17 = table(dossier, config.t("s17_me"), ids + cols)
     idx = pd.MultiIndex.from_frame(s17[ids])
 
@@ -699,6 +710,10 @@ def elevage(config, dossier, demo, borne=None):
         _journaliser_correction(config, "lait_annuel", int(annuel.sum()), retire.sum(), (retire * poids_l).sum())
         lait = lait.where(~annuel, z("s17q35"))
 
+    aliments = z("s17q51") * z("s17q50")
+    if config.elevage_aliments_seuil is not None:
+        aliments = _aliments_total_periode(config, dossier, s17, z, aliments, ids)
+
     ventes_items = []
     for vente, owner in [
         (z("s17q13") - z("s17q14"), s17["s17q15__0"]),
@@ -711,11 +726,29 @@ def elevage(config, dossier, demo, borne=None):
         vente.index = idx
         ventes_items.append((vente, owner.to_numpy()))
     charges_menage = (
-        ((z("s17q09") if config.elevage_achats_animaux_en_charge else 0.0) + z("s17q24a") + z("s17q51") * z("s17q50") + z("s17q55") * z("s17q54")
+        ((z("s17q09") if config.elevage_achats_animaux_en_charge else 0.0) + z("s17q24a") + aliments + z("s17q55") * z("s17q54")
          + z("s17q57") + z("s17q59") + z("s17q61"))
         .groupby([s17["grappe"], s17["menage"], s17["vague"]]).sum()
     )
     return _marge(config, demo, "elevage", ids, ventes_items, charges_menage, borne)
+
+
+def _aliments_total_periode(config, dossier, s17, z, aliments, ids):
+    """Option ``elevage_aliments_seuil`` : ``s17q51`` lu en total de période quand R dépasse le seuil (journalisé)."""
+    espece = s17["s17q01"].astype(str)
+    vendus = z("s17q10")
+    avec_prix = (vendus > 0) & (z("s17q13") > 0)
+    prix = (z("s17q13") / vendus.where(avec_prix)).groupby(espece).median()
+    effectif = z("s17q05") + vendus + sum(z(f"s17q18{x}") for x in "abcdefghi")
+    valeur = effectif * espece.map(prix).astype("float64")
+    rapport = aliments / valeur.where(valeur > 0)
+    total = (rapport > config.elevage_aliments_seuil) & (z("s17q50") > 1)
+    poids = s17[ids].merge(table(dossier, config.t("ehcvm_welfare"), ids + ["hhweight"]), on=ids,
+                           how="left")["hhweight"].astype("float64").fillna(0.0).to_numpy()
+    retire = (aliments - z("s17q51")).where(total, 0.0)
+    _journaliser_correction(config, "aliments_total_periode", int(total.sum()), retire.sum(),
+                            (retire * poids).sum())
+    return aliments.where(~total, z("s17q51"))
 
 
 def _somme_lignes(t, colonnes):
