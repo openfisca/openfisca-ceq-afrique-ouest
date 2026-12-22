@@ -136,6 +136,13 @@ class ConfigPays:
     ventes à propriétaire inconnu ou hors registre non rattaché) : ``"perdu"`` (règle CIV, défaut, tous pays au
     25/12/2026) ou ``"tete"`` (répartie à parts égales entre les membres). Journalisée dans les deux cas
     (``residu_marge_<volet>`` de :data:`JOURNAL_CORRECTIONS`) ; question Q6 aux coauteurs."""
+    dons_en_nature_dans_revenus: bool = False
+    """Ajoute à ``rev_i_autres`` (et non aux salaires) les dons en nature reçus par le ménage (lignes ``modep_don``
+    d'``ehcvm_conso``, ``depan``), par tête, comme le do-file Mali 2011 (``2b-gen-inc-data.do`` l. 617-709 :
+    ``cadeau/taille`` dans ``rev_i_autres``). Journalisé (``dons_en_nature`` de :data:`JOURNAL_CORRECTIONS`).
+    SEN et MLI 2021 : oui (décision du 25/12/2026 ; dons déjà exclus du fichier produits) ; CIV : non (les dons y
+    restent des dépenses par produit, comme dans ``1d-gen-ceq-data.do``, garde inchangée)."""
+    modep_don: str = "Don"
     deflateur: str | None = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
 
@@ -247,6 +254,10 @@ SEN_2021 = dataclasses.replace(
     # 0 ligne s10 (les 2 805 lignes s10b sans propriétaire sont vides : s10q15__0 NaN, marge nulle), 23 ventes
     # d'élevage (rev_i_agricoles −32,01 → −29,80 Md pondérés).
     proprietaire_hors_registre="chef",
+    # 25/12 (décision de l'utilisateur) : dons en nature reçus dans rev_i_autres, par tête (séparés des salaires).
+    # rev_i_autres 61,41 → 519,70 Md pondérés (4 481 ménages ; 449,06 Md au niveau ménage, 458,29 après partage
+    # par hhsize sur les membres du registre : 830 ménages où registre ≠ hhsize, comme l'autoconsommation).
+    dons_en_nature_dans_revenus=True,
     codes={
         "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
                    "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
@@ -334,6 +345,9 @@ MLI_2021 = dataclasses.replace(
     s10_doublon_matieres_neutralise=True,
     elevage_lait_seuil_annuel=2000.0,
     elevage_lait_transforme=True,
+    # 25/12 (décision de l'utilisateur ; règle du do-file 2011 2b-gen-inc-data.do l. 617-709) : dons en nature
+    # reçus dans rev_i_autres, par tête. rev_i_autres 33,11 → 551,37 Md pondérés (4 725 ménages).
+    dons_en_nature_dans_revenus=True,
     codes={
         "region": ("Kayes", "Koulikoro", "Sikasso", "Segou", "Mopti", "Tombouctou", "Gao", "Kidal", "Bamako"),
         "milieu": ("Urbain", "Rural"),
@@ -505,6 +519,17 @@ def logement(config, dossier, demo):
     m = demo[["hhid"]].merge(occupation, on="hhid", how="left", validate="m:1")
     loyer = _agreger_conso_par_menage(config, dossier, config.modep_loyer_impute)
     return m["cov_m_proprietaire"].to_numpy(), _par_tete(config, dossier, demo, loyer)
+
+
+def dons_en_nature(config, dossier, demo):
+    """Dons en nature reçus (``modep_don`` d'``ehcvm_conso``), par tête ; journalisés si l'option est active."""
+    dons = _agreger_conso_par_menage(config, dossier, config.modep_don)
+    par_tete = _par_tete(config, dossier, demo, dons)
+    if config.dons_en_nature_dans_revenus:
+        poids = demo["pond_i"].astype("float64").to_numpy()
+        _journaliser_correction(config, "dons_en_nature", int((dons != 0).sum()), float(par_tete.sum()),
+                                float(np.nansum(par_tete * poids)))
+    return par_tete
 
 
 def autoconsommation(config, dossier, demo):
@@ -934,6 +959,8 @@ def construire(config, dossier=None, journal=None):
     out["rev_i_locatifs"] = montant("s05q09", "s05q10")
     out["rev_i_autres_revenus_capital"] = montant("s05q11", "s05q12")
     out["rev_i_autres"] = montant("s05q13", "s05q14")
+    if config.dons_en_nature_dans_revenus:
+        out["rev_i_autres"] = out["rev_i_autres"] + dons_en_nature(config, dossier, demo)
     out["rev_i_autres_transferts"] = transferts_prives_recus(config, dossier, demo, journal)[0]
     out["rev_i_loyers_imputes"] = rev_i_loyers_imputes
     out["rev_i_autoconsommation"] = autoconsommation(config, dossier, demo)

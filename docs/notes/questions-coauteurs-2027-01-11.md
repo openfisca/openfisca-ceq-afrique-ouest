@@ -126,6 +126,12 @@ appliqué est dit, avec ce que coûte un retour en arrière.
   actuel) ; (b) rattacher au produit acheté au SEN (état avant le 24/12).
 - Reco : (a), journalisé avec un motif « don » distinct (aujourd'hui confondu avec `sans_equivalent`). Changerait la
   reco : si la taxe supportée par le donateur doit être imputée au bénéficiaire dans votre méthode.
+- Côté revenus (APPLIQUÉ le 25/12, SEN et MLI) : les dons en nature reçus sont versés dans `rev_i_autres`, par
+  tête, séparés des salaires, comme le do-file Mali 2011 (`2b-gen-inc-data.do` l. 617-709 : `cadeau/taille` dans
+  `rev_i_autres`). `rev_i_autres` : SEN 61,4 → 519,7 Md pondérés, MLI 33,1 → 551,4 Md. CIV inchangée (dons laissés
+  dans les dépenses par produit, comme `1d-gen-ceq-data.do`). Limites : un repas offert par l'employeur pourrait
+  figurer à la fois en avantage en nature du salaire (`s04q47`) et en don, sans qu'on puisse le vérifier ; au SEN,
+  9,2 Md viennent du partage par `hhsize` sur les membres du registre (830 ménages où les deux diffèrent).
 
 ### Q8. Recharge téléphonique MLI : poste 23 ou 24 ?
 - Faits : rattachée au 23 « appel portable » par libellé EHCVM ; parts du poste 23 : 6,8 % (EHCVM 2021, pondéré)
