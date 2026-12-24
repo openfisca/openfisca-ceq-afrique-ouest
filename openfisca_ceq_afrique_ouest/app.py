@@ -81,6 +81,16 @@ except ImportError:  # pas de panneau Cas types : les méthodes du contrat sont 
 
 from openfisca_ceq_afrique_ouest import typical_households as typical
 
+#: ``0`` : instance sans microdonnées (lab public, cas types seuls) ; aucune lecture de l'enquête, cascade des cas types
+#: arrêtée au revenu disponible. Posée dans le service.env de l'instance (public-policy-labs/deploy).
+MICRODATA_VARIABLE = "POLICY_APP_MICRODATA"
+
+
+def microdata_enabled() -> bool:
+    """Faux quand ``POLICY_APP_MICRODATA=0`` (instance publique sans données)."""
+    return os.environ.get(MICRODATA_VARIABLE, "1") != "0"
+
+
 TYPICAL_METHODS = ("typical_households", "typical_household_fields", "typical_household", "typical_cascades",
                    "typical_wage", "typical_readings")
 
@@ -696,9 +706,12 @@ class TaxeIneqCountry(Country):
         simulation = SimulationBuilder().build_from_entities(system, typical.merged_situation(situations))
         a = typical.household_amounts(simulation, str(year))
         values = household.values
+        # Sans microdonnées (instance publique, POLICY_APP_MICRODATA=0) : cascade arrêtée au revenu disponible, sans
+        # imputation de la TVA et des droits de douane par les ménages de l'enquête (qui ne sont pas lus).
         shares = typical.impute(self._typical_table(options, reform), 1 + bool(values.get("couple")),
-                                int(values.get("nombre_enfants") or 0), True, a["disposable"])
-        imputed = f"typical.imputed.{shares['level']}"
+                                int(values.get("nombre_enfants") or 0), True, a["disposable"]) \
+            if microdata_enabled() else None
+        imputed = f"typical.imputed.{shares['level']}" if shares else None
         cascades = []
         for i in range(len(wages)):
             def step(key, amount, measure="relative", **kwargs):
@@ -719,10 +732,11 @@ class TaxeIneqCountry(Country):
             disposable = float(a["disposable"][i])
             steps += [step("employee_contributions", sum(s.amount for s in employee), components=employee),
                       step("income_tax", -a["income_tax"][i]),
-                      step("disposable", 0.0, "total"),
-                      step("vat", -shares["vat"][i] * disposable, imputed=imputed),
-                      step("customs", -shares["customs"][i] * disposable, imputed=imputed),
-                      step("consumable", 0.0, "total")]
+                      step("disposable", 0.0, "total")]
+            if shares:
+                steps += [step("vat", -shares["vat"][i] * disposable, imputed=imputed),
+                          step("customs", -shares["customs"][i] * disposable, imputed=imputed),
+                          step("consumable", 0.0, "total")]
             cascades.append(steps)
         return cascades
 
