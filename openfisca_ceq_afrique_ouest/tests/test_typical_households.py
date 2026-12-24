@@ -136,6 +136,7 @@ def test_senegal_without_microdata(monkeypatch, reading):
     steps = engine.grid_cascades(country, household, [household.wage], options, reading)[0]
     assert steps[-1]["key"] == "disposable"
     assert not any(s["imputed"] for s in steps)
+    assert country.parameter_sections == ()   # TVA et douane, hors de la cascade, ne s'éditent pas
 
 
 # --- Mali, sur données -----------------------------------------------------------------------------------------
