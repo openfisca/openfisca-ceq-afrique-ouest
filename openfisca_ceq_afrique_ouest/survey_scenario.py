@@ -3,6 +3,9 @@ from typing import ClassVar
 
 import numpy as np
 import pandas as pd
+from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
+    build_label_by_code_coicop,
+)
 from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
     add_coicop_item_to_tax_benefit_system,
 )
@@ -10,6 +13,7 @@ from openfisca_core import periods
 from openfisca_core.model_api import YEAR, Variable, where
 from openfisca_policy.scenarios.abstract_scenario import AbstractSurveyScenario
 from scipy.optimize import fsolve
+from slugify import slugify
 
 from openfisca_ceq_afrique_ouest.ceq_framework import ceq
 from openfisca_ceq_afrique_ouest.data.expenditures_loader import load_expenditures
@@ -35,6 +39,7 @@ class CEQSurveyScenario(AbstractSurveyScenario):
     }
     legislation_country = None
     data_country = None
+    postes_ignores = ()  # simulations croisées : postes des données absents de la nomenclature
     varying_variable = None
 
     @property
@@ -472,6 +477,20 @@ def build_ceq_data(country, year=None):
     return data
 
 
+def postes_absents(tax_benefit_system, data_country):
+    """Postes non durables de la nomenclature de ``data_country`` absents de ``tax_benefit_system``.
+
+    Les produits du système viennent de la nomenclature du pays de la législation
+    (``add_coicop_item_to_tax_benefit_system``) ; dans une simulation croisée, les dépenses des données
+    sur les produits qu'elle ne connaît pas ne sont pas lues.
+    """
+    codes = build_label_by_code_coicop(
+        data_country, filter_expression="bien_durable == 0"
+    ).index
+    postes = {"poste_{}".format(slugify(code, separator="_")) for code in codes}
+    return tuple(sorted(postes - set(tax_benefit_system.variables)))
+
+
 def build_ceq_survey_scenario(
     legislation_country,
     year=None,
@@ -519,6 +538,17 @@ def build_ceq_survey_scenario(
 
     scenario.legislation_country = legislation_country
     scenario.data_country = data_country
+    if data_country != legislation_country:
+        scenario.postes_ignores = postes_absents(tax_benefit_system, data_country)
+        if scenario.postes_ignores:
+            log.warning(
+                "Simulation croisée (législation %s, données %s) : %d postes de consommation des données "
+                "absents de la nomenclature de la législation, ignorés (consommation sous-estimée) : %s",
+                legislation_country,
+                data_country,
+                len(scenario.postes_ignores),
+                ", ".join(scenario.postes_ignores),
+            )
     if not inflate:
         return scenario
 

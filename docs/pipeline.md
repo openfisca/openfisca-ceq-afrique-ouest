@@ -53,26 +53,40 @@ Elle enchaîne les étapes suivantes :
     CEQ calculées : il s'applique au système d'un *package pays*
     (openfisca-senegal / -mali / -cote-d-ivoire), pas au paquet CEQ lui-même.
 
-Validation connue (voir `documentation/backlog.md`) : `ceq(SenegalTBS)` greffe
-97 variables (19 → 116) ; `market_income`, `education_net_transfers`,
-`health_net_transfers` et `in_kind_transfers` se calculent et sont conformes.
+Validation connue : `ceq(SenegalTBS)` greffe 97 variables (19 → 116) ; `market_income`,
+`education_net_transfers`, `health_net_transfers` et `in_kind_transfers` se calculent et sont conformes.
 
-## État connu : run complet bloqué
+## État connu (vérifié le 25/12/2026)
 
-!!! warning "Bloquant — dérive d'API openfisca-survey-manager"
-    Le **run complet** du pipeline est actuellement **bloqué** par une dérive d'API
-    d'`openfisca-survey-manager`. D'après `documentation/backlog.md` :
+Avec openfisca-ceq 3.0, openfisca-policy 7.2, openfisca-senegal 0.29.5, openfisca-mali 3.2.0 et
+openfisca-cote-d-ivoire 2.3.4, sur les données TaxIneq locales :
 
-    - avec survey-manager 6.2 (tiré par le cœur 2.0), le module
-      `openfisca_survey_manager.scenarios` est **déprécié** (→ `policy.scenarios`) ;
-    - `set_tax_benefit_systems` prend désormais un **dict** `{nom: tbs}` ;
-    - le flux d'initialisation (`init_from_data`) est réécrit.
+- **Construction du scénario** : `build_ceq_survey_scenario` aboutit pour les trois pays
+  (`tests/test_survey_scenario.py`). L'ancien blocage par la dérive d'API de survey-manager est levé
+  (migration vers Data-Manager et Policy).
+- **Sénégal 2011** : la chaîne calcule jusqu'aux impôts indirects.
+- **Mali 2011 et Côte d'Ivoire 2014 : impôts indirects en échec.** `indirect_taxes` lève
+  `ParameterNotFoundError: droits_douane[biens_specifiques]`. La nomenclature TaxIneq des produits
+  (`Produits_MLI.xlsx` : 3 produits, `Produits_CIV.xlsx` : 13) classe des produits dans la cinquième bande
+  du tarif extérieur commun de la CEDEAO (35 %), que les modèles datent, sources à l'appui, du 1er janvier
+  2015 (openfisca-mali depuis 2.2.0, openfisca-cote-d-ivoire depuis 1.4.0). Le taux à appliquer à ces
+  produits avant 2015 est une décision méthodologique en attente (voir
+  `docs/notes/backlog-out06.md`).
 
-    `CEQSurveyScenario` est écrit contre l'ancienne API et **casse à la
-    construction** (après chargement réussi des `.dta`). Ce chantier de
-    modernisation est **orthogonal** à la scission cœur/études.
+## Simulations croisées
 
-    **Vérifié jusque-là** : la greffe CEQ, le chargement des `.dta` et la lecture des
-    nomenclatures fonctionnent ; seul le wrapper de scénario reste à adapter. Une
-    fois `CEQSurveyScenario` modernisé, `build_ceq_survey_scenario("senegal",
-    year=2011)` doit calculer et comparer aux cibles.
+`build_ceq_survey_scenario(legislation_country, data_country=...)` applique la législation d'un pays aux
+données d'un autre. Les produits de consommation (variables `poste_*`) et leurs taux viennent de la
+nomenclature du **pays de la législation** ; les dépenses des données sur des produits que cette nomenclature
+ne connaît pas ne sont pas lues. La fonction les liste dans `scenario.postes_ignores` et l'annonce par un
+avertissement.
+
+| Législation | Données | Résultat |
+|---|---|---|
+| Sénégal | Mali 2011 | aboutit ; 24 postes maliens ignorés, consommation 1 688 Md FCFA au lieu de 2 626 (testé : `test_simulation_croisee`) |
+| Sénégal | Côte d'Ivoire 2014 | échec : `abattement_proportionnel[abattement_forfaitaire]` vaut `null` depuis 2013 dans openfisca-senegal |
+| Mali, Côte d'Ivoire | tout pays | échec sur `droits_douane[biens_specifiques]` avant 2015 (voir ci-dessus) |
+
+Une simulation croisée qui ne perd pas de consommation demanderait de prendre les produits dans la
+nomenclature des données et leurs taux dans celle de la législation (correspondance des produits entre
+pays) : non fait.
