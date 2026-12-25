@@ -72,7 +72,7 @@ openfisca_ceq_afrique_ouest = ["assets/*", "data/ehcvm/parametres/*.csv", "data/
 [tool.uv.sources]
 # Développement et CI (openfisca-policy-app n'est pas sur PyPI). uv lit aussi cette source quand le paquet est tiré
 # par git (adaptateurs public-policy-labs/*) ; le déploiement la remplace par override-dependencies.
-openfisca-policy-app = { git = "https://github.com/public-policy-labs/openfisca-policy-app", tag = "v0.12.1" }
+openfisca-policy-app = { git = "https://github.com/public-policy-labs/openfisca-policy-app", tag = "v0.15.0" }
 
 [tool.ruff]
 # Périmètre et règles figés : une nouvelle version de ruff ne doit pas faire réapparaître de signalements.
