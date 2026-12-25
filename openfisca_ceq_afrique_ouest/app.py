@@ -340,6 +340,29 @@ def _survey_manager_config() -> configparser.ConfigParser:
     return parser
 
 
+def available_survey_years(country: str, parser: configparser.ConfigParser | None = None) -> tuple[int, ...]:
+    """Années dont la section ``[<country>]`` de ``raw_data.ini`` porte les deux fichiers de l'enquête
+    (``consommation_<année>`` et ``revenus_harmonises_<année>``, voir :func:`openfisca_ceq_afrique_ouest.data.survey_year_of`),
+    dans l'ordre croissant. C'est la configuration du déploiement qui décide des enquêtes proposées."""
+    parser = parser if parser is not None else _survey_manager_config()
+    if not parser.has_section(country):
+        return ()
+    keys = set(parser.options(country))
+    years = {int(key.rsplit("_", 1)[1]) for key in keys
+             if key.startswith("consommation_") and key.rsplit("_", 1)[1].isdigit()}
+    return tuple(sorted(year for year in years if f"revenus_harmonises_{year}" in keys))
+
+
+def _year_suffix(key: str) -> int | None:
+    suffix = key.rsplit("_", 1)[-1]
+    return int(suffix) if "_" in key and suffix.isdigit() else None
+
+
+#: Nom de l'enquête harmonisée TaxeIneq de référence de chaque pays (étiquette du choix d'enquête) ; les autres
+#: années sont des EHCVM recodées au format TaxeIneq (``data.ehcvm``, provisoires).
+SURVEY_NAMES = {"senegal": "ESPS-II", "mali": "EMOP", "cote_d_ivoire": "ENV"}
+
+
 def _sha256(path: str) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as file:
@@ -356,6 +379,9 @@ _TEXTS = {
         "section.customs": "Droits de douane",
         "section.income_tax": "Impôt sur le revenu",
         "section.cgu": "Contribution globale unique (CGU)",
+        "warning.provisional": ("Enquête {survey} recodée au format TaxeIneq, provisoire : catégorie CGU, secteurs "
+                                "d'activité et de calage non observés, transferts publics à zéro ; méthode à "
+                                "valider avec les coauteurs de TaxeIneq."),
         "warning.data": ("Base harmonisée TaxeIneq {year}, sans calage : montants de l'enquête, en FCFA {year}. "
                          "Aucun oracle chiffré : les résultats sont des constats de mise au point."),
         "warning.poverty": "Aucun seuil de pauvreté : le taux de pauvreté n'est pas calculé.",
@@ -387,6 +413,9 @@ _TEXTS = {
         "section.customs": "Customs duties",
         "section.income_tax": "Personal income tax",
         "section.cgu": "Single global contribution (CGU)",
+        "warning.provisional": ("{survey} survey recoded into the TaxeIneq format, provisional: CGU category, "
+                                "activity and calibration sectors not observed, public transfers set to zero; "
+                                "method to be validated with the TaxeIneq co-authors."),
         "warning.data": ("TaxeIneq harmonised data {year}, not calibrated: survey amounts, in {year} FCFA. "
                          "No numerical oracle: results are development findings."),
         "warning.poverty": "No poverty line: the poverty headcount is not computed.",
@@ -475,8 +504,9 @@ class TaxeIneqCountry(Country):
 
     def __init__(self):
         self._reference_systems = {}
-        self._fingerprint = None
+        self._fingerprints = {}
         self.applied_fallbacks: list[ConventionalFallback] = []
+        self._applied_fallbacks = {}  # année d'enquête -> replis appliqués
         self._typical_tables = {}
         self._country_system = None
         self._cases = typical.cases_module(self.legislation_country) if Step is not None else None
@@ -488,10 +518,39 @@ class TaxeIneqCountry(Country):
             for method in TYPICAL_METHODS:
                 setattr(self, method, None)
 
+    # --- enquêtes (choix d'openfisca-policy-app >= 0.15) ----------------------------------------------
+
+    @property
+    def survey_years(self) -> tuple[int, ...]:
+        """Enquêtes proposées : celles que ``raw_data.ini`` déclare (:func:`available_survey_years`), l'enquête de
+        référence :attr:`survey_year` comprise. Une seule (cas des déploiements actuels) : pas de choix proposé."""
+        return tuple(sorted(set(available_survey_years(self.legislation_country)) | {int(self.survey_year)}))
+
+    def survey_dataset_year(self, options=None) -> int:
+        """Année de l'enquête lue sous ``options`` (``dataset_year`` d'openfisca-policy-app >= 0.15, sinon
+        :attr:`survey_year`)."""
+        if options is None:
+            return int(self.survey_year)
+        dataset_year = getattr(super(), "dataset_year", None)
+        return int(dataset_year(options)) if dataset_year is not None else int(self.survey_year)
+
+    def survey_label(self, year: int, language: str | None = None) -> str:
+        """``ESPS-II 2011``, ``ENV 2014``… pour l'enquête de référence, ``EHCVM <année>`` pour les autres."""
+        if int(year) == int(self.survey_year):
+            name = SURVEY_NAMES.get(self.legislation_country, "TaxeIneq")
+        else:
+            name = "EHCVM"
+        return f"{name} {year}"
+
+    def provisional(self, options=None) -> bool:
+        """Enquête autre que la base TaxeIneq de référence : EHCVM recodée, provisoire (``data.ehcvm``)."""
+        return self.survey_dataset_year(options) != int(self.survey_year)
+
     # --- systèmes ---------------------------------------------------------------------------------
 
-    def legislation_system(self):
-        """Système du pays augmenté du cadre CEQ, sans les postes de consommation (sans données)."""
+    def legislation_system(self, survey_year: int | None = None):
+        """Système du pays augmenté du cadre CEQ, sans les postes de consommation (sans données). Les replis
+        conventionnels sont ceux qui manquent au 1er janvier de ``survey_year`` (défaut : :attr:`survey_year`)."""
         from openfisca_ceq_afrique_ouest.ceq_framework import ceq
         from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
 
@@ -499,8 +558,9 @@ class TaxeIneqCountry(Country):
         # openfisca-senegal le pose lui-même ; openfisca-mali non.
         system.legislation_country = self.legislation_country
         system = ceq(system)
-        self.applied_fallbacks = apply_conventional_fallbacks(
-            system, self.conventional_fallbacks, self.survey_year)
+        year = int(self.survey_year if survey_year is None else survey_year)
+        self.applied_fallbacks = apply_conventional_fallbacks(system, self.conventional_fallbacks, year)
+        self._applied_fallbacks[year] = list(self.applied_fallbacks)
         return system
 
     @staticmethod
@@ -519,14 +579,19 @@ class TaxeIneqCountry(Country):
     def warnings(self, options, language=None) -> list[str]:
         """Limites de la base et conventions de la variante, affichées par l'interface générique."""
         year = self.year(options)
-        out = [self.label(key, language, year=year)
-               for key in ("warning.data", "warning.poverty", "warning.excises", "warning.behaviour")]
+        survey_year = self.survey_dataset_year(options)
+        out = [self.label("warning.provisional", language, survey=self.survey_label(survey_year, language))] \
+            if self.provisional(options) else []
+        out += [self.label(key, language, year=year)
+                for key in ("warning.data", "warning.poverty", "warning.excises", "warning.behaviour")]
         out += [self.label("warning.override", language, label=o.label, legal=o.legal, tax=o.tax.upper(),
                            expected=o.expected) for o in self.overrides(options)]
         out += [self.label("warning.convention", language, parameter=c.parameter, value=c.value,
                            legal_value=c.legal_value) for c in self.conventions(options)]
+        # Replis effectivement appliqués pour cette enquête quand son système est construit, sinon tous les replis.
+        fallbacks = self._applied_fallbacks.get(survey_year, self.conventional_fallbacks)
         out += [self.label("warning.fallback", language, parameter=f.parameter, fallback=f.fallback)
-                for f in self.conventional_fallbacks]
+                for f in fallbacks]
         return out
 
     def cache_content(self, options, changes: dict[str, float]) -> dict:
@@ -540,17 +605,19 @@ class TaxeIneqCountry(Country):
     def reference_system(self, options=None):
         """Système de référence complet : législation, cadre CEQ et postes de consommation (lit la
         nomenclature des produits), avec les reclassements du rail légal pour la variante
-        ``reference``. Construit une fois par instance et par variante."""
+        ``reference``. Construit une fois par instance, par variante et par enquête."""
         variant = self.variant(options)
-        if variant not in self._reference_systems:
-            system = self.legislation_system()
+        survey_year = self.survey_dataset_year(options)
+        key = (variant, survey_year)
+        if key not in self._reference_systems:
+            system = self.legislation_system(survey_year)
             apply_parameter_conventions(system, self.conventions(options))
             # Sans microdonnées (POLICY_APP_MICRODATA=0) : ni postes de consommation ni nomenclature des produits,
             # dont les cas types de l'instance publique se passent (cascade arrêtée au revenu disponible).
             if microdata_enabled():
                 add_consumption_items(system, self.legislation_country, self.overrides(options))
-            self._reference_systems[variant] = system
-        return self._reference_systems[variant]
+            self._reference_systems[key] = system
+        return self._reference_systems[key]
 
     # --- scénario ---------------------------------------------------------------------------------
 
@@ -561,8 +628,9 @@ class TaxeIneqCountry(Country):
         )
 
         year = self.year(options)
+        survey_year = self.survey_dataset_year(options)
         system = self.reference_system(options)
-        data = build_ceq_data(self.legislation_country, year)
+        data = build_ceq_data(self.legislation_country, year, survey_year=survey_year)
         if reform is None:
             native = CEQSurveyScenario(tax_benefit_system=system, year=year, data=data)
         else:
@@ -576,7 +644,10 @@ class TaxeIneqCountry(Country):
             "variant": self.variant(options),
             "classification_overrides": [override.to_dict() for override in self.overrides(options)],
             "parameter_conventions": [convention.to_dict() for convention in self.conventions(options)],
-            "conventional_fallbacks": [fallback.to_dict() for fallback in self.applied_fallbacks],
+            "survey_year": survey_year,
+            "provisional_survey": self.provisional(options),
+            "conventional_fallbacks": [fallback.to_dict()
+                                       for fallback in self._applied_fallbacks.get(survey_year, ())],
             "population_exclusions": [exclusion.to_dict() for exclusion in self.population_exclusions],
             "population_adjustments": [adjustment.to_dict()
                                        for adjustment in self.population_adjustments],
@@ -642,7 +713,7 @@ class TaxeIneqCountry(Country):
         if reform is not None:
             scenario = self.build_scenario(options, reform)
             return typical.survey_table(scenario.simulations[REFORM], str(year))
-        key = (self.variant(options), year)
+        key = (self.variant(options), year, self.survey_dataset_year(options))
         if key not in self._typical_tables:
             scenario = self.build_scenario(options, None)
             self._typical_tables[key] = typical.survey_table(scenario.simulations[BASELINE], str(year))
@@ -711,25 +782,31 @@ class TaxeIneqCountry(Country):
         """Recettes fiscales simulées et consommation finale des ménages (voir :func:`contrat_donnees.cibles`)."""
         from openfisca_ceq_afrique_ouest.contrat_donnees import cibles
 
-        return cibles(self.legislation_country, self.survey_year)
+        return cibles(self.legislation_country, self.survey_dataset_year(options))
 
     # --- identité des données ---------------------------------------------------------------------
 
-    def data_files(self) -> dict[str, str]:
-        """Fichiers lus : revenus et dépenses (section du pays), nomenclature des produits."""
+    def data_files(self, survey_year: int | None = None) -> dict[str, str]:
+        """Fichiers lus : revenus et dépenses de l'enquête ``survey_year`` (section du pays ; défaut :
+        :attr:`survey_year`), nomenclature des produits. Les clés de la section suffixées par une autre année
+        (autre enquête du pays) sont écartées : l'empreinte d'une enquête ne change pas quand on en ajoute une."""
+        year = int(self.survey_year if survey_year is None else survey_year)
         parser = _survey_manager_config()
         section = self.legislation_country
-        files = dict(parser.items(section)) if parser.has_section(section) else {}
+        files = {key: path for key, path in (parser.items(section) if parser.has_section(section) else ())
+                 if _year_suffix(key) in (None, year)}
         directory = parser.get("ceq", "consumption_items_directory", fallback=None)
         if directory:
             files["nomenclature"] = os.path.join(directory, f"Produits_{self.iso}.xlsx")
         return files
 
     def data_fingerprint(self, options) -> str:
-        """SHA-256 des fichiers de :meth:`data_files` (noms de fichiers et contenus, pas les chemins)."""
-        if self._fingerprint is None:
+        """SHA-256 des fichiers de :meth:`data_files` de l'enquête lue (noms de fichiers et contenus, pas les
+        chemins)."""
+        year = self.survey_dataset_year(options)
+        if year not in self._fingerprints:
             digest = hashlib.sha256()
-            for key, path in sorted(self.data_files().items()):
+            for key, path in sorted(self.data_files(year).items()):
                 digest.update(f"{key}={os.path.basename(path)}:{_sha256(path)}\n".encode())
-            self._fingerprint = digest.hexdigest()
-        return self._fingerprint
+            self._fingerprints[year] = digest.hexdigest()
+        return self._fingerprints[year]
