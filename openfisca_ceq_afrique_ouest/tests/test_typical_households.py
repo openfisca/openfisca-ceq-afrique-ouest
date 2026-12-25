@@ -140,6 +140,7 @@ def test_senegal_without_microdata(monkeypatch, reading):
     warnings = country.warnings(options, "fr")
     assert warnings[0].startswith("Démonstration sur cas types")
     assert not any(w.startswith(("Base harmonisée", "Enquête ")) for w in warnings)
+    assert country.data_fingerprint(options) is None  # « À propos » : pas d'empreinte du vide (e3b0c442…)
 
 
 def test_public_year(monkeypatch):
