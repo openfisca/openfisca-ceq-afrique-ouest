@@ -40,7 +40,7 @@ senegal = [
     "openfisca-senegal >=0.21",
 ]
 mali = [
-    "openfisca-mali >=2.5",
+    "openfisca-mali >=2.6",  # 2.6 : réduction de deux points (loi n°08-002), attendue par les tests de cas types
 ]
 cote-d-ivoire = [
     "openfisca-cote-d-ivoire >=1.8",

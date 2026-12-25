@@ -179,10 +179,11 @@ def test_mali_disposable_income_is_ceq(mali):
     household = country.typical_households(options, "fr")["couple_2_enfants"]
     steps = engine.grid_cascades(country, household, [household.wage], options, "ceq")[0]
     amounts = {s["key"]: s["amount"] for s in steps}
-    # à la main (openfisca-mali, tests/test_cas_types.py) : 1 024 560 − 68 236 − 57 436
+    # à la main (openfisca-mali >= 2.6, tests/test_cas_types.py) : 1 024 560 − 68 236 − (57 436 − 19 126),
+    # réduction de deux points de la loi n°08-002 (2 % × 956 324 = 19 126) comprise
     assert amounts["gross"] + amounts["employee_contributions"] + amounts["income_tax"] == pytest.approx(
-        898_888, abs=2)
-    assert -0.3 < amounts["vat"] / 898_888 < 0
+        918_014, abs=2)
+    assert -0.3 < amounts["vat"] / 918_014 < 0
 
 
 # --- Côte d'Ivoire, sur données --------------------------------------------------------------------------------
