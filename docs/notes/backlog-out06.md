@@ -52,3 +52,13 @@ méthode soumis à l'auteur :
 - `cov_i_categorie_CGU`, `cov_i_secteur_calage`, `cov_i_secteur_activite` (vides en 2021) ;
 - `rev_i_transferts_publics` du Sénégal 2021 (vide ; `income_loader` refuse une colonne vide).
 Échéance indicative : réunion TaxIneq du 07/01/2027.
+
+Relecture (26/12) de la PR #42 de deploy (année d'enquête paramétrable dans les loaders) : code d'accord. Elle reste
+bloquée par la CI, car le test importe `expenditures_loader`, qui lit `[ceq]`, à la collecte. Correctif proposé dans
+la PR ; deploy le pousse depuis sa worktree. À faire ensuite : `build_ceq_survey_scenario` doit passer `survey_year`.
+La partie « produire EHCVM au format TaxeIneq » (branche `ehcvm-production`) n'a pas encore de PR.
+
+## Suivi du 26/12
+
+- Comparaisons du Mali et de la Côte d'Ivoire rejouées après la PR #40 : inchangées (PR #43).
+- Décision sur la douane avant 2015 : toujours attendue (point 1 ci-dessus).
