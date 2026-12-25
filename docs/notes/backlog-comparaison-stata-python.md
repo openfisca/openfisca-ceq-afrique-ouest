@@ -15,8 +15,8 @@
 - Côte d'Ivoire : étiquette de `cov_i_sexe` inversée entre le do-file (1 homme) et le fichier livré (1 femme) ; à
   signaler aux coauteurs.
 
-- Sénégal : `direct_transfers` diffère sur 2 ménages, de 0,03125 FCFA (relatif 7,9e-8). Probablement un arrondi en
-  simple précision ; non diagnostiqué.
+- Sénégal : `direct_transfers` (2 ménages, 0,03 FCFA) : diagnostiqué et corrigé le 25/12/2026 (somme par ménage en
+  double précision). Reste à rejouer la comparaison du Mali et de la Côte d'Ivoire après ce correctif.
 - Mali : loyer imputé (produit 83) à 8,7e-14 en relatif (LAPACK, voir `emop-2011-mli.md`). Connu, non corrigeable
   sans tolérance.
 - L'outil ne compare que les tables `build_ceq_data` (person, household). Il ne compare pas les sorties simulées
