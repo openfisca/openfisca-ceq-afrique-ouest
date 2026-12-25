@@ -1,0 +1,93 @@
+"""Production des fichiers TaxeIneq depuis l'EHCVM (LAB-24) : recodages par libellé, colonnes à décider, lecture.
+
+Synthétique sauf le dernier test (sauté sans la collection EHCVM Côte d'Ivoire 2021).
+"""
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from openfisca_ceq_afrique_ouest.data.ehcvm import production as prod
+from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2018 as r18
+from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2021 as r21
+from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
+from openfisca_ceq_afrique_ouest.data.income_loader import lire_stata_etiquete
+
+
+def _inc(lien, mstat, n=None):
+    n = n or len(lien)
+    return pd.DataFrame({
+        "cov_i_lien_cm": lien, "cov_i_statut_matrimonial": mstat,
+        "cov_i_sexe": [1.0] * n, "cov_m_urbain_rural": [2.0] * n,
+        "cov_i_type_ecole": [1.0, 0.0, np.nan][:n] + [np.nan] * max(0, n - 3),
+        "cov_i_secteur_publique_prive": [0.0] * n, "cov_i_secteur_formel_informel": [1.0] * n,
+    })
+
+
+def test_normaliser():
+    assert prod.normaliser("Séparé(e)") == "separe(e)"
+    assert prod.normaliser("Frère, sœur") == "frere, soeur"
+    assert prod.normaliser("  Conjoint ( e ) ") == "conjoint ( e )"
+
+
+def test_lien_et_statut_par_libelle_pas_par_rang():
+    # SEN 2021 : 11 modalités de lien (rang 8 = Neveu/Nièce) ; CIV 2018 : 10 (rang 8 = Autres parents).
+    sen = prod.harmoniser(_inc([1.0, 8.0, 10.0], [4.0, 7.0, np.nan]), r21.SEN_2021)
+    assert sen["cov_i_lien_cm"].tolist() == [1.0, 5.0, 6.0]
+    assert sen["cov_i_statut_matrimonial"].tolist() == [1.0, 3.0, 4.0]  # union libre, séparé, manquant
+    civ = prod.harmoniser(_inc([8.0, 9.0, 10.0], [1.0, 2.0, 5.0]), r18.CIV_2018)
+    assert civ["cov_i_lien_cm"].tolist() == [5.0, 6.0, 7.0]
+    assert civ["cov_i_statut_matrimonial"].tolist() == [2.0, 1.0, 3.0]  # célibataire, monogame, veuf
+    assert sen["cov_i_type_ecole"].tolist()[:2] == [1.0, 2.0] and np.isnan(sen["cov_i_type_ecole"].iloc[2])
+    assert sen["cov_i_secteur_publique_prive"].eq(2.0).all() and sen["cov_i_secteur_formel_informel"].eq(1.0).all()
+
+
+def test_libelle_ou_valeur_inconnus_arretent():
+    config = r21.SEN_2021
+    codes = dict(config.codes, lien=(*config.codes["lien"][:-1], "Locataire"))
+    with pytest.raises(prod.LibelleInconnu, match="Locataire"):
+        prod.harmoniser(_inc([1.0], [1.0]), type(config)(**{**config.__dict__, "codes": codes}))
+    with pytest.raises(prod.LibelleInconnu, match="rangs hors"):
+        prod.harmoniser(_inc([12.0], [1.0]), config)
+    inc = _inc([1.0], [1.0])
+    inc["cov_i_type_ecole"] = 2.0
+    with pytest.raises(prod.LibelleInconnu, match="hors 0/1"):
+        prod.harmoniser(inc, config)
+
+
+def test_colonnes_a_decider_et_revenus_vides():
+    inc = pd.DataFrame({c: [1.0] for c in prod.A_DECIDER} | {"rev_i_salaires_formels": [5.0],
+                                                             "rev_i_transferts_publics": [np.nan]})
+    with pytest.raises(SystemExit, match="rev_i_transferts_publics"):
+        prod.preparer(inc, provisoire=False)
+    out, vides = prod.preparer(inc, provisoire=True)
+    assert vides == ["rev_i_transferts_publics"] and out["rev_i_transferts_publics"].tolist() == [0.0]
+    assert out[list(prod.A_DECIDER)].isna().all().all() and out["rev_i_salaires_formels"].tolist() == [5.0]
+    with pytest.raises(SystemExit, match="colonnes à décider"):
+        prod.produire("sen", 2021, "/nulle/part", provisoire=False)
+
+
+def test_colonne_etiquetee_entierement_manquante_garde_ses_categories(tmp_path):
+    chemin = tmp_path / "t.dta"
+    pd.DataFrame({"a": [1.0, 2.0], "cov_i_cadre": [np.nan, np.nan]}).to_stata(
+        chemin, write_index=False, version=118,
+        value_labels={"a": {1: "x", 2: "y"}, "cov_i_cadre": {1: "non-cadre", 2: "cadre"}})
+    lu = lire_stata_etiquete(chemin)
+    assert lu["cov_i_cadre"].dtype == pd.CategoricalDtype(["non-cadre", "cadre"], ordered=True)
+    assert lu["cov_i_cadre"].isna().all() and lu["a"].dtype.categories.tolist() == ["x", "y"]
+
+
+@pytest.mark.skipif(repertoire_collection(r21.CIV_2021.enquete) is None,
+                    reason="collection EHCVM Côte d'Ivoire 2021 introuvable")
+def test_produire_civ_2021_provisoire(tmp_path):
+    sortie = tmp_path / "civ2021"
+    fiche = prod.produire("civ", 2021, sortie, provisoire=True)
+    assert json.loads((sortie / "fiche.json").read_text())["provisoire"] is True
+    assert fiche["raw_data_ini"] == {"consommation_2021": "TaxeIneq_prdt_CIV.dta",
+                                     "revenus_harmonises_2021": "TaxeIneq_inc_harm_CIV.dta"}
+    inc = lire_stata_etiquete(sortie / "TaxeIneq_inc_harm_CIV.dta")
+    assert inc["cov_i_lien_cm"].dtype.categories.tolist()[0] == "Chef du menage"
+    assert (inc["cov_i_lien_cm"] == "Chef du menage").sum() == inc["hh_id"].nunique()
+    assert inc["cov_i_cadre"].isna().all() and len(inc["cov_i_cadre"].cat.categories) == 2
