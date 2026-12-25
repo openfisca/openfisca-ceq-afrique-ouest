@@ -249,9 +249,11 @@ class CEQSurveyScenario(AbstractSurveyScenario):
         simulation.set_input(input_variable, period, result * initial_input_array)
 
 
-def build_ceq_data(country, year=None):
-    household_expenditures = load_expenditures(country)
-    person, household_income = build_income_dataframes(country)
+def build_ceq_data(country, year=None, survey_year=None):
+    """Données CEQ de ``country`` : enquête ``survey_year`` (par défaut celle de
+    :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`), indépendante de ``year`` (année simulée)."""
+    household_expenditures = load_expenditures(country, survey_year)
+    person, household_income = build_income_dataframes(country, survey_year)
 
     households_missing_in_income = set(household_expenditures.hh_id).difference(
         set(household_income.hh_id)
