@@ -34,8 +34,9 @@ CONSOMMATION = "TaxeIneq_prdt_CIV.dta"
 DO = "01-prepare-data-civ/1d-gen-ceq-data.do"
 MODULES = {"1a": menages, "1b": revenus, "1c": consommation, "1d": ceq}
 ALIMENTATION = (
-    "dépenses alimentaires (all_consowide_hhdata du run, data/micro/CIV/wip) et autoconsommation individuelle "
-    "(fichier livré) reprises du run : aliment_apureT.dta absent lors du portage, son traitement n'est pas comparé"
+    "dépenses alimentaires (all_consowide_hhdata) et autoconsommation individuelle (indinc2015) reprises du run "
+    "(data/micro/CIV/wip ; produire --alimentation-du-run) : aliment_apureT.dta absent, son traitement n'est pas "
+    "comparé"
 )
 DEPENDANTES_ALIMENTATION = {"rev_i_autoconsommation", "rev_i_autres_transferts", "rev_i_agricoles",
                             "cov_m_conso", "cov_m_conso_incl_equipement", "cov_i_conso"}

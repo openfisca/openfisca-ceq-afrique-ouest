@@ -1,22 +1,19 @@
 # Backlog : comparaison Stata / Python des fichiers CEQ finaux (OUT-05)
 
-État au 25/12/2026 : outil fusionné (PR #36), résultats dans `docs/donnees/comparaison-stata-python.md`.
+État au 25/12/2026 : outil fusionné (PR #36), Côte d'Ivoire en mode conditionnel, résultats dans `docs/donnees/comparaison-stata-python.md`.
 
-## Décisions attendues
+## Décisions prises
 
-- **Côte d'Ivoire 2014 : pas de comparaison possible**, car `AFD/aliment_apureT.dta` est absent et
-  `env_2015 produire` s'arrête.
-  - A. Demander le fichier aux coauteurs TaxIneq (envoi à un tiers : accord requis). Avantage : comparaison complète,
-    au même niveau que le Sénégal et le Mali. Inconvénient : délai, dépend d'un tiers.
-  - B. Mode conditionnel : reprendre les dépenses alimentaires du fichier intermédiaire du run
-    (`CIV/wip/all_consowide_hhdata.dta`, présent), comme le fait déjà `test_env_2015_reproduction_taxineq`, et produire
-    des fichiers finaux à comparer. Avantage : faisable tout de suite, sans tiers. Inconvénient : contrôle partiel
-    (l'alimentation n'est pas reproduite) ; il faut ajouter une option à `env_2015 produire`, qui touche aussi les
-    revenus (autoconsommation), soit environ une session.
-  - Recommandation : A, et B en attendant si la démo du 04/01 doit montrer la Côte d'Ivoire. Elle changerait si le
-    fichier est définitivement perdu (alors B seul).
+- **Côte d'Ivoire 2014** (25/12/2026) : A et B. Le fichier `AFD/aliment_apureT.dta` est demandé aux coauteurs (voir
+  la roadmap) ; en attendant, mode conditionnel `env_2015 produire --alimentation-du-run <wip>` : tables finales
+  identiques (household 487 / 487, person 26 / 26), sous condition de l'alimentation du run.
 
 ## Reports
+
+- Côte d'Ivoire : à réception de `aliment_apureT.dta`, produire sans `--alimentation-du-run` et refaire la
+  comparaison (contrôle du code qui lit l'alimentation, jamais comparé).
+- Côte d'Ivoire : étiquette de `cov_i_sexe` inversée entre le do-file (1 homme) et le fichier livré (1 femme) ; à
+  signaler aux coauteurs.
 
 - Sénégal : `direct_transfers` diffère sur 2 ménages, de 0,03125 FCFA (relatif 7,9e-8). Probablement un arrondi en
   simple précision ; non diagnostiqué.

@@ -31,6 +31,42 @@ COLONNES_REVENUS = [
 ]
 """Colonnes de ``TaxeIneq_inc_harm_CIV``, dans l'ordre du fichier livré."""
 
+ETIQUETTES = {
+    # 1d-gen-ceq-data.do, l. 94-128 ; valeurs du fichier livré, qui diffère du do-file pour cov_i_sexe (le do-file
+    # écrit 1 "homme" 2 "femme", le fichier livré porte 1 "femme" 2 "homme" ; les codes, eux, sont vérifiés).
+    "cov_m_urbain_rural": {1: "urbain", 2: "rural"},
+    "cov_i_statut_matrimonial": {1: "Marie", 2: "Celibataire", 3: "Veuf, Divorce", 4: "Non concerne"},
+    "cov_i_cadre": {1: "non-cadre", 2: "cadre"},
+    "cov_i_sexe": {1: "femme", 2: "homme"},
+    "cov_i_classe_frequente": {1: "Maternelle", 2: "Primaire", 3: "Secondaire", 4: "Superieur"},
+    "cov_i_lien_cm": {
+        1: "Chef du menage",
+        2: "Conjoint du CM",
+        3: "Enfant du chef/conjoint du CM",
+        4: "Pere/mere du CM/conjoint du CM",
+        5: "Autre parent du CM/conjoint du CM",
+        6: "Autres personnes non apparentees",
+        7: "Domestique",
+    },
+    "cov_i_secteur_formel_informel": {1: "formel", 2: "informel"},
+    "cov_i_secteur_publique_prive": {1: "public", 2: "prive"},
+    "cov_i_type_ecole": {1: "public", 2: "prive"},
+    "cov_i_secteur_activite": {1: "Actif agricole", 2: "Salarie/dependant formel", 3: "Salarie/dependant informel",
+                               4: "Independant"},
+    "cov_i_categorie_CGU": {1: "CGU comm/prod A", 2: "CGU comm/prod B", 3: "CGU service"},
+    "cov_i_secteur_calage": {1: "agriculture", 2: "industrie", 3: "service"},
+    # 1a-gen-hh-data.do, l. 41-57 (lbldistrict)
+    "cov_m_region": {1: "Abidjan", 2: "Bas-Sassandra", 3: "Comoe", 4: "Denguele", 5: "Goh Djiboua", 6: "Lacs",
+                     7: "Lagunes", 8: "Montagnes", 9: "Sassandra-Marahoue", 10: "Savanes", 11: "Vallee du Bandama",
+                     12: "Woroba", 13: "Yamoussoukro", 14: "Zanzan"},
+    # 1c-gen-cons-data.do, l. 46 (lblhosownship), préfixée du code par ``numlabel _all, add`` (l. 231)
+    "cov_m_proprietaire": {1: "1. Landlord", 2: "2. Rent-to-own", 3: "3. Tenant/Subtenant",
+                           4: "4. Subsidized Housing", 5: "5. Hosted"},
+}
+"""Étiquettes de valeur de ``TaxeIneq_inc_harm_CIV`` ; ``cov_i_no_mere`` et ``cov_i_no_pere`` gardent celles de
+``a16`` et ``a19`` (``baseindividu.vf.dta``), lues à l'écriture."""
+ETIQUETTES_AFD = {"cov_i_no_mere": "a16", "cov_i_no_pere": "a19"}
+
 PRODUITS = pd.read_csv(files("openfisca_ceq_afrique_ouest.data.env_2015") / "parametres" / "produits_env_2015.csv")
 
 

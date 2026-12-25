@@ -191,3 +191,23 @@ def test_produits_alimentaires_du_prdt():
     alimentaires = PRODUITS[PRODUITS.variable.str.startswith(("exp_food", "exp_autoconso"))]
     assert len(alimentaires) == 381
     assert np.array_equal(PRODUITS.prod_id.to_numpy(), np.arange(1, len(PRODUITS) + 1))
+
+
+def test_production_conditionnelle(tmp_path):
+    """``produire --alimentation-du-run`` : fichiers CEQ identiques aux fichiers livrés, colonne par colonne."""
+    from openfisca_ceq_afrique_ouest.data.env_2015.lignage import (
+        CONSOMMATION,
+        LIGNAGE,
+        REVENUS,
+    )
+    from openfisca_ceq_afrique_ouest.data.env_2015.production import produire
+
+    enquete = Path(ENQUETE)
+    fiche = produire(enquete / "WB", enquete / "AFD", tmp_path / "s", Path(TAXINEQ) / "data/micro/CIV/wip")
+    assert fiche["mode"] == "conditionnel"
+    inc_harm = lire(tmp_path / "s" / REVENUS)
+    prdt = lire(tmp_path / "s" / CONSOMMATION)
+    oracle = resultat(REVENUS)
+    assert (inc_harm.dtypes == oracle.dtypes).all()
+    assert LIGNAGE.compare(REVENUS, oracle, inc_harm, ["pers_id"]) == {}
+    assert LIGNAGE.compare(CONSOMMATION, resultat(CONSOMMATION), prdt, ["hh_id", "prod_id"]) == {}

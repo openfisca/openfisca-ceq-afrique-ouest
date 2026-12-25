@@ -99,3 +99,32 @@ def test_production_refuse_un_dossier_incomplet(tmp_path):
         from openfisca_ceq_afrique_ouest.data.env_2015.enquete import verifier
 
         verifier(tmp_path, tmp_path)
+
+
+def test_alimentation_du_run(tmp_path):
+    """Mode conditionnel : l'autoconsommation et les dépenses alimentaires viennent des fichiers du run, puis les
+    totaux sont recalculés ; un fichier du run absent arrête."""
+    import pandas as pd
+
+    from openfisca_ceq_afrique_ouest.data.env_2015.consommation import (
+        CONSO_HORS_ALIMENTATION,
+    )
+    from openfisca_ceq_afrique_ouest.data.env_2015.enquete import FichiersAbsents
+    from openfisca_ceq_afrique_ouest.data.env_2015.production import alimentation_du_run
+
+    indinc = pd.DataFrame({"hhid": [1.0, 1.0, 2.0], "pid": [1.0, 2.0, 1.0], "rev_i_x": [1.0, 2.0, 3.0]})
+    conso = pd.DataFrame({"hhid": [1.0, 2.0], "weight": [1.0, 1.0]})
+    for colonne in CONSO_HORS_ALIMENTATION:
+        conso[colonne] = 0.0
+    conso["exp_rent"] = [10.0, 20.0]
+    with pytest.raises(FichiersAbsents, match="indinc2015"):
+        alimentation_du_run(tmp_path, indinc, conso)
+    pd.DataFrame({"hhid": [1.0, 2.0], "pid": [1.0, 1.0], "rev_autocons_hh": [8.0, 0.0],
+                  "rev_i_autocons": [4.0, float("nan")]}).to_stata(tmp_path / "indinc2015.dta", write_index=False)
+    pd.DataFrame({"hhid": [1.0, 2.0], "exp_food_M1": [5.0, 6.0], "exp_rent": [99.0, 99.0]}).to_stata(
+        tmp_path / "all_consowide_hhdata.dta", write_index=False)
+    revenus, consommation = alimentation_du_run(tmp_path, indinc, conso)
+    assert revenus.rev_i_autocons.tolist()[0] == 4.0 and revenus.rev_i_autocons.isna().tolist()[1:] == [True, True]
+    assert consommation.exp_food_M1.tolist() == [5.0, 6.0]
+    assert consommation.exp_rent.tolist() == [10.0, 20.0]  # seules les dépenses alimentaires sont reprises
+    assert "cov_m_conso" in consommation.columns
