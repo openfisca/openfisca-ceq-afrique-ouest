@@ -42,3 +42,13 @@
 - Point 8 : exports reproductibles (aujourd'hui seulement `notebooks/export.ipynb`).
 - Sénégal sur données de la Côte d'Ivoire 2014 : `abattement_proportionnel[abattement_forfaitaire]` vaut `null`
   depuis 2013 dans openfisca-senegal ; la législation de 2014 ne s'applique donc pas avec le code actuel.
+
+## Hors OUT-06 : EHCVM au format TaxeIneq (LAB-24, session deploy)
+
+Sonde de deploy (25/12) : le builder EHCVM produit des codes bruts que `build_ceq_data` ne lit pas. Partage convenu :
+deploy fait la partie mécanique (recodages et étiquettes) en PR ici ; relecture par la session de ce dépôt. Choix de
+méthode soumis à l'auteur :
+- `cov_i_cadre` à partir de la csp EHCVM (10 modalités → cadre / non-cadre) ;
+- `cov_i_categorie_CGU`, `cov_i_secteur_calage`, `cov_i_secteur_activite` (vides en 2021) ;
+- `rev_i_transferts_publics` du Sénégal 2021 (vide ; `income_loader` refuse une colonne vide).
+Échéance indicative : réunion TaxIneq du 07/01/2027.
