@@ -20,7 +20,7 @@ Référence : `Projet_Micro_Sim/resultats` (Dropbox). Candidats produits dans un
 
 | Pays | Candidat | `household` | `person` |
 |------|----------|-------------|----------|
-| Sénégal 2011 (ESPS) | `esps_2011 produire` | 169 / 170 colonnes égales ; `direct_transfers` : 2 ménages, écart max 0,03125 FCFA (relatif 7,9e-8) | 26 / 26 |
+| Sénégal 2011 (ESPS) | `esps_2011 produire` | 170 / 170 (depuis la somme par ménage en double précision, voir plus bas) | 26 / 26 |
 | Mali 2011 (EMOP) | `emop_2011 produire --tirages-de <TaxeIneq_inc_harm_MLI.dta>` | 105 / 106 ; `poste_4_1_1_item_1` (loyer imputé) : 5 427 ménages, écart max 2,0e-7 FCFA (relatif 8,7e-14) | 23 / 23 |
 | Mali 2011 (EMOP) | `emop_2011 produire` (tirages de numpy) | idem | 17 / 23 : les 6 revenus d'activité imputés diffèrent (tirages aléatoires) |
 | Côte d'Ivoire 2014 (ENV 2015) | `env_2015 produire --alimentation-du-run <wip>` (mode conditionnel) | 487 / 487 | 26 / 26 |
@@ -33,7 +33,6 @@ Lecture des écarts restants :
 - **Mali, revenus imputés** : le do-file tire ces revenus avec `rnormal` de Stata, que numpy ne reproduit pas.
   `--tirages-de` reprend les tirages du fichier livré (`data.emop_2011.revenus.tirages_repris`) : l'égalité de ces
   colonnes est alors conditionnelle à ces tirages.
-- **Sénégal, `direct_transfers`** : 2 ménages, à 0,03 FCFA ; arrondi en simple précision non diagnostiqué.
 - **Côte d'Ivoire** : le fichier de l'alimentation (`AFD/aliment_apureT.dta`) manque (demandé aux coauteurs).
   Sans lui, `produire` s'arrête ; `--alimentation-du-run` reprend du run (`data/micro/CIV/wip`) les dépenses
   alimentaires et l'autoconsommation, tout le reste étant recalculé (voir [ENV 2015](env-2015-civ.md)). L'égalité des
@@ -48,3 +47,15 @@ première ligne rencontrée, si bien que le rôle dépendait de l'ordre des lign
 pas (les deux fichiers contiennent les mêmes valeurs dans un ordre différent). Depuis OUT-05, le chef retenu est le
 plus petit identifiant de personne (`09810501`, aussi le plus âgé), règle d'égalité de
 `data.personne_de_reference` ; l'autre devient conjoint.
+
+## Écart corrigé : somme par ménage en simple précision (Sénégal)
+
+`direct_transfers` différait sur 2 ménages (`70014` : 0,03125 FCFA ; `81405` : 0,0005 FCFA). Les revenus individuels
+(`rev_i_transferts_publics`) sont pourtant identiques dans les deux fichiers ; seul l'ordre des lignes diffère
+(Stata ne fixe pas l'ordre des membres dans un ménage ; le fichier Python est trié par `pers_id`), sur 5 578
+ménages. `build_income_dataframes` sommait les revenus par ménage en simple précision (type des `.dta`), et une
+somme en simple précision dépend de l'ordre de ses termes au dernier bit. Depuis le 25/12/2026, la somme se fait en
+double précision (`data.income_loader.sommer_par_groupe`), comme `collapse` et `egen total` dans Stata. Le Sénégal est
+identique (170 / 170, sortie 0). Le Mali et la Côte d'Ivoire n'ont pas été rejoués après ce correctif (mémoire de la
+machine indisponible ce jour-là) ; les montants des ménages y changent au plus au dernier bit.
+

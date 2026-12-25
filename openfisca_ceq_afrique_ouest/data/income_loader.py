@@ -38,6 +38,17 @@ missing_revenus_by_country = {
 }
 
 
+def sommer_par_groupe(dataframe, group_id_variable):
+    """Somme par groupe, les colonnes en simple précision converties en double avant la somme.
+
+    Le résultat ne dépend pas de l'ordre des lignes dans le groupe (à la précision double près).
+    """
+    float32_columns = dataframe.select_dtypes(include="float32").columns
+    return dataframe.astype(dict.fromkeys(float32_columns, "float64")).groupby(
+        group_id_variable
+    ).sum()
+
+
 def build_income_dataframes(country):
     year = year_by_country[country]
     income_data_path = config_parser.get(country, f"revenus_harmonises_{year}")
@@ -131,9 +142,12 @@ def build_income_dataframes(country):
             )
             assert weight_by_group_ok.all(), f"Problematic weights:\n{dataframe.loc[dataframe[group_id_variable].isin(problematic_group_id)]}"
 
-            dataframe = dataframe.groupby(
-                data_by_model_id_variable[f"{group_entity}_id"]
-            ).sum()
+            # Somme en double précision : en simple précision (revenus des .dta), le total du ménage dépend
+            # de l'ordre de ses lignes au dernier bit (OUT-05, Sénégal, direct_transfers). Stata somme aussi
+            # en double (collapse, egen total).
+            dataframe = sommer_par_groupe(
+                dataframe, data_by_model_id_variable[f"{group_entity}_id"]
+            )
             del dataframe[data_by_model_weight_variable["person_weight"]]
             dataframe["household_weight"] = household_weight.values
             dataframe = dataframe.reset_index()
