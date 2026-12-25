@@ -29,9 +29,6 @@ from openfisca_ceq_afrique_ouest.data.emop_2011.lignage import (
     LIGNAGE,
     REVENUS,
 )
-from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import (
-    REVENUS_ACTIVITE_PRINCIPALE,
-)
 
 ENQUETE = os.environ.get("OPENFISCA_MALI_EMOP_2011")
 ORACLE = os.environ.get("OPENFISCA_MALI_TAXINEQ")
@@ -50,25 +47,10 @@ def lire_oracle(fichier):
 
 
 def tirages_de_l_oracle(v):
-    """Revenus imputés repris du fichier livré : activité principale dans la colonne de revenu de son secteur,
-    secondaire dans ``rev_i_autres`` diminué des cadeaux par tête. ``v`` : variables calculées (index de P3)."""
-    oracle = lire_oracle("TaxeIneq_inc_harm_MLI.dta").set_index("pers_id")
-    sect, v2, pers_id = v["sect"], v["v2"], v["pers_id"]
-    a_imputer1 = (v["inc1"] == 0) & v["w28"].notna()
-    a_imputer2 = (v["inc2"] == 0) & v["w36"].notna()
-    colonne = sect.map(REVENUS_ACTIVITE_PRINCIPALE)
-    independant = (sect >= 4) & (sect <= 7)
-    colonne[independant & v2] = "rev_i_independants_taxe"
-    colonne[independant & ~v2] = "rev_i_independants_Ntaxe"
-    impute1 = pd.Series(np.nan, index=sect.index)
-    for c in colonne[a_imputer1].dropna().unique():
-        selection = a_imputer1 & (colonne == c)
-        impute1[selection] = oracle.loc[pers_id[selection], c].astype(float).values
-    impute2 = pd.Series(np.nan, index=sect.index)
-    selection = a_imputer2
-    autres = oracle.loc[pers_id[selection], "rev_i_autres"].astype(float).values
-    impute2[selection] = (autres - v["cadeaux_tete"][selection].fillna(0).values).astype("float32").astype(float)
-    return impute1, impute2
+    """Revenus imputés repris du fichier livré (voir :func:`~.revenus.tirages_repris`)."""
+    from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import tirages_repris
+
+    return tirages_repris(Path(ORACLE) / REVENUS)(v)
 
 
 @pytest.fixture(scope="module")

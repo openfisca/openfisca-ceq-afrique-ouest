@@ -1,0 +1,46 @@
+# Comparaison des fichiers CEQ finaux : Stata contre Python
+
+Outil : `openfisca_ceq_afrique_ouest/tools/comparer_donnees_finales.py`. Il lance `build_ceq_data` sur deux jeux de
+fichiers `TaxeIneq_prdt_<ISO>.dta` et `TaxeIneq_inc_harm_<ISO>.dta`, la référence (livrée par les do-files Stata
+TaxIneq) et le candidat (produit par les builders Python de `data/`), puis compare les tables finales `person` et
+`household`. Les lignes sont appariées sur `pers_id` ou `hh_id`, jamais sur leur rang. **Aucune tolérance** : tout
+écart est rapporté, avec son maximum absolu et relatif.
+
+```
+python -m openfisca_ceq_afrique_ouest.tools.comparer_donnees_finales \
+    --pays mali --reference <dossier des .dta Stata> --candidat <dossier des .dta Python>
+```
+
+Le code de sortie vaut 0 si les deux tables sont identiques, 1 sinon.
+
+## Résultats au 25/12/2026
+
+Référence : `Projet_Micro_Sim/resultats` (Dropbox). Candidats produits dans un dossier temporaire par les commandes
+`produire` des builders.
+
+| Pays | Candidat | `household` | `person` |
+|------|----------|-------------|----------|
+| Sénégal 2011 (ESPS) | `esps_2011 produire` | 169 / 170 colonnes égales ; `direct_transfers` : 2 ménages, écart max 0,03125 FCFA (relatif 7,9e-8) | 26 / 26 |
+| Mali 2011 (EMOP) | `emop_2011 produire --tirages-de <TaxeIneq_inc_harm_MLI.dta>` | 105 / 106 ; `poste_4_1_1_item_1` (loyer imputé) : 5 427 ménages, écart max 2,0e-7 FCFA (relatif 8,7e-14) | 23 / 23 |
+| Mali 2011 (EMOP) | `emop_2011 produire` (tirages de numpy) | idem | 17 / 23 : les 6 revenus d'activité imputés diffèrent (tirages aléatoires) |
+| Côte d'Ivoire 2014 (ENV 2015) | non produit | — | — |
+
+Lecture des écarts restants :
+
+- **Mali, loyer imputé** : l'écart vient du fichier de consommation produit (produit 83), pas de `build_ceq_data` :
+  moindres carrés de l'imputation du loyer en double précision (voir [EMOP 2011](emop-2011-mli.md), reproductibilité
+  bit à bit).
+- **Mali, revenus imputés** : le do-file tire ces revenus avec `rnormal` de Stata, que numpy ne reproduit pas.
+  `--tirages-de` reprend les tirages du fichier livré (`data.emop_2011.revenus.tirages_repris`) : l'égalité de ces
+  colonnes est alors conditionnelle à ces tirages.
+- **Sénégal, `direct_transfers`** : 2 ménages, à 0,03 FCFA ; arrondi en simple précision non diagnostiqué.
+- **Côte d'Ivoire** : la production s'arrête faute du fichier de l'alimentation (`AFD/aliment_apureT.dta`), absent
+  des données reçues (voir [ENV 2015](env-2015-civ.md)). Pas de comparaison possible sans lui.
+
+## Écart corrigé grâce à l'outil
+
+Ménage malien `098105` : deux lignes « Chef du menage » dans les données. `build_ceq_data` gardait comme chef la
+première ligne rencontrée, si bien que le rôle dépendait de l'ordre des lignes du fichier, que le tri de Stata ne fixe
+pas (les deux fichiers contiennent les mêmes valeurs dans un ordre différent). Depuis OUT-05, le chef retenu est le
+plus petit identifiant de personne (`09810501`, aussi le plus âgé), règle d'égalité de
+`data.personne_de_reference` ; l'autre devient conjoint.
