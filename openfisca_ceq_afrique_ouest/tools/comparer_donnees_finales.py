@@ -143,7 +143,7 @@ def construire_donnees_finales(pays, dossier):
     try:
         for cle, chemin in chemins.items():
             config_parser.set(pays, cle, str(chemin))
-        donnees = survey_scenario.build_ceq_data(pays, annee)
+        donnees = survey_scenario.build_ceq_data(pays, annee, survey_year=annee)
     finally:
         for cle, valeur in anciens.items():
             if valeur is None:

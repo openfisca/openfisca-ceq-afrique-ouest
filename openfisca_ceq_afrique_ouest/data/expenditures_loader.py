@@ -6,7 +6,7 @@ from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import
     build_label_by_code_coicop,
 )
 
-from openfisca_ceq_afrique_ouest.data import config_parser, year_by_country
+from openfisca_ceq_afrique_ouest.data import config_parser, survey_year_of
 
 log = logging.getLogger(__name__)
 
@@ -24,7 +24,8 @@ def build_consumption_items_list(country):
     return consumption_items
 
 
-def load_expenditures(country):
+def load_expenditures(country, survey_year=None):
+    """Dépenses de l'enquête ``survey_year`` de ``country`` (par défaut : :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`)."""
     missing_variables_by_country = {
         "mali": [
             "prix",
@@ -41,7 +42,7 @@ def load_expenditures(country):
         expenditures_variables.remove("quantite")
         expenditures_variables.remove("prix")
 
-    year = year_by_country[country]
+    year = survey_year_of(country, survey_year)
     expenditures_data_path = config_parser.get(country, f"consommation_{year}")
     expenditures = pd.read_stata(expenditures_data_path)
     try:

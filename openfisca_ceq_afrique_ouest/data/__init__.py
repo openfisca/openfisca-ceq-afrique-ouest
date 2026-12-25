@@ -24,6 +24,15 @@ year_by_country = {
 }
 
 
+def survey_year_of(country, survey_year=None):
+    """Année d'enquête des fichiers de ``country`` : ``survey_year`` si donnée, sinon :data:`year_by_country`.
+
+    Les fichiers sont lus dans la section ``[<country>]`` de ``raw_data.ini``, clés ``consommation_<année>`` et
+    ``revenus_harmonises_<année>`` : une autre enquête du même pays (EHCVM 2018, 2021) s'ajoute par deux clés.
+    """
+    return year_by_country[country] if survey_year is None else int(survey_year)
+
+
 def get_data_file_paths(country, year):
     file_paths = dict(config_parser.items(country))
 
