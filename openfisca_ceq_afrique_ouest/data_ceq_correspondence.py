@@ -186,7 +186,8 @@ class nontaxable_income(Variable):
             "revenu_agricole",
             "revenu_informel_non_salarie",
             "revenu_informel_salarie",
-            # TODO
+            # Autoconsommation, loyer imputé, dons : à trancher (docs/notes/backlog-out06.md).
+            # Sans effet sur les résultats : taxable_income n'est lu par aucune autre variable.
         ]
         return household.sum(
             sum(household.members(variable, period) for variable in income_variables)
@@ -220,13 +221,12 @@ class social_security_contributions(Variable):
     label = "Social security contributions"
 
     def formula(household, period):
+        # Agrégats du cœur : salariés, employeurs et indépendants, pour la santé, la retraite et le reste
+        # (les cotisations des indépendants et les autres cotisations salariales valent 0 dans les données).
         contribution_variables = [
-            "employee_contributions_health",
-            "employee_contributions_pensions",
-            "employer_contributions_health",
-            "employer_contributions_pensions",
-            "employer_other_contributions",
-            # TODO
+            "contributions_health",
+            "contributions_pensions",
+            "other_contributions",
         ]
         return sum(household(variable, period) for variable in contribution_variables)
 

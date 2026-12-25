@@ -1,9 +1,11 @@
 import numpy as np
 import pandas as pd
+from openfisca_ceq.tools.statistics import decile_table, per_capita, person_weights
 from openfisca_policy.statshelpers import bottom_share, gini, top_share
 
 BOTTOM_SHARE = 0.4
 TOP_SHARE = 0.1
+DECILE_VARIABLE = "decile_market_income_plus_pensions_per_capita"
 
 
 def inequality_table(
@@ -289,3 +291,48 @@ def net_payers_beneficiaries_decile(
     )
     series.name = "net_payers_decile"
     return series
+
+
+def means_by_decile(
+    survey_scenario,
+    variables=None,
+    decile_variable=DECILE_VARIABLE,
+    period=None,
+):
+    """Moyenne par habitant des revenus et de la consommation, par décile.
+
+    Les déciles sont ceux de ``decile_variable`` (par défaut, revenu de marché plus pensions par
+    habitant) ; chaque moyenne est pondérée par les personnes (poids du ménage multiplié par sa taille).
+    Colonnes : une par variable, plus ``population_share_pct`` ; montants non arrondis.
+    """
+    if period is None:
+        period = survey_scenario.year
+    if variables is None:
+        variables = [
+            "market_income",
+            "market_income_plus_pensions",
+            "disposable_income",
+            "consumable_income",
+            "final_income",
+            "consumption",
+        ]
+    people = survey_scenario.calculate_variable(
+        "number_of_people_per_household", period=period
+    )
+    weights = person_weights(
+        survey_scenario.calculate_variable("household_weight", period=period), people
+    )
+    deciles = survey_scenario.calculate_variable(decile_variable, period=period)
+    columns = {}
+    for variable in variables:
+        table = decile_table(
+            per_capita(
+                survey_scenario.calculate_variable(variable, period=period), people
+            ),
+            deciles,
+            weights,
+        )
+        columns[variable] = table["mean"]
+    result = pd.DataFrame(columns)
+    result["population_share_pct"] = table["population_share_pct"]
+    return result

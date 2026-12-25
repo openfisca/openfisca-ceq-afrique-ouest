@@ -5,6 +5,7 @@ import pytest
 
 from openfisca_ceq_afrique_ouest.data import year_by_country
 from openfisca_ceq_afrique_ouest.survey_scenario import build_ceq_survey_scenario
+from openfisca_ceq_afrique_ouest.tests.conftest import missing_data, missing_package
 
 log = logging.getLogger(__name__)
 
@@ -16,6 +17,37 @@ def test(country, year):
     assert not survey_scenario.tax_benefit_system.variables[
         "eleve_enseignement_niveau"
     ].is_neutralized
+
+
+@pytest.mark.parametrize("country", ["mali"])
+def test_simulation_croisee(country, caplog):
+    """Législation du Sénégal sur les données du Mali (2011).
+
+    Le scénario se construit et les revenus se calculent ; mais les produits viennent de la
+    nomenclature du Sénégal : les postes des données maliennes qui n'y sont pas sont ignorés,
+    avec un avertissement, et la consommation est sous-estimée (voir docs/pipeline.md).
+    """
+    for package in ("senegal",):
+        reason = missing_package(package) or missing_data(package)
+        if reason:
+            pytest.skip(f"{package} : {reason}")
+    year = year_by_country[country]
+    native = build_ceq_survey_scenario(legislation_country=country, year=year)
+    assert native.postes_ignores == ()
+    with caplog.at_level(logging.WARNING):
+        croise = build_ceq_survey_scenario(
+            legislation_country="senegal", data_country=country, year=year
+        )
+    assert (croise.legislation_country, croise.data_country) == ("senegal", country)
+    assert croise.postes_ignores
+    assert any("Simulation croisée" in message for message in caplog.messages)
+    assert croise.compute_aggregate("household_weight", period=year) == pytest.approx(
+        native.compute_aggregate("household_weight", period=year), rel=0
+    )
+    assert croise.compute_aggregate("market_income", period=year) > 0
+    assert croise.compute_aggregate(
+        "consumption", period=year
+    ) < native.compute_aggregate("consumption", period=year)
 
 
 if __name__ == "__main__":
