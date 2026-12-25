@@ -1,6 +1,6 @@
 # Backlog : OUT-06, reprise du TODO 2020 (issue #3)
 
-État au 25/12/2026. Fait dans cette session : la partie de l'issue #3 qui ne demande aucune décision.
+État au 26/12/2026. Fait dans cette session : la partie de l'issue #3 qui ne demande aucune décision.
 
 ## Fait
 
@@ -13,26 +13,19 @@
 - Point 5 : `social_security_contributions` = agrégats du cœur (santé, retraite, autres) ; valeurs inchangées
   (SEN 88,33, MLI 19,27, CIV 275,67 Md FCFA).
 
-## Décisions attendues
+## Décisions de l'auteur (25/12, relayées par roadmap, wt_gr8nuyrkz9bv) : appliquées le 26/12
 
-1. **Droits de douane, produits « biens spécifiques » avant 2015 (bloquant pour le Mali et la Côte d'Ivoire).**
-   `indirect_taxes` échoue en 2011 (Mali) et en 2014 (Côte d'Ivoire) : la nomenclature TaxIneq place 3 produits
-   (Mali) et 13 (Côte d'Ivoire) dans la bande à 35 % du TEC de la CEDEAO, que les modèles datent du 1er janvier 2015.
-   Les labs sont aussi concernés (Mali 2.6.0, Côte d'Ivoire 1.8.0 ont déjà cette date) : `deploy` a été prévenu.
-   - A. Avant 2015, appliquer à ces produits la bande `consommation_finale` (20 %), dernière bande du TEC de l'UEMOA.
-     Avantage : fidèle au droit de l'année. Inconvénient : correspondance produit par produit à faire dans l'étude.
-   - B. Appliquer 35 % malgré tout (en donnant au paramètre une valeur avant 2015). Avantage : rapide.
-     Inconvénient : anachronique, et cela fausse le modèle.
-   - C. Reclasser ces produits dans la nomenclature selon l'année de l'enquête. Avantage : explicite.
-     Inconvénient : touche un fichier des coauteurs (Dropbox).
-   - **Recommandation : A**, codée dans l'étude, la nomenclature restant intacte. Je changerais de recommandation si
-     les coauteurs indiquent un autre classement pour l'UEMOA avant 2015.
-2. **`nontaxable_income`** (sans effet sur les résultats aujourd'hui) : faut-il y ajouter l'autoconsommation, le loyer
-   imputé et les dons (`gifts_sales_durables`) ? Recommandation : oui pour les trois, `other_income` à laisser
-   tant que son contenu n'est pas documenté.
-3. **Simulations croisées sans perte de consommation** : prendre les produits dans la nomenclature des données et
-   leurs taux dans celle de la législation, ce qui suppose une correspondance des produits entre pays.
-   Recommandation : ne pas le faire tant qu'aucune étude ne le demande.
+1. **Douane des « biens spécifiques » avant 2015 : option A.** Avant 2015, les produits que la nomenclature TaxIneq
+   place dans la bande à 35 % du TEC de la CEDEAO (Mali : 3, Côte d'Ivoire : 13) paient la bande
+   `consommation_finale` (20 %) du TEC de l'UEMOA. Codé dans l'étude comme repli conventionnel
+   (`openfisca_ceq_afrique_ouest/replis.py`, appliqué par `build_ceq_survey_scenario`), nomenclature intacte.
+   Mali 2011 : douane 21,2 Md FCFA ; Côte d'Ivoire 2014 : 168,5. Question du classement UEMOA posée aux coauteurs
+   (Q11 de `questions-coauteurs-2027-01-11.md`). Les labs (Mali 2.6.0, Côte d'Ivoire 1.8.0) peuvent reprendre le
+   même repli (`TaxeIneqCountry.conventional_fallbacks`) : à deploy de décider, pas de montée du cœur avant le 07/01
+   sans le lui dire.
+2. **`nontaxable_income`** : autoconsommation, loyer imputé et dons ajoutés ; `other_income` laissé dehors tant que
+   son contenu n'est pas documenté. Sans effet sur les résultats.
+3. **Simulations croisées sans perte de consommation** : non, tant qu'aucune étude ne le demande.
 
 ## Reports (issue #3, points à décision ou à source)
 
@@ -53,12 +46,20 @@ méthode soumis à l'auteur :
 - `rev_i_transferts_publics` du Sénégal 2021 (vide ; `income_loader` refuse une colonne vide).
 Échéance indicative : réunion TaxIneq du 07/01/2027.
 
-Relecture (26/12) de la PR #42 de deploy (année d'enquête paramétrable dans les loaders) : code d'accord. Elle reste
-bloquée par la CI, car le test importe `expenditures_loader`, qui lit `[ceq]`, à la collecte. Correctif proposé dans
-la PR ; deploy le pousse depuis sa worktree. À faire ensuite : `build_ceq_survey_scenario` doit passer `survey_year`.
-La partie « produire EHCVM au format TaxeIneq » (branche `ehcvm-production`) n'a pas encore de PR.
+PR #42 (année d'enquête paramétrable) : fusionnée le 25/12, CI verte ; `build_ceq_survey_scenario` accepte
+`survey_year`.
+
+PR #45 (`ehcvm-production`, produire EHCVM au format TaxeIneq) : relue le 26/12, d'accord sur le fond (recodages
+conformes à l'ESPS). Bloquée par un conflit avec #42 dans `income_loader.py`, résolution indiquée dans la PR et
+testée en local (144 réussis, 29 sautés ; test CIV 2021 sur données réelles réussi). À deploy de résoudre et de
+fusionner. Reports issus de la PR :
+- niveau d'enseignement : le builder lit `s02q16` (année dans le cycle), pas le cycle ;
+- SEN 2021 : `ParameterNotFoundError abattement_proportionnel[abattement_forfaitaire]` au 2021-01-01
+  (openfisca-senegal ; signalé à la session senegal le 26/12) ;
+- MLI 2021 : revenu de marché (3 558,7 Md) inférieur à la consommation (4 415,9 Md), à regarder côté données ;
+- fichiers provisoires : transferts publics SEN et MLI mis à zéro, à dire dans tout tableau qui en sortira.
 
 ## Suivi du 26/12
 
 - Comparaisons du Mali et de la Côte d'Ivoire rejouées après la PR #40 : inchangées (PR #43).
-- Décision sur la douane avant 2015 : toujours attendue (point 1 ci-dessus).
+- Décisions de l'auteur appliquées (douane avant 2015, `nontaxable_income`) ; PR #45 relue.

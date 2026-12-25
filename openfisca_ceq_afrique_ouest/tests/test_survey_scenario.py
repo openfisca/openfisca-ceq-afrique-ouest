@@ -50,6 +50,27 @@ def test_simulation_croisee(country, caplog):
     ) < native.compute_aggregate("consumption", period=year)
 
 
+@pytest.mark.parametrize("country", ["mali", "cote_d_ivoire"])
+def test_douane_biens_specifiques_avant_2015(country):
+    """Option A (décision du 25/12/2026) : avant 2015, les « biens spécifiques » de la nomenclature
+    paient la bande consommation finale (20 %) ; les impôts indirects se calculent, le repli est tracé."""
+    from openfisca_ceq_afrique_ouest.replis import (
+        BIENS_SPECIFIQUES_AVANT_2015,
+        parameter_node,
+    )
+
+    year = year_by_country[country]
+    assert year < 2015
+    scenario = build_ceq_survey_scenario(legislation_country=country, year=year)
+    assert scenario.replis_appliques == (BIENS_SPECIFIQUES_AVANT_2015,)
+    parametre = parameter_node(scenario.tax_benefit_system, BIENS_SPECIFIQUES_AVANT_2015.parameter)
+    assert parametre(f"{year}-01-01") == pytest.approx(0.20)
+    assert parametre("2015-01-01") == pytest.approx(0.35)
+    assert parametre.metadata["repli_conventionnel"]["stop"] == "2014-12-31"
+    assert scenario.compute_aggregate("indirect_taxes", period=year) > 0
+    assert scenario.compute_aggregate("nontaxable_income", period=year) > 0
+
+
 if __name__ == "__main__":
     import sys
 

@@ -189,11 +189,24 @@ appliqué est dit, avec ce que coûte un retour en arrière.
 - Reco : (a) ; (b) seulement si vous jugez la part ONG faible. Demande : avez-vous des barèmes 2021 (SEN, MLI) ou
   les montants retenus en 2020 ?
 
+## Droits de douane avant 2015 (base 2011-2015)
+
+### Q11. Produits de la bande à 35 % du TEC de la CEDEAO avant son entrée en vigueur
+- Faits : la nomenclature TaxeIneq (`Produits_MLI.xlsx` : 3 produits, `Produits_CIV.xlsx` : 13) classe des
+  produits en « biens spécifiques », la cinquième bande du TEC de la CEDEAO (35 %), en vigueur au 1er janvier 2015.
+  Les enquêtes de la base (Mali 2011, Côte d'Ivoire 2014) sont antérieures : la bande n'existe pas encore.
+- Retenu par l'auteur (25/12, option A) : avant 2015, ces produits paient la dernière bande du TEC de l'UEMOA,
+  consommation finale (20 %), et la nomenclature reste telle quelle. Codé dans l'étude comme repli tracé
+  (`openfisca_ceq_afrique_ouest/replis.py`). Douane, avec ce repli : Mali 2011 21,2 Md FCFA, Côte d'Ivoire 2014
+  168,5 Md FCFA.
+- Demande : avant 2015, ces produits relevaient-ils bien de la catégorie 3 (20 %) de l'UEMOA, ou d'une autre
+  catégorie ? Si vous les avez classés autrement dans les tableaux de 2020, quel classement avez-vous retenu ?
+
 ## Hors questions, pour mémoire
 - CIV 2021 : codes s15 12, 13, 14 (163, 141, 59 ménages) sans libellé dans le fichier, le DDI 6273 et le
   questionnaire → exclus ; question pour l'ANStat, pas pour vous.
 - CIV 2018 : nourriture contre travail (109 ménages) exclue faute de barème.
 
 ## Ordre de lecture proposé pour le mail
-Q0, Q1, Q3, Q3 bis, Q5, Q7 (décisions de méthode qui déplacent des agrégats) ; puis Q2, Q6, Q10 ; puis Q4, Q8, Q9
+Q0, Q1, Q3, Q3 bis, Q5, Q7 (décisions de méthode qui déplacent des agrégats) ; puis Q2, Q6, Q10, Q11 ; puis Q4, Q8, Q9
 (vérifications ponctuelles). Un mail court renvoyant à cette note en pièce jointe.
