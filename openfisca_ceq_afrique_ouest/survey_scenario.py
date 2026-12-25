@@ -23,28 +23,9 @@ from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     non_ceq_input_by_harmonized_variable,
     other_model_by_harmonized_person_variable,
 )
+from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
 
 log = logging.getLogger(__name__)
-
-
-def country_tax_benefit_system_class(country):
-    """Classe TBS du package pays, importée paresseusement.
-
-    Les packages pays (openfisca-senegal / -mali / -cote-d-ivoire) sont des
-    dépendances lourdes et optionnelles : on n'importe que celui demandé, pour
-    pouvoir travailler sur un seul pays sans avoir les trois installés.
-    """
-    if country == "senegal":
-        from openfisca_senegal import CountryTaxBenefitSystem
-    elif country == "mali":
-        from openfisca_mali import CountryTaxBenefitSystem
-    elif country == "cote_d_ivoire":
-        from openfisca_cote_d_ivoire import CountryTaxBenefitSystem
-    else:
-        raise ValueError(
-            f"Pays inconnu : {country!r} (attendu : senegal, mali, cote_d_ivoire)."
-        )
-    return CountryTaxBenefitSystem
 
 
 class CEQSurveyScenario(AbstractSurveyScenario):

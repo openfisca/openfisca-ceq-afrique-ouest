@@ -81,6 +81,16 @@ except ImportError:  # pas de panneau Cas types : les méthodes du contrat sont 
 
 from openfisca_ceq_afrique_ouest import typical_households as typical
 
+#: ``0`` : instance sans microdonnées (lab public, cas types seuls) ; aucune lecture de l'enquête, cascade des cas types
+#: arrêtée au revenu disponible. Posée dans le service.env de l'instance (public-policy-labs/deploy).
+MICRODATA_VARIABLE = "POLICY_APP_MICRODATA"
+
+
+def microdata_enabled() -> bool:
+    """Faux quand ``POLICY_APP_MICRODATA=0`` (instance publique sans données)."""
+    return os.environ.get(MICRODATA_VARIABLE, "1") != "0"
+
+
 TYPICAL_METHODS = ("typical_households", "typical_household_fields", "typical_household", "typical_cascades",
                    "typical_wage", "typical_readings")
 
@@ -516,6 +526,10 @@ class TaxeIneqCountry(Country):
         self._typical_tables = {}
         self._country_system = None
         self._cases = typical.cases_module(self.legislation_country) if Step is not None else None
+        if not microdata_enabled():
+            # Sans microdonnées, les impôts indirects ne sont pas dans la cascade : leurs barèmes ne s'éditent pas.
+            self.parameter_sections = tuple(s for s in self.parameter_sections
+                                            if not all(p.startswith(TAX_PARAMETERS) for p in s.parameters))
         if self._cases is None:  # pas de cas types : l'onglet ne s'affiche pas (contrat non rempli)
             for method in TYPICAL_METHODS:
                 setattr(self, method, None)
@@ -525,9 +539,7 @@ class TaxeIneqCountry(Country):
     def legislation_system(self):
         """Système du pays augmenté du cadre CEQ, sans les postes de consommation (sans données)."""
         from openfisca_ceq_afrique_ouest.ceq_framework import ceq
-        from openfisca_ceq_afrique_ouest.survey_scenario import (
-            country_tax_benefit_system_class,
-        )
+        from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
 
         system = country_tax_benefit_system_class(self.legislation_country)()
         # openfisca-senegal le pose lui-même ; openfisca-mali non.
@@ -579,7 +591,10 @@ class TaxeIneqCountry(Country):
         if variant not in self._reference_systems:
             system = self.legislation_system()
             apply_parameter_conventions(system, self.conventions(options))
-            add_consumption_items(system, self.legislation_country, self.overrides(options))
+            # Sans microdonnées (POLICY_APP_MICRODATA=0) : ni postes de consommation ni nomenclature des produits,
+            # dont les cas types de l'instance publique se passent (cascade arrêtée au revenu disponible).
+            if microdata_enabled():
+                add_consumption_items(system, self.legislation_country, self.overrides(options))
             self._reference_systems[variant] = system
         return self._reference_systems[variant]
 
@@ -623,7 +638,7 @@ class TaxeIneqCountry(Country):
     def _smig(self, options) -> float:
         """SMIG mensuel du paquet pays au 1er janvier de l'année simulée."""
         if self._country_system is None:
-            from openfisca_ceq_afrique_ouest.survey_scenario import (
+            from openfisca_ceq_afrique_ouest.pays import (
                 country_tax_benefit_system_class,
             )
 
@@ -696,9 +711,12 @@ class TaxeIneqCountry(Country):
         simulation = SimulationBuilder().build_from_entities(system, typical.merged_situation(situations))
         a = typical.household_amounts(simulation, str(year))
         values = household.values
+        # Sans microdonnées (instance publique, POLICY_APP_MICRODATA=0) : cascade arrêtée au revenu disponible, sans
+        # imputation de la TVA et des droits de douane par les ménages de l'enquête (qui ne sont pas lus).
         shares = typical.impute(self._typical_table(options, reform), 1 + bool(values.get("couple")),
-                                int(values.get("nombre_enfants") or 0), True, a["disposable"])
-        imputed = f"typical.imputed.{shares['level']}"
+                                int(values.get("nombre_enfants") or 0), True, a["disposable"]) \
+            if microdata_enabled() else None
+        imputed = f"typical.imputed.{shares['level']}" if shares else None
         cascades = []
         for i in range(len(wages)):
             def step(key, amount, measure="relative", **kwargs):
@@ -719,10 +737,11 @@ class TaxeIneqCountry(Country):
             disposable = float(a["disposable"][i])
             steps += [step("employee_contributions", sum(s.amount for s in employee), components=employee),
                       step("income_tax", -a["income_tax"][i]),
-                      step("disposable", 0.0, "total"),
-                      step("vat", -shares["vat"][i] * disposable, imputed=imputed),
-                      step("customs", -shares["customs"][i] * disposable, imputed=imputed),
-                      step("consumable", 0.0, "total")]
+                      step("disposable", 0.0, "total")]
+            if shares:
+                steps += [step("vat", -shares["vat"][i] * disposable, imputed=imputed),
+                          step("customs", -shares["customs"][i] * disposable, imputed=imputed),
+                          step("consumable", 0.0, "total")]
             cascades.append(steps)
         return cascades
 

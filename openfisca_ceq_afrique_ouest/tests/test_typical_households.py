@@ -111,6 +111,34 @@ def test_senegal_custom_household(senegal):
     assert household.values["couple"] and household.values["nombre_enfants"] == 3
 
 
+@pytest.mark.parametrize("reading", typical.READINGS)
+def test_senegal_without_microdata(monkeypatch, reading):
+    """Instance publique (POLICY_APP_MICRODATA=0) : l'enquête n'est jamais lue, cascade arrêtée au revenu disponible."""
+    if missing_package("senegal"):
+        pytest.skip(missing_package("senegal"))
+    pytest.importorskip("openfisca_senegal.cas_types")
+    engine = pytest.importorskip("openfisca_policy_app.engine.typical_households")
+    from openfisca_ceq_afrique_ouest.app import TaxeIneqCountry, _catalog
+
+    class Senegal(TaxeIneqCountry):
+        code = "sn"
+        legislation_country = "senegal"
+        iso = "SEN"
+        catalog = _catalog("Sénégal", "Senegal")
+
+        def build_scenario(self, options, reform=None):
+            raise AssertionError("enquête lue sans microdonnées")
+
+    monkeypatch.setenv("POLICY_APP_MICRODATA", "0")
+    country = Senegal()
+    options = country.default_options()
+    household = country.typical_households(options, "fr")["couple_2_enfants"]
+    steps = engine.grid_cascades(country, household, [household.wage], options, reading)[0]
+    assert steps[-1]["key"] == "disposable"
+    assert not any(s["imputed"] for s in steps)
+    assert country.parameter_sections == ()   # TVA et douane, hors de la cascade, ne s'éditent pas
+
+
 # --- Mali, sur données -----------------------------------------------------------------------------------------
 
 reason_mali = missing_data("mali") or missing_package("mali")
