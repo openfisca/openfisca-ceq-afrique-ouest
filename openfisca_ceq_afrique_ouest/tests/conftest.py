@@ -72,3 +72,16 @@ def pytest_collection_modifyitems(config, items):
         reason = (needs_package and missing_package(country)) or missing_data(country)
         if reason:
             item.add_marker(pytest.mark.skip(reason=f"{country} : {reason}"))
+
+
+# Variables d'instance publique (lab.env d'un lab sans données) : les tests partent du mode microdonnées, quel que
+# soit l'environnement du poste ; ceux qui testent l'instance publique les posent eux-mêmes (monkeypatch).
+PUBLIC_INSTANCE_VARIABLES = ("POLICY_APP_MICRODATA", "POLICY_APP_YEAR")
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _without_public_instance_variables():
+    with pytest.MonkeyPatch.context() as patch:
+        for name in PUBLIC_INSTANCE_VARIABLES:
+            patch.delenv(name, raising=False)
+        yield
