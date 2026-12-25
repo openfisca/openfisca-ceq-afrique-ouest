@@ -49,6 +49,27 @@ def sommer_par_groupe(dataframe, group_id_variable):
     ).sum()
 
 
+def lire_stata_etiquete(chemin):
+    """``pd.read_stata``, avec les catégories de TOUTES les étiquettes d'une colonne étiquetée.
+
+    pandas ne garde que les catégories observées quand une colonne est entièrement manquante (catégories vides) :
+    cas des colonnes à décider des fichiers EHCVM provisoires (:mod:`.ehcvm.production`). Les catégories sont alors
+    reprises des étiquettes de valeurs du fichier, dans l'ordre des codes ; les autres colonnes sont inchangées.
+    """
+    donnees = pd.read_stata(chemin)
+    vides = [c for c in donnees.columns
+             if isinstance(donnees[c].dtype, pd.CategoricalDtype) and len(donnees[c].cat.categories) == 0]
+    if vides:
+        with pd.io.stata.StataReader(chemin) as lecteur:
+            etiquettes = lecteur.value_labels()
+        for colonne in vides:
+            # Jeu d'étiquettes du nom de la colonne : convention de ``DataFrame.to_stata(value_labels=…)``.
+            if colonne in etiquettes:
+                libelles = [libelle for _, libelle in sorted(etiquettes[colonne].items())]
+                donnees[colonne] = pd.Categorical([None] * len(donnees), categories=libelles, ordered=True)
+    return donnees
+
+
 def build_income_dataframes(country, survey_year=None):
     """Revenus harmonisés de l'enquête ``survey_year`` de ``country`` (par défaut : :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`)."""
     year = survey_year_of(country, survey_year)
@@ -63,7 +84,7 @@ def build_income_dataframes(country, survey_year=None):
     for item in variables:
         model_variable_by_person_variable.update(item)
 
-    income = pd.read_stata(income_data_path)
+    income = lire_stata_etiquete(income_data_path)
 
     if country == "mali":
         # 148 ménages sans ligne de chef (EMOP 2011, passage 3) : une personne de référence est
