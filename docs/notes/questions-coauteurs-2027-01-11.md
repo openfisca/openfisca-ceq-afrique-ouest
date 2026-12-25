@@ -31,6 +31,10 @@ appliqué est dit, avec ce que coûte un retour en arrière.
   « data not available »).
 - Demande : pouvez-vous transmettre ces fichiers, ou indiquer le contact qui les a fournis en 2020 ?
 - Sans réponse : la comparaison 2011-2015 / 2018-2021 (B3) reste limitée aux colonnes que nos portages reproduisent.
+  Côte d'Ivoire, en attendant (25/12) : production en mode conditionnel, alimentation reprise du run
+  (`CIV/wip`) ; tables finales identiques aux vôtres sous cette condition.
+- Au passage (vérifié) : `TaxeIneq_inc_harm_CIV.dta` étiquette `cov_i_sexe` 1 « femme », 2 « homme », à l'inverse
+  de `1d-gen-ceq-data.do` (l. 103 : 1 « homme », 2 « femme »). Laquelle est la bonne ?
 
 ### Q1. Bornes par la consommation : plancher −2 × dtot, plafond 10 × dtot
 - Faits (vérifiés) : règle écrite AVANT calcul le 22/12 ; appliquée par ligne source aux marges nettes annuelles des

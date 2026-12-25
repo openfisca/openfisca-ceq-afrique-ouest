@@ -23,7 +23,7 @@ Référence : `Projet_Micro_Sim/resultats` (Dropbox). Candidats produits dans un
 | Sénégal 2011 (ESPS) | `esps_2011 produire` | 169 / 170 colonnes égales ; `direct_transfers` : 2 ménages, écart max 0,03125 FCFA (relatif 7,9e-8) | 26 / 26 |
 | Mali 2011 (EMOP) | `emop_2011 produire --tirages-de <TaxeIneq_inc_harm_MLI.dta>` | 105 / 106 ; `poste_4_1_1_item_1` (loyer imputé) : 5 427 ménages, écart max 2,0e-7 FCFA (relatif 8,7e-14) | 23 / 23 |
 | Mali 2011 (EMOP) | `emop_2011 produire` (tirages de numpy) | idem | 17 / 23 : les 6 revenus d'activité imputés diffèrent (tirages aléatoires) |
-| Côte d'Ivoire 2014 (ENV 2015) | non produit | — | — |
+| Côte d'Ivoire 2014 (ENV 2015) | `env_2015 produire --alimentation-du-run <wip>` (mode conditionnel) | 487 / 487 | 26 / 26 |
 
 Lecture des écarts restants :
 
@@ -34,8 +34,12 @@ Lecture des écarts restants :
   `--tirages-de` reprend les tirages du fichier livré (`data.emop_2011.revenus.tirages_repris`) : l'égalité de ces
   colonnes est alors conditionnelle à ces tirages.
 - **Sénégal, `direct_transfers`** : 2 ménages, à 0,03 FCFA ; arrondi en simple précision non diagnostiqué.
-- **Côte d'Ivoire** : la production s'arrête faute du fichier de l'alimentation (`AFD/aliment_apureT.dta`), absent
-  des données reçues (voir [ENV 2015](env-2015-civ.md)). Pas de comparaison possible sans lui.
+- **Côte d'Ivoire** : le fichier de l'alimentation (`AFD/aliment_apureT.dta`) manque (demandé aux coauteurs).
+  Sans lui, `produire` s'arrête ; `--alimentation-du-run` reprend du run (`data/micro/CIV/wip`) les dépenses
+  alimentaires et l'autoconsommation, tout le reste étant recalculé (voir [ENV 2015](env-2015-civ.md)). L'égalité des
+  colonnes qui dépendent de l'alimentation est donc conditionnelle à ces valeurs ; le code qui lit l'alimentation
+  n'est pas contrôlé. Pour cette comparaison, l'écriture des revenus harmonisés a été complétée : étiquettes de valeur
+  (sans elles, `build_ceq_data` échoue sur `cov_i_lien_cm`) et types de stockage entiers du fichier livré.
 
 ## Écart corrigé grâce à l'outil
 
