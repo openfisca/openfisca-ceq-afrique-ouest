@@ -142,6 +142,60 @@ def test_senegal_without_microdata(monkeypatch, reading):
     assert not any(w.startswith(("Base harmonisée", "Enquête ")) for w in warnings)
 
 
+def test_public_year(monkeypatch):
+    """``POLICY_APP_YEAR`` ne vaut que sans microdonnées ; une valeur non numérique est refusée."""
+    from openfisca_ceq_afrique_ouest.app import public_year
+
+    monkeypatch.setenv("POLICY_APP_YEAR", "2023")
+    monkeypatch.delenv("POLICY_APP_MICRODATA", raising=False)
+    assert public_year() is None
+    monkeypatch.setenv("POLICY_APP_MICRODATA", "0")
+    assert public_year() == 2023
+    monkeypatch.setenv("POLICY_APP_YEAR", "")
+    assert public_year() is None
+    monkeypatch.setenv("POLICY_APP_YEAR", "vingt")
+    with pytest.raises(ValueError):
+        public_year()
+
+
+PUBLIC_YEARS = (
+    pytest.param("senegal", "SEN", 2023, "couple_2_enfants", marks=pytest.mark.xfail(
+        strict=True, reason="openfisca-senegal : revenu_foncier_brut lit le taux des revenus fonciers, nul depuis 2013")),
+    pytest.param("cote_d_ivoire", "CIV", 2024, None),
+    pytest.param("mali", "MLI", 2026, None),
+)
+
+
+@pytest.mark.parametrize(("legislation", "iso", "year", "name"), PUBLIC_YEARS)
+def test_public_year_typical_households(monkeypatch, legislation, iso, year, name):
+    """Instance publique avec ``POLICY_APP_YEAR`` (Q22) : cas types calculés dans l'année, année dans l'avertissement."""
+    if missing_package(legislation):
+        pytest.skip(missing_package(legislation))
+    engine = pytest.importorskip("openfisca_policy_app.engine.typical_households")
+    from openfisca_ceq_afrique_ouest.app import TaxeIneqCountry, _catalog
+
+    class Country(TaxeIneqCountry):
+        code = iso[:2].lower()
+        legislation_country = legislation
+        catalog = _catalog(legislation, legislation)
+
+        def build_scenario(self, options, reform=None):
+            raise AssertionError("enquête lue sans microdonnées")
+
+    Country.iso = iso
+    monkeypatch.setenv("POLICY_APP_MICRODATA", "0")
+    monkeypatch.setenv("POLICY_APP_YEAR", str(year))
+    country = Country()
+    options = country.default_options()
+    assert country.year(options) == year
+    assert country.survey_dataset_year(options) == year and not country.provisional(options)
+    households = country.typical_households(options, "fr")
+    household = households[name] if name else next(iter(households.values()))
+    steps = engine.grid_cascades(country, household, [household.wage], options, "ceq")[0]
+    assert steps[-1]["key"] == "disposable"
+    assert f"Législation de {year} (cas types au 1er janvier {year})." in country.warnings(options, "fr")
+
+
 # --- Mali, sur données -----------------------------------------------------------------------------------------
 
 reason_mali = missing_data("mali") or missing_package("mali")

@@ -95,6 +95,23 @@ def microdata_enabled() -> bool:
     return os.environ.get(MICRODATA_VARIABLE, "1") != "0"
 
 
+#: Année de législation des cas types d'une instance publique (``POLICY_APP_MICRODATA=0``), posée dans le lab.env de
+#: l'instance (public-policy-labs/deploy). Sans effet sur une instance à données, dont l'année est celle de l'enquête.
+YEAR_VARIABLE = "POLICY_APP_YEAR"
+
+
+def public_year() -> int | None:
+    """Année de ``POLICY_APP_YEAR`` quand l'instance est sans microdonnées, sinon ``None``."""
+    if microdata_enabled():
+        return None
+    value = os.environ.get(YEAR_VARIABLE, "").strip()
+    if not value:
+        return None
+    if not value.isdigit():
+        raise ValueError(f"{YEAR_VARIABLE}={value!r} : année attendue (ex. 2023).")
+    return int(value)
+
+
 TYPICAL_METHODS = ("typical_households", "typical_household_fields", "typical_household", "typical_cascades",
                    "typical_wage", "typical_readings")
 
@@ -384,6 +401,7 @@ _TEXTS = {
                                 "valider avec les coauteurs de TaxeIneq."),
         "warning.data": ("Base harmonisée TaxeIneq {year}, sans calage : montants de l'enquête, en FCFA {year}. "
                          "Aucun oracle chiffré : les résultats sont des constats de mise au point."),
+        "warning.demo_year": "Législation de {year} (cas types au 1er janvier {year}).",
         "warning.demo": ("Démonstration sur cas types : aucune enquête n'est branchée (pas d'agrégats ni "
                          "d'indicateurs d'inégalité). Les impôts indirects (TVA, droits de douane) ne sont pas "
                          "imputés : la cascade s'arrête au revenu disponible."),
@@ -421,6 +439,7 @@ _TEXTS = {
                                 "method to be validated with the TaxeIneq co-authors."),
         "warning.data": ("TaxeIneq harmonised data {year}, not calibrated: survey amounts, in {year} FCFA. "
                          "No numerical oracle: results are development findings."),
+        "warning.demo_year": "{year} legislation (typical households on 1 January {year}).",
         "warning.demo": ("Demonstration on typical households: no survey is connected (no aggregates or "
                          "inequality indicators). Indirect taxes (VAT, customs duties) are not imputed: the "
                          "cascade stops at disposable income."),
@@ -526,15 +545,27 @@ class TaxeIneqCountry(Country):
 
     # --- enquêtes (choix d'openfisca-policy-app >= 0.15) ----------------------------------------------
 
+    def default_options(self):
+        """Options par défaut ; instance publique avec ``POLICY_APP_YEAR`` : législation de cette année."""
+        year = public_year()
+        return super().default_options() if year is None else self.options_class(year=year)
+
     @property
     def survey_years(self) -> tuple[int, ...]:
         """Enquêtes proposées : celles que ``raw_data.ini`` déclare (:func:`available_survey_years`), l'enquête de
-        référence :attr:`survey_year` comprise. Une seule (cas des déploiements actuels) : pas de choix proposé."""
+        référence :attr:`survey_year` comprise. Une seule (cas des déploiements actuels) : pas de choix proposé.
+        Instance sans microdonnées : aucun choix d'enquête."""
+        if not microdata_enabled():
+            return (int(self.survey_year),)
         return tuple(sorted(set(available_survey_years(self.legislation_country)) | {int(self.survey_year)}))
 
     def survey_dataset_year(self, options=None) -> int:
         """Année de l'enquête lue sous ``options`` (``dataset_year`` d'openfisca-policy-app >= 0.15, sinon
-        :attr:`survey_year`)."""
+        :attr:`survey_year`). Instance publique avec ``POLICY_APP_YEAR`` : cette année, qui fixe aussi celle des
+        replis conventionnels (aucune enquête n'est lue)."""
+        year = public_year()
+        if year is not None:
+            return year
         if options is None:
             return int(self.survey_year)
         dataset_year = getattr(super(), "dataset_year", None)
@@ -550,6 +581,8 @@ class TaxeIneqCountry(Country):
 
     def provisional(self, options=None) -> bool:
         """Enquête autre que la base TaxeIneq de référence : EHCVM recodée, provisoire (``data.ehcvm``)."""
+        if not microdata_enabled():
+            return False
         return self.survey_dataset_year(options) != int(self.survey_year)
 
     # --- systèmes ---------------------------------------------------------------------------------
@@ -588,10 +621,13 @@ class TaxeIneqCountry(Country):
             # Instance publique : ni base, ni enquête, ni consommation ; seules restent les conventions et les replis
             # de paramètres, qui changent la législation des cas types.
             out = [self.label("warning.demo", language)]
+            if public_year() is not None:
+                out.append(self.label("warning.demo_year", language, year=self.year(options)))
             out += [self.label("warning.convention", language, parameter=c.parameter, value=c.value,
                                legal_value=c.legal_value) for c in self.conventions(options)]
+            fallbacks = self._applied_fallbacks.get(self.survey_dataset_year(options), self.conventional_fallbacks)
             out += [self.label("warning.fallback", language, parameter=f.parameter, fallback=f.fallback)
-                    for f in self.conventional_fallbacks]
+                    for f in fallbacks]
             return out
         year = self.year(options)
         survey_year = self.survey_dataset_year(options)
