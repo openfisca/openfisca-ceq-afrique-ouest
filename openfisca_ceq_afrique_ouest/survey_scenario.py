@@ -499,7 +499,9 @@ def build_ceq_survey_scenario(
     data_country=None,
     inflate=False,
     adjust_indirect_taxation=False,
+    survey_year=None,
 ):
+    """Scénario CEQ ; ``survey_year`` : enquête de ``data_country`` (défaut : ``year_by_country``)."""
     if data_country is None:
         data_country = legislation_country
 
@@ -530,7 +532,7 @@ def build_ceq_survey_scenario(
 
         tax_benefit_system.update_variable(consumable_income)
 
-    data = build_ceq_data(data_country, year)
+    data = build_ceq_data(data_country, year, survey_year=survey_year)
 
     scenario = CEQSurveyScenario(
         tax_benefit_system=tax_benefit_system,
