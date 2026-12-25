@@ -851,9 +851,12 @@ class TaxeIneqCountry(Country):
             files["nomenclature"] = os.path.join(directory, f"Produits_{self.iso}.xlsx")
         return files
 
-    def data_fingerprint(self, options) -> str:
+    def data_fingerprint(self, options) -> str | None:
         """SHA-256 des fichiers de :meth:`data_files` de l'enquête lue (noms de fichiers et contenus, pas les
-        chemins)."""
+        chemins). ``None`` sans microdonnées (instance publique) : aucune enquête n'est lue, l'app affiche « non
+        déclarée » au lieu de l'empreinte du vide (e3b0c442…)."""
+        if not microdata_enabled():
+            return None
         year = self.survey_dataset_year(options)
         if year not in self._fingerprints:
             digest = hashlib.sha256()
