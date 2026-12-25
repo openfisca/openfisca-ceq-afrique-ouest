@@ -137,6 +137,9 @@ def test_senegal_without_microdata(monkeypatch, reading):
     assert steps[-1]["key"] == "disposable"
     assert not any(s["imputed"] for s in steps)
     assert country.parameter_sections == ()   # TVA et douane, hors de la cascade, ne s'éditent pas
+    warnings = country.warnings(options, "fr")
+    assert warnings[0].startswith("Démonstration sur cas types")
+    assert not any(w.startswith(("Base harmonisée", "Enquête ")) for w in warnings)
 
 
 # --- Mali, sur données -----------------------------------------------------------------------------------------

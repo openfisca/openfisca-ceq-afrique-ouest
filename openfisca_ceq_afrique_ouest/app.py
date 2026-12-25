@@ -384,6 +384,9 @@ _TEXTS = {
                                 "valider avec les coauteurs de TaxeIneq."),
         "warning.data": ("Base harmonisée TaxeIneq {year}, sans calage : montants de l'enquête, en FCFA {year}. "
                          "Aucun oracle chiffré : les résultats sont des constats de mise au point."),
+        "warning.demo": ("Démonstration sur cas types : aucune enquête n'est branchée (pas d'agrégats ni "
+                         "d'indicateurs d'inégalité). Les impôts indirects (TVA, droits de douane) ne sont pas "
+                         "imputés : la cascade s'arrête au revenu disponible."),
         "warning.poverty": "Aucun seuil de pauvreté : le taux de pauvreté n'est pas calculé.",
         "warning.excises": "Accises non calculées : les impôts indirects sont la TVA plus les droits de douane.",
         "warning.behaviour": ("Dépenses TTC fixes : une réforme des impôts indirects ne change ni les prix ni les "
@@ -418,6 +421,9 @@ _TEXTS = {
                                 "method to be validated with the TaxeIneq co-authors."),
         "warning.data": ("TaxeIneq harmonised data {year}, not calibrated: survey amounts, in {year} FCFA. "
                          "No numerical oracle: results are development findings."),
+        "warning.demo": ("Demonstration on typical households: no survey is connected (no aggregates or "
+                         "inequality indicators). Indirect taxes (VAT, customs duties) are not imputed: the "
+                         "cascade stops at disposable income."),
         "warning.poverty": "No poverty line: the poverty headcount is not computed.",
         "warning.excises": "Excises not computed: indirect taxes are VAT plus customs duties.",
         "warning.behaviour": ("Fixed tax-inclusive spending: an indirect-tax reform changes neither prices nor "
@@ -578,6 +584,15 @@ class TaxeIneqCountry(Country):
 
     def warnings(self, options, language=None) -> list[str]:
         """Limites de la base et conventions de la variante, affichées par l'interface générique."""
+        if not microdata_enabled():
+            # Instance publique : ni base, ni enquête, ni consommation ; seules restent les conventions et les replis
+            # de paramètres, qui changent la législation des cas types.
+            out = [self.label("warning.demo", language)]
+            out += [self.label("warning.convention", language, parameter=c.parameter, value=c.value,
+                               legal_value=c.legal_value) for c in self.conventions(options)]
+            out += [self.label("warning.fallback", language, parameter=f.parameter, fallback=f.fallback)
+                    for f in self.conventional_fallbacks]
+            return out
         year = self.year(options)
         survey_year = self.survey_dataset_year(options)
         out = [self.label("warning.provisional", language, survey=self.survey_label(survey_year, language))] \
