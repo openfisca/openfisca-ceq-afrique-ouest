@@ -56,6 +56,7 @@ plus petit identifiant de personne (`09810501`, aussi le plus âgé), règle d'�
 ménages. `build_income_dataframes` sommait les revenus par ménage en simple précision (type des `.dta`), et une
 somme en simple précision dépend de l'ordre de ses termes au dernier bit. Depuis le 25/12/2026, la somme se fait en
 double précision (`data.income_loader.sommer_par_groupe`), comme `collapse` et `egen total` dans Stata. Le Sénégal est
-identique (170 / 170, sortie 0). Le Mali et la Côte d'Ivoire n'ont pas été rejoués après ce correctif (mémoire de la
-machine indisponible ce jour-là) ; les montants des ménages y changent au plus au dernier bit.
+identique (170 / 170, sortie 0). Le Mali et la Côte d'Ivoire, rejoués le 26/12/2026 après ce correctif,
+sont inchangés : Mali 105 / 106 (seul écart, le loyer imputé) et 23 / 23 avec `--tirages-de` ; Côte d'Ivoire
+487 / 487 et 26 / 26 en mode conditionnel.
 
