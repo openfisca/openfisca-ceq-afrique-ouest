@@ -28,6 +28,10 @@ from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     other_model_by_harmonized_person_variable,
 )
 from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
+from openfisca_ceq_afrique_ouest.replis import (
+    STUDY_FALLBACKS,
+    apply_conventional_fallbacks,
+)
 
 log = logging.getLogger(__name__)
 
@@ -40,6 +44,7 @@ class CEQSurveyScenario(AbstractSurveyScenario):
     legislation_country = None
     data_country = None
     postes_ignores = ()  # simulations croisées : postes des données absents de la nomenclature
+    replis_appliques = ()  # replis conventionnels appliqués (replis.STUDY_FALLBACKS), tracés
     varying_variable = None
 
     @property
@@ -249,9 +254,11 @@ class CEQSurveyScenario(AbstractSurveyScenario):
         simulation.set_input(input_variable, period, result * initial_input_array)
 
 
-def build_ceq_data(country, year=None):
-    household_expenditures = load_expenditures(country)
-    person, household_income = build_income_dataframes(country)
+def build_ceq_data(country, year=None, survey_year=None):
+    """Données CEQ de ``country`` : enquête ``survey_year`` (par défaut celle de
+    :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`), indépendante de ``year`` (année simulée)."""
+    household_expenditures = load_expenditures(country, survey_year)
+    person, household_income = build_income_dataframes(country, survey_year)
 
     households_missing_in_income = set(household_expenditures.hh_id).difference(
         set(household_income.hh_id)
@@ -497,13 +504,19 @@ def build_ceq_survey_scenario(
     data_country=None,
     inflate=False,
     adjust_indirect_taxation=False,
+    survey_year=None,
 ):
+    """Scénario CEQ ; ``survey_year`` : enquête de ``data_country`` (défaut : ``year_by_country``)."""
     if data_country is None:
         data_country = legislation_country
 
     CountryTaxBenefitSystem = country_tax_benefit_system_class(legislation_country)
     CountryTaxBenefitSystem.legislation_country = legislation_country
     tax_benefit_system = ceq(CountryTaxBenefitSystem())
+    # Replis conventionnels de l'étude (droits de douane des « biens spécifiques » avant 2015, voir replis.py).
+    replis_appliques = (
+        apply_conventional_fallbacks(tax_benefit_system, STUDY_FALLBACKS, year) if year is not None else []
+    )
     add_coicop_item_to_tax_benefit_system(tax_benefit_system, legislation_country)
     if adjust_indirect_taxation:
         from openfisca_ceq.entities import Household
@@ -528,7 +541,7 @@ def build_ceq_survey_scenario(
 
         tax_benefit_system.update_variable(consumable_income)
 
-    data = build_ceq_data(data_country, year)
+    data = build_ceq_data(data_country, year, survey_year=survey_year)
 
     scenario = CEQSurveyScenario(
         tax_benefit_system=tax_benefit_system,
@@ -538,6 +551,7 @@ def build_ceq_survey_scenario(
 
     scenario.legislation_country = legislation_country
     scenario.data_country = data_country
+    scenario.replis_appliques = tuple(replis_appliques)
     if data_country != legislation_country:
         scenario.postes_ignores = postes_absents(tax_benefit_system, data_country)
         if scenario.postes_ignores:

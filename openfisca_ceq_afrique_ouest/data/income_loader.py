@@ -2,7 +2,7 @@ import logging
 
 import pandas as pd
 
-from openfisca_ceq_afrique_ouest.data import config_parser, year_by_country
+from openfisca_ceq_afrique_ouest.data import config_parser, survey_year_of
 from openfisca_ceq_afrique_ouest.data.personne_de_reference import (
     designer_personne_de_reference,
 )
@@ -70,8 +70,9 @@ def lire_stata_etiquete(chemin):
     return donnees
 
 
-def build_income_dataframes(country):
-    year = year_by_country[country]
+def build_income_dataframes(country, survey_year=None):
+    """Revenus harmonisés de l'enquête ``survey_year`` de ``country`` (par défaut : :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`)."""
+    year = survey_year_of(country, survey_year)
     income_data_path = config_parser.get(country, f"revenus_harmonises_{year}")
     model_variable_by_person_variable = {}
     variables = [
