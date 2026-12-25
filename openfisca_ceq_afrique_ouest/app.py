@@ -47,7 +47,6 @@ Points d'entrée (déclarés par les dépôts pays) : ``senegal = "public_policy
 from __future__ import annotations
 
 import configparser
-import datetime
 import hashlib
 import os
 from dataclasses import dataclass
@@ -80,6 +79,11 @@ except ImportError:  # pas de panneau Cas types : les méthodes du contrat sont 
     Field = Step = TypicalHousehold = WageAxis = None
 
 from openfisca_ceq_afrique_ouest import typical_households as typical
+from openfisca_ceq_afrique_ouest.replis import (
+    ConventionalFallback,
+    apply_conventional_fallbacks,
+)
+from openfisca_ceq_afrique_ouest.replis import parameter_node as _parameter
 
 #: ``0`` : instance sans microdonnées (lab public, cas types seuls) ; aucune lecture de l'enquête, cascade des cas types
 #: arrêtée au revenu disponible. Posée dans le service.env de l'instance (public-policy-labs/deploy).
@@ -97,26 +101,6 @@ TYPICAL_METHODS = ("typical_households", "typical_household_fields", "typical_ho
 SURVEY_YEAR = 2011
 
 TAX_PARAMETERS = "prelevements_obligatoires.impots_indirects"
-
-
-@dataclass(frozen=True)
-class ConventionalFallback:
-    """Repli conventionnel : catégorie de la nomenclature absente de la législation à la date simulée.
-
-    Tant que ``parameter`` n'a aucune valeur à la date, il reçoit la valeur de ``fallback`` à cette
-    date, jusqu'à la veille de sa première valeur légale. Ce n'est pas du droit : c'est une convention
-    de mise au point, tracée dans les métadonnées du paramètre (clé ``repli_conventionnel``) et dans
-    ``Scenario.extra``, à remplacer par la valeur légale quand elle sera établie (``source``).
-    Limite : la valeur est copiée, une réforme de ``fallback`` ne s'y propage pas.
-    """
-
-    parameter: str
-    fallback: str
-    source: str
-
-    def to_dict(self) -> dict:
-        return {"parameter": self.parameter, "fallback": self.fallback, "source": self.source,
-                "status": "conventionnel"}
 
 
 @dataclass(frozen=True)
@@ -347,36 +331,6 @@ def apply_parameter_conventions(system, conventions) -> None:
     chacune après sa garde. À appeler avant tout calcul (le système garde les paramètres par instant)."""
     for convention in conventions:
         convention.apply(_parameter(system, convention.parameter))
-
-
-def _parameter(system, path: str):
-    node = system.parameters
-    for name in path.split("."):
-        node = node.children[name]
-    return node
-
-
-def apply_conventional_fallbacks(system, fallbacks, year: int) -> list[ConventionalFallback]:
-    """Applique les replis dont le paramètre n'a pas de valeur au 1er janvier de ``year`` ; renvoie
-    ceux qui ont été appliqués (les autres sont sans objet à cette date)."""
-    instant = f"{year}-01-01"
-    applied = []
-    for fallback in fallbacks:
-        parameter = _parameter(system, fallback.parameter)
-        starts = sorted(value.instant_str for value in parameter.values_list)
-        if starts and starts[0] <= instant:
-            continue
-        value = _parameter(system, fallback.fallback)(instant)
-        stop = None
-        if starts:
-            stop = (datetime.date.fromisoformat(starts[0]) - datetime.timedelta(days=1)).isoformat()
-        from openfisca_core.periods import instant as to_instant
-
-        parameter.update(start=to_instant(instant), stop=to_instant(stop) if stop else None, value=value)
-        parameter.metadata["repli_conventionnel"] = {**fallback.to_dict(), "start": instant,
-                                                     "stop": stop, "value": value}
-        applied.append(fallback)
-    return applied
 
 
 def _survey_manager_config() -> configparser.ConfigParser:

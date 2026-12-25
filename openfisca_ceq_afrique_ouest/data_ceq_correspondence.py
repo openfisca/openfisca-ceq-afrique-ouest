@@ -186,11 +186,15 @@ class nontaxable_income(Variable):
             "revenu_agricole",
             "revenu_informel_non_salarie",
             "revenu_informel_salarie",
-            # Autoconsommation, loyer imputé, dons : à trancher (docs/notes/backlog-out06.md).
-            # Sans effet sur les résultats : taxable_income n'est lu par aucune autre variable.
+            "gifts_sales_durables",  # dons (rev_i_autres_transferts)
         ]
-        return household.sum(
-            sum(household.members(variable, period) for variable in income_variables)
+        # Autoconsommation, loyer imputé et dons ajoutés (décision de l'auteur du 25/12/2026,
+        # docs/notes/backlog-out06.md) ; other_income laissé dehors tant que son contenu n'est pas documenté.
+        # Sans effet sur les résultats : nontaxable_income n'est lu par aucune autre variable.
+        return (
+            household.sum(sum(household.members(variable, period) for variable in income_variables))
+            + household("autoconsumption", period)
+            + household("imputed_rent", period)
         )
 
 

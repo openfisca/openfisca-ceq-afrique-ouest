@@ -65,13 +65,17 @@ openfisca-cote-d-ivoire 2.3.4, sur les données TaxIneq locales :
   (`tests/test_survey_scenario.py`). L'ancien blocage par la dérive d'API de survey-manager est levé
   (migration vers Data-Manager et Policy).
 - **Sénégal 2011** : la chaîne calcule jusqu'aux impôts indirects.
-- **Mali 2011 et Côte d'Ivoire 2014 : impôts indirects en échec.** `indirect_taxes` lève
-  `ParameterNotFoundError: droits_douane[biens_specifiques]`. La nomenclature TaxIneq des produits
-  (`Produits_MLI.xlsx` : 3 produits, `Produits_CIV.xlsx` : 13) classe des produits dans la cinquième bande
-  du tarif extérieur commun de la CEDEAO (35 %), que les modèles datent, sources à l'appui, du 1er janvier
-  2015 (openfisca-mali depuis 2.2.0, openfisca-cote-d-ivoire depuis 1.4.0). Le taux à appliquer à ces
-  produits avant 2015 est une décision méthodologique en attente (voir
-  `docs/notes/backlog-out06.md`).
+- **Mali 2011 et Côte d'Ivoire 2014 : impôts indirects calculés grâce à un repli conventionnel** (depuis le
+  26/12/2026). La nomenclature TaxIneq des produits (`Produits_MLI.xlsx` : 3 produits, `Produits_CIV.xlsx` : 13)
+  classe des produits dans la cinquième bande du tarif extérieur commun de la CEDEAO (35 %), que les modèles datent,
+  sources à l'appui, du 1er janvier 2015 (openfisca-mali depuis 2.2.0, openfisca-cote-d-ivoire depuis 1.4.0). Sans
+  repli, `indirect_taxes` lève `ParameterNotFoundError: droits_douane[biens_specifiques]`. Décision de l'auteur
+  (25/12, option A de `docs/notes/backlog-out06.md`) : avant 2015, ces produits paient la dernière bande du TEC de
+  l'UEMOA, consommation finale (20 %). `build_ceq_survey_scenario` l'applique (`replis.BIENS_SPECIFIQUES_AVANT_2015`),
+  la nomenclature des coauteurs restant intacte ; le repli est tracé dans `scenario.replis_appliques` et dans les
+  métadonnées du paramètre (`repli_conventionnel`). Résultats (Md FCFA) : Mali 2011, TVA 211,9, douane 21,2 ;
+  Côte d'Ivoire 2014, TVA 559,4, douane 168,5 (`test_douane_biens_specifiques_avant_2015`). Classement à confirmer
+  par les coauteurs (Q11 de `docs/notes/questions-coauteurs-2027-01-11.md`).
 
 ## Simulations croisées
 
@@ -85,8 +89,8 @@ avertissement.
 |---|---|---|
 | Sénégal | Mali 2011 | aboutit ; 24 postes maliens ignorés, consommation 1 688 Md FCFA au lieu de 2 626 (testé : `test_simulation_croisee`) |
 | Sénégal | Côte d'Ivoire 2014 | échec : `abattement_proportionnel[abattement_forfaitaire]` vaut `null` depuis 2013 dans openfisca-senegal |
-| Mali, Côte d'Ivoire | tout pays | échec sur `droits_douane[biens_specifiques]` avant 2015 (voir ci-dessus) |
+| Mali, Côte d'Ivoire | autre pays | non testé ; les douanes avant 2015 passent par le repli ci-dessus |
 
 Une simulation croisée qui ne perd pas de consommation demanderait de prendre les produits dans la
 nomenclature des données et leurs taux dans celle de la législation (correspondance des produits entre
-pays) : non fait.
+pays) : non fait, et écarté par l'auteur tant qu'aucune étude ne le demande (25/12/2026).
