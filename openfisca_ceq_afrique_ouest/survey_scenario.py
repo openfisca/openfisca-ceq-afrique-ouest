@@ -296,10 +296,14 @@ def build_ceq_data(country, year=None):
     person.household_role_index = person.household_role_index.cat.codes.clip(0, 3)
 
     if country == "mali":
-        person.loc[
-            (person.hh_id == "098105") & (person.household_role_index == 0),
-            "household_role_index",
-        ] = (0, 1)
+        # Ménage 098105 : deux lignes « Chef du menage ». On garde comme chef le plus petit
+        # identifiant de personne (règle d'égalité de data.personne_de_reference ; c'est aussi le plus
+        # âgé), l'autre devient conjoint. Ne dépend pas de l'ordre des lignes, que le tri de Stata ne
+        # fixe pas (constaté par tools.comparer_donnees_finales, OUT-05).
+        chefs = person.loc[
+            (person.hh_id == "098105") & (person.household_role_index == 0)
+        ].sort_values("pers_id")
+        person.loc[chefs.index[1:], "household_role_index"] = 1
 
         one_personne_de_reference = (
             person.query("household_role_index == 0")

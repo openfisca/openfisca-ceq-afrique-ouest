@@ -7,7 +7,8 @@ valeurs, et une fiche ``fiche.json`` (empreintes des entrées et des sorties, ve
 Le dossier de sortie ne doit pas exister : une production ne réécrit jamais une autre.
 
 Les revenus d'activité imputés sont tirés avec le générateur de numpy (voir :mod:`.revenus`) : ils suivent la loi du
-do-file mais diffèrent des valeurs du fichier Stata livré.
+do-file mais diffèrent des valeurs du fichier Stata livré. ``--tirages-de <TaxeIneq_inc_harm_MLI.dta>`` les reprend
+du fichier livré (voir :func:`.revenus.tirages_repris`), pour comparer au run Stata sans l'effet du générateur.
 """
 
 import argparse
@@ -34,6 +35,7 @@ from openfisca_ceq_afrique_ouest.data.emop_2011.revenus import (
     GRAINE,
     GRAPHE,
     construire_revenus,
+    tirages_repris,
 )
 
 FICHIER_CONSOMMATION = "TaxeIneq_prdt_MLI.dta"
@@ -80,9 +82,12 @@ def ecrire(consommation, revenus, enquete, sortie):
     revenus_dta.to_stata(sortie / FICHIER_REVENUS, write_index=False, version=118, value_labels=etiquettes)
 
 
-def produire(enquete, sortie, graine=GRAINE):
+def produire(enquete, sortie, graine=GRAINE, tirages_de=None):
+    """``tirages_de`` : fichier ``TaxeIneq_inc_harm_MLI.dta`` livré dont reprendre les revenus imputés (voir
+    :func:`.revenus.tirages_repris`) ; sinon tirages de numpy avec ``graine``."""
     enquete = Path(enquete)
-    consommation, revenus = construire(enquete, graine=graine)
+    tirages = tirages_repris(tirages_de) if tirages_de is not None else None
+    consommation, revenus = construire(enquete, tirages=tirages, graine=graine)
     orphelines = LIGNAGE.orphans(FICHIER_CONSOMMATION, consommation.columns) + LIGNAGE.orphans(
         FICHIER_REVENUS, revenus.columns
     )
@@ -94,6 +99,7 @@ def produire(enquete, sortie, graine=GRAINE):
         "date": datetime.datetime.now().isoformat(timespec="seconds"),
         "openfisca_ceq_afrique_ouest": version("openfisca-ceq-afrique-ouest"),
         "graine": graine,
+        "tirages_de": empreinte(tirages_de) if tirages_de is not None else None,
         "entrees": {f: empreinte(enquete / f) for f in emop_2011.FICHIERS},
         "sorties": {f: empreinte(sortie / f) for f in (FICHIER_CONSOMMATION, FICHIER_REVENUS)},
         "effectifs": {
@@ -113,6 +119,9 @@ def main(argv=None):
     p.add_argument("--enquete", required=True, type=Path, help="Dossier DONNEES de l'EMOP 2011")
     p.add_argument("--sortie", required=True, type=Path, help="Dossier à créer")
     p.add_argument("--graine", type=int, default=GRAINE, help="Graine des tirages des revenus imputés")
+    p.add_argument(
+        "--tirages-de", type=Path, help="TaxeIneq_inc_harm_MLI.dta livré : revenus imputés repris de ce fichier"
+    )
     p = sous.add_parser("lignage", help="Affiche le lignage des colonnes produites")
     p.add_argument("--format", choices=["md", "json"], default="md")
     p = sous.add_parser("graphe", help="Graphe des variables des revenus (Mermaid), réduit transitivement")
@@ -141,7 +150,7 @@ def main(argv=None):
         )
         print(mermaid, end="")
         return
-    fiche = produire(args.enquete, args.sortie, args.graine)
+    fiche = produire(args.enquete, args.sortie, args.graine, args.tirages_de)
     print(json.dumps(fiche["effectifs"], ensure_ascii=False))
 
 

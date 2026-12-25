@@ -592,6 +592,35 @@ def calculer(enquete, consommation, depenses=None, cibles=COLONNES, cache=None, 
     return GRAPHE.compute(list(cibles), entrees(enquete, consommation, depenses, graine), cache)
 
 
+
+def tirages_repris(oracle):
+    """Tirages des revenus imputés repris du fichier Stata livré ``oracle`` (``TaxeIneq_inc_harm_MLI.dta``).
+
+    Renvoie une fonction ``tirages(v)`` pour :func:`construire_revenus` : l'activité principale est lue dans la colonne
+    de revenu de son secteur, la secondaire dans ``rev_i_autres`` diminuée des cadeaux par tête. Les revenus imputés
+    sont alors égaux à ceux du run Stata, ce qui isole les écarts qui ne tiennent pas au générateur aléatoire.
+    """
+    oracle = pd.read_stata(oracle, convert_categoricals=False).set_index("pers_id")
+
+    def tirages(v):
+        sect, v2, pers_id = v["sect"], v["v2"], v["pers_id"]
+        a_imputer1 = (v["inc1"] == 0) & v["w28"].notna()
+        a_imputer2 = (v["inc2"] == 0) & v["w36"].notna()
+        colonne = sect.map(REVENUS_ACTIVITE_PRINCIPALE)
+        independant = (sect >= 4) & (sect <= 7)
+        colonne[independant & v2] = "rev_i_independants_taxe"
+        colonne[independant & ~v2] = "rev_i_independants_Ntaxe"
+        impute1 = pd.Series(np.nan, index=sect.index)
+        for c in colonne[a_imputer1].dropna().unique():
+            selection = a_imputer1 & (colonne == c)
+            impute1[selection] = oracle.loc[pers_id[selection], c].astype(float).values
+        impute2 = pd.Series(np.nan, index=sect.index)
+        autres = oracle.loc[pers_id[a_imputer2], "rev_i_autres"].astype(float).values
+        impute2[a_imputer2] = (autres - v["cadeaux_tete"][a_imputer2].fillna(0).values).astype("float32").astype(float)
+        return impute1, impute2
+
+    return tirages
+
 def construire_revenus(enquete, consommation, depenses=None, tirages=None, graine=GRAINE):
     """``TaxeIneq_inc_harm_MLI`` : une ligne par individu de P3.
 
