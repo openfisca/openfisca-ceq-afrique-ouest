@@ -159,8 +159,8 @@ def test_public_year(monkeypatch):
 
 
 PUBLIC_YEARS = (
-    pytest.param("senegal", "SEN", 2023, "couple_2_enfants", marks=pytest.mark.xfail(
-        strict=True, reason="openfisca-senegal : revenu_foncier_brut lit le taux des revenus fonciers, nul depuis 2013")),
+    # openfisca-senegal >= 0.29.14 : revenu_foncier_brut calculable après 2012 (openfisca-senegal#147).
+    pytest.param("senegal", "SEN", 2023, "couple_2_enfants"),
     pytest.param("cote_d_ivoire", "CIV", 2024, None),
     pytest.param("mali", "MLI", 2026, None),
 )
