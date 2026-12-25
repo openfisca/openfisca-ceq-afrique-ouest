@@ -37,7 +37,7 @@ app = [
 # ScaleTypeConvention, openfisca_ceq_afrique_ouest.app). Cas types : SMIG et cas canoniques des paquets pays
 # (Sénégal >= 0.20, Mali >= 2.5, Côte d'Ivoire >= 1.8).
 senegal = [
-    "openfisca-senegal >=0.21",
+    "openfisca-senegal >=0.29.14",
 ]
 mali = [
     "openfisca-mali >=2.6",  # 2.6 : réduction de deux points (loi n°08-002), attendue par les tests de cas types
