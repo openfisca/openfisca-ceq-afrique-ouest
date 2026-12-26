@@ -57,8 +57,42 @@ décile (7,7 %, contre ≤ 0,4 % ailleurs). Gini par habitant : 0,648 (revenu de
 7. Petit défaut : `results.inequality.incidence_table` ne transmet pas `digits` ni `period` dans son appel récursif
    (sur plusieurs impôts, l'arrondi reste à 2 décimales).
 
-## 4. Prochaine étape proposée
+## 4. Suite du 26/12 : décision appliquée, pensions corrigées
 
-Trancher le point 3.1 (recommandation : a). Corriger ensuite les pensions (3.2), puis refaire le calcul avec le
-classement par la consommation. Il faut de l'ordre d'une demi-journée, hors transferts et colonnes à décider, qui
-dépendent des coauteurs (réunion TaxIneq du 07/01/2027).
+- **Point 3.1 tranché : (a).** Roadmap applique une règle de l'auteur du 25/12, posée pour le Maroc : dans les pays à
+  fort informel, on construit les revenus à partir de la dépense. Revenu disponible = consommation ; revenus de marché
+  reconstruits en ajoutant les impôts directs et les cotisations et en retranchant les transferts. Option
+  `build_ceq_survey_scenario(..., revenus_depuis_depense=True)`, module `revenus_depuis_depense.py`, test sur un
+  ménage synthétique. La question « TaxIneq exige-t-il le revenu ? » est à l'ordre du jour de la réunion du 07/01.
+  Le calage sur les comptes nationaux (b) reste un contrôle, non fait.
+- **Point 3.2 corrigé dans le modèle** : openfisca-senegal 0.29.18 (#152, publiée) inverse la pension nette en
+  pension brute à partir de 2013 (CGI 2012, art. 164.1 et 173) ; jusque-là la formule rendait 0. Plancher relevé à
+  0.29.18 dans `pyproject.toml`.
+- **Point 3.7 corrigé** : `incidence_table` transmet `digits` et `period` (test sur un scénario factice).
+
+Nouveau calcul (mêmes fichiers provisoires, législation 2021, revenus à partir de la dépense, sans calage) ;
+agrégats en Md FCFA :
+
+| Revenu de marché | Marché + pensions | Pensions | Cotis. retraite | Impôts directs | Revenu disponible = conso | TVA | Douane | Revenu consommable |
+|---|---|---|---|---|---|---|---|---|
+| 9 496 | 9 598 | 201 | 98 | 193 | 9 369 | 860 | 133 | 8 377 |
+
+Aucun revenu de marché négatif. Gini par habitant : 0,397 (marché), 0,385 (disponible), 0,387 (consommable).
+Incidence, en part du revenu de marché + pensions, du décile 1 au décile 10 :
+- impôts indirects : de 11,2 % à 9,8 %, légèrement régressifs ;
+- TVA : de 9,2 % à 8,7 % ;
+- douane : de 2,1 % à 1,0 % ;
+- impôts directs : 5,9 % au décile 10, moins de 0,5 % ailleurs.
+
+**Chiffres toujours non citables** : il manque les transferts publics (3.3), les colonnes à décider (3.4), les accises
+(3.5) et le calage sur les cibles 2021 (3.6).
+
+## 5. Reports
+
+- 3.3 transferts publics et 3.5 accises (`taux_implicite.xlsx`) : en report (roadmap, 26/12) ;
+- 3.4 colonnes `A_DECIDER` et la question du revenu : réunion TaxIneq du 07/01/2027 ;
+- 3.6 cibles 2021 et calage (b) en contrôle ;
+- classement : les déciles portent sur le revenu de marché + pensions reconstruit, soit la consommation plus les
+  impôts directs et les cotisations. Le classement par `ehcvm_welfare` (par équivalent adulte, déflaté spatialement,
+  mesure de l'ANSD) n'est pas branché : à faire si les coauteurs le demandent ;
+- tests sur données (production SEN 2021 et scénario) : non exécutés en CI, faute de microdonnées.

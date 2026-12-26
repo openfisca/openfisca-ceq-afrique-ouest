@@ -505,8 +505,13 @@ def build_ceq_survey_scenario(
     inflate=False,
     adjust_indirect_taxation=False,
     survey_year=None,
+    revenus_depuis_depense=False,
 ):
-    """Scénario CEQ ; ``survey_year`` : enquête de ``data_country`` (défaut : ``year_by_country``)."""
+    """Scénario CEQ ; ``survey_year`` : enquête de ``data_country`` (défaut : ``year_by_country``).
+
+    ``revenus_depuis_depense`` : revenu disponible = consommation, revenus de marché reconstruits en ajoutant les
+    impôts directs et les cotisations et en retranchant les transferts (voir :mod:`.revenus_depuis_depense`).
+    """
     if data_country is None:
         data_country = legislation_country
 
@@ -518,6 +523,13 @@ def build_ceq_survey_scenario(
         apply_conventional_fallbacks(tax_benefit_system, STUDY_FALLBACKS, year) if year is not None else []
     )
     add_coicop_item_to_tax_benefit_system(tax_benefit_system, legislation_country)
+    revenus_remplaces = ()
+    if revenus_depuis_depense:
+        from openfisca_ceq_afrique_ouest.revenus_depuis_depense import (
+            appliquer_revenus_depuis_depense,
+        )
+
+        revenus_remplaces = appliquer_revenus_depuis_depense(tax_benefit_system)
     if adjust_indirect_taxation:
         from openfisca_ceq.entities import Household
 
@@ -552,6 +564,7 @@ def build_ceq_survey_scenario(
     scenario.legislation_country = legislation_country
     scenario.data_country = data_country
     scenario.replis_appliques = tuple(replis_appliques)
+    scenario.revenus_depuis_depense = revenus_remplaces
     if data_country != legislation_country:
         scenario.postes_ignores = postes_absents(tax_benefit_system, data_country)
         if scenario.postes_ignores:
