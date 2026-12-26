@@ -87,7 +87,41 @@ Incidence, en part du revenu de marché + pensions, du décile 1 au décile 10 :
 **Chiffres toujours non citables** : il manque les transferts publics (3.3), les colonnes à décider (3.4), les accises
 (3.5) et le calage sur les cibles 2021 (3.6).
 
-## 5. Reports
+## 5. Recoupement avec le papier AFD n° 338 (DGPPE et Banque mondiale, EHCVM 2018-19)
+
+Source : Agence française de développement, papier de recherche n° 338 (28/01/2025), « Analyse de l'incidence de la
+fiscalité et des dépenses sociales sur la pauvreté et les inégalités au Sénégal », 58 p.,
+https://www.afd.fr/sites/default/files/2025-01-04-16-20/PR338%20CEQ%20S%C3%A9n%C3%A9gal%2019%20d%C3%A9cembre%202024_VF_Aires%20prot%C3%A9g%C3%A9es%20communautaires.pdf
+(lu le 26/12/2026 ; pages du PDF, page imprimée = page PDF − 3). Aucun rapport Banque mondiale ou DGPPE apparenté trouvé.
+
+Même méthode qu'OUT-06 : revenu disponible = consommation EHCVM (p. 16), revenu de marché reconstruit (disponible +
+impôts directs − transferts, p. 17), déciles de « revenu de marché + pensions » (graphiques p. 22-32).
+
+| Point | OUT-06 (EHCVM 2021, loi 2021) | Papier 338 (EHCVM 2018-19, 7 176 ménages) |
+|---|---|---|
+| Gini marché + pensions / disponible / consommable | 0,397 / 0,385 / 0,387 | 39,2 / 38,0 / 37,8 (p. 30) |
+| Sens du passage disponible → consommable | Gini en hausse (+0,002) | Gini en baisse (−0,2 point) |
+| Gini du revenu final | — | 35,8 (santé et éducation en nature : −2,05 points, p. 29) |
+| Droits de douane | inclus (133 Md, dégressifs) | exclus (annexe 1, p. 45) |
+| Accises | absentes | incluses (alcool, tabac, pétrole, boissons, etc. ; Kakwani −2,55) |
+| TVA | légèrement dégressive (9,2 % → 8,7 %) | légèrement progressive (Kakwani +7,9 ; effet direct 10,9, indirect 4,4 ; p. 47) |
+| Transferts publics | aucun | PNBSF (300 551 bénéficiaires, 100 000 FCFA/an ; Kakwani 80), bourses, CMU, cantines |
+| Pensions | revenu de marché (inversion après 2013) | revenu de marché ; non contributives exclues (p. 45) |
+| Calage | aucun | couverture des recettes : TVA 44 %, accises 50 %, impôts directs 52 %, cotisations 81 % (p. 32) |
+| Informalité (lieu d'achat) | — | non traitée (taux légaux × consommation déclarée, p. 18) |
+
+Lecture :
+- les Gini des deux études sont du même ordre ; l'écart de sens entre disponible et consommable s'explique par
+  construction (droits de douane dégressifs inclus ici, exclus là ; accises absentes ici) ;
+- la couverture de 44 % de la TVA dans le papier est la cible de contrôle la plus directe : la TVA simulée d'OUT-06
+  (860 Md) est à rapporter aux recettes de TVA 2021 de la même façon (3.6) ;
+- le papier ne donne ni les taux de TVA par décile en chiffres (graphiques seulement, p. 22-23, 32), ni la loi
+  appliquée de façon explicite, ni les recettes administratives en montants.
+
+Reports : relever les taux par décile sur les graphiques ; pages 33-41 (scénarios de réforme) et 46-52 (annexes 3-7)
+non lues.
+
+## 6. Reports
 
 - 3.3 transferts publics et 3.5 accises (`taux_implicite.xlsx`) : en report (roadmap, 26/12) ;
 - 3.4 colonnes `A_DECIDER` et la question du revenu : réunion TaxIneq du 07/01/2027 ;
