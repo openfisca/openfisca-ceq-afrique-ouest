@@ -24,6 +24,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from openfisca_ceq_afrique_ouest.config_directory import config_directory
+
 LOG = logging.getLogger(__name__)
 
 PAYS = {"civ": "cote_d_ivoire", "sen": "senegal", "mli": "mali"}
@@ -109,7 +111,7 @@ def repertoire_collection(enquete):
     if env:
         dossier = Path(env)
         return dossier if dossier.is_dir() else None
-    config_path = Path.home() / ".config" / "openfisca-survey-manager" / "config.ini"
+    config_path = config_directory() / "config.ini"
     if not config_path.is_file():
         return None
     config = configparser.ConfigParser()

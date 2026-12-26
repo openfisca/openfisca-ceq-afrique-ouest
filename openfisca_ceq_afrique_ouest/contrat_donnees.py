@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import configparser
 import os
-from pathlib import Path
 
 from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     ceq_input_by_harmonized_variable,
@@ -65,10 +64,10 @@ MILLIARD = 1e9
 
 
 def fichier_des_cibles() -> str | None:
-    """Chemin ``[ceq] targets_file`` de ``raw_data.ini`` (openfisca-survey-manager), ``None`` s'il manque."""
-    directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    """Chemin ``[ceq] targets_file`` de ``raw_data.ini`` (dossier d'openfisca-data-manager), ``None`` s'il manque."""
+    from openfisca_ceq_afrique_ouest.config_directory import config_directory
     parser = configparser.ConfigParser()
-    parser.read(directory / "openfisca-survey-manager" / "raw_data.ini")
+    parser.read(config_directory() / "raw_data.ini")
     chemin = parser.get("ceq", "targets_file", fallback=None)
     return chemin if chemin and os.path.exists(chemin) else None
 
