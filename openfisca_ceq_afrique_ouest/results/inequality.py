@@ -88,7 +88,7 @@ def incidence_table(
         df = pd.concat(
             [
                 incidence_table(
-                    survey_scenario, income_variable, [tax_variable], by_variable
+                    survey_scenario, income_variable, [tax_variable], by_variable, period=period, digits=digits
                 )
                 for tax_variable in tax_variables
             ],
@@ -108,7 +108,7 @@ def incidence_table(
             aggfunc="sum",
             values=variables,
             index=by_variable,
-            period=survey_scenario.year,
+            period=period,
             concat_axis=1,
         )
         .eval(
