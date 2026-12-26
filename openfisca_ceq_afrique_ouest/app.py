@@ -50,7 +50,6 @@ import configparser
 import hashlib
 import os
 from dataclasses import dataclass
-from pathlib import Path
 
 from openfisca_policy_app.engine import (
     Aggregate,
@@ -79,6 +78,7 @@ except ImportError:  # pas de panneau Cas types : les méthodes du contrat sont 
     Field = Step = TypicalHousehold = WageAxis = None
 
 from openfisca_ceq_afrique_ouest import typical_households as typical
+from openfisca_ceq_afrique_ouest.config_directory import config_directory
 from openfisca_ceq_afrique_ouest.replis import (
     ConventionalFallback,
     apply_conventional_fallbacks,
@@ -351,9 +351,8 @@ def apply_parameter_conventions(system, conventions) -> None:
 
 
 def _survey_manager_config() -> configparser.ConfigParser:
-    directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     parser = configparser.ConfigParser()
-    parser.read(directory / "openfisca-survey-manager" / "raw_data.ini")
+    parser.read(config_directory() / "raw_data.ini")
     return parser
 
 

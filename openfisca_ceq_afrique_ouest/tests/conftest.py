@@ -9,9 +9,10 @@ la collecte ; un pays dont les données ou le paquet OpenFisca manquent est saut
 import configparser
 import importlib.util
 import os
-from pathlib import Path
 
 import pytest
+
+from openfisca_ceq_afrique_ouest.config_directory import config_directory
 
 COUNTRY_PACKAGES = {
     "senegal": "openfisca_senegal",
@@ -29,9 +30,8 @@ DATA_TEST_MODULES = [
 
 
 def _config() -> configparser.ConfigParser:
-    directory = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
     parser = configparser.ConfigParser()
-    parser.read(directory / "openfisca-survey-manager" / "raw_data.ini")
+    parser.read(config_directory() / "raw_data.ini")
     return parser
 
 
