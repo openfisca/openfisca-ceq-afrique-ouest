@@ -44,6 +44,8 @@ ceq_intermediate_by_harmonized_variable = {
 }
 
 non_ceq_input_by_harmonized_variable = {
+    # Revenu agricole : brut = net, aucune inversion net -> brut (convention, décision Q219 a de l'auteur,
+    # 27/12/2026, issue #60 ; aucun impôt agricole modélisé au Mali ni en Côte d'Ivoire). docs/pipeline.md.
     "rev_i_agricoles": "revenu_agricole",
     "rev_i_autres_revenus_capital": "autres_revenus_du_capital",
     "rev_i_independants_Ntaxe": "revenu_informel_non_salarie",

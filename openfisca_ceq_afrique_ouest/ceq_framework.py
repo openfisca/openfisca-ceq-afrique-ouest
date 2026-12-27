@@ -45,6 +45,14 @@ class cadre(Variable):
 
 
 class categorie_cgu(Variable):
+    """Catégorie de contribution globale unique (CGU) de l'indépendant, entrée lue dans l'enquête.
+
+    Convention (décision Q217 a de l'auteur, 27/12/2026, issue #58, suite de #3) : l'éligibilité à la CGU
+    n'est pas recalculée. La catégorie de l'enquête (``cov_i_categorie_CGU``) est prise telle quelle comme
+    entrée ; aucune règle d'éligibilité (seuil de chiffre d'affaires) n'est codée, ni ici ni dans
+    openfisca-senegal. Hors CGU (valeur manquante) : -1. Voir docs/pipeline.md, « Conventions ».
+    """
+
     # prod A: revendeurs de ciments et de denrées alimentaires
     # prod B: autres commerçants ou revendeurs (CGU )
     # [CGU comm/prod A < CGU comm/prod B < CGU service] -> 0, 1 ,2
