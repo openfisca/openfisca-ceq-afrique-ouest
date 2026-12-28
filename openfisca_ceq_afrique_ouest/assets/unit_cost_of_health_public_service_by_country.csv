@@ -1,0 +1,7 @@
+Country,"Harmonized category","Year","Spending (billions FCFA)","Number of users (millions)","Unit cost (Thousands FCFA)","Status","Source"
+Senegal,"Out-patient",2021,,,,"a sourcer","Depense publique courante de sante ambulatoire (regime HF.1, fonction HC.1.3) : a relever dans les comptes de la sante du Senegal ou la base GHED de l'OMS. Repere non ventile : budget du ministere de la Sante 116 Md FCFA en 2018, 126,4 Md FCFA en 2020, dont 88,9 % de depenses courantes (moyenne 2018-2020) ; AFD, papier de recherche n. 338 (2025), p. 21-22 imprimees, source MFB."
+Senegal,"In-patient",2021,,,,"a sourcer","Depense publique courante de sante hospitaliere (regime HF.1, fonction HC.1.1) : meme source a relever."
+Mali,"Out-patient",2021,,,,"a sourcer","Comptes de la sante du Mali ou base GHED de l'OMS : a relever."
+Mali,"In-patient",2021,,,,"a sourcer","Comptes de la sante du Mali ou base GHED de l'OMS : a relever."
+"Cote d'Ivoire","Out-patient",2021,,,,"a sourcer","Comptes de la sante de Cote d'Ivoire ou base GHED de l'OMS : a relever."
+"Cote d'Ivoire","In-patient",2021,,,,"a sourcer","Comptes de la sante de Cote d'Ivoire ou base GHED de l'OMS : a relever."

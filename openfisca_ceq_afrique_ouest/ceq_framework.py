@@ -24,6 +24,9 @@ from openfisca_core.reforms import Reform
 from openfisca_ceq_afrique_ouest.data.education_unit_cost import (
     build_unit_cost_by_category_by_country,
 )
+from openfisca_ceq_afrique_ouest.data.health_unit_cost import (
+    build_health_unit_cost_by_category_by_country,
+)
 from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     multi_country_custom_ceq_variables,
     non_ceq_input_by_harmonized_variable,
@@ -33,6 +36,7 @@ log = logging.getLogger(__name__)
 
 
 unit_cost_by_category_by_country = build_unit_cost_by_category_by_country()
+health_unit_cost_by_variable_by_country = build_health_unit_cost_by_category_by_country()
 
 MALI_PART_INFORMEL_NON_SALARIE = 1.0
 
@@ -234,8 +238,70 @@ class pers_id(Variable):
     label = "pers_id"
 
 
+class sante_consultations_publiques(Variable):
+    """Recours aux soins ambulatoires publics, en nombre d'épisodes par an (décision Q221, issue #62).
+
+    Entrée lue dans l'enquête ; 0 si l'enquête ne la fournit pas.
+    """
+
+    value_type = float
+    entity = entities.Person
+    definition_period = YEAR
+    label = "Nombre annuel de consultations dans un établissement de santé public"
+
+
+class sante_hospitalisations_publiques(Variable):
+    """Hospitalisations dans un établissement public, en nombre par an (décision Q221, issue #62)."""
+
+    value_type = float
+    entity = entities.Person
+    definition_period = YEAR
+    label = "Nombre annuel d'hospitalisations dans un établissement de santé public"
+
+
+#: Variable CEQ du cœur -> variable de recours (personne) dont elle est le produit par le coût unitaire.
+RECOURS_BY_HEALTH_VARIABLE = {
+    "health_out_patient": "sante_consultations_publiques",
+    "health_in_patient": "sante_hospitalisations_publiques",
+}
+
+
+def add_health_unit_cost(tax_benefit_system, unit_cost_by_variable):
+    """Donne une formule coût unitaire × recours aux variables santé du cœur (décision Q221, issue #62).
+
+    Même méthode que l'éducation : chaque recours d'un membre du ménage à un établissement public vaut le coût
+    unitaire de la catégorie. Une catégorie sans coût sourcé (``None``) garde sa valeur par défaut (0) : rien
+    n'est inventé, un avertissement le signale.
+    """
+    for variable_name, recours in RECOURS_BY_HEALTH_VARIABLE.items():
+        cost = unit_cost_by_variable.get(variable_name)
+        if cost is None:
+            log.warning(
+                "Coût unitaire de %s à sourcer pour %s : transfert de santé laissé à 0",
+                variable_name, tax_benefit_system.legislation_country,
+            )
+            continue
+
+        def formula_creator(cost, recours):
+            def formula(household, period):
+                return household.sum(household.members(recours, period)) * cost
+
+            return formula
+
+        core_variable = tax_benefit_system.variables[variable_name]
+        tax_benefit_system.update_variable(type(variable_name, (Variable,), {
+            "value_type": float,
+            "entity": core_variable.entity,
+            "definition_period": YEAR,
+            "label": core_variable.label,
+            "formula": formula_creator(cost, recours),
+        }))
+
+
 # Variables d'enquête de l'étude, injectées dans le framework générique du cœur.
 AFRIQUE_OUEST_SURVEY_VARIABLES = [
+    sante_consultations_publiques,
+    sante_hospitalisations_publiques,
     revenu_non_salarie_total,
     cadre,
     categorie_cgu,
@@ -265,4 +331,7 @@ class ceq(Reform):
         assert self.legislation_country is not None
         add_ceq_education_unit_cost(
             self, unit_cost_by_category_by_country[self.legislation_country]
+        )
+        add_health_unit_cost(
+            self, health_unit_cost_by_variable_by_country.get(self.legislation_country, {})
         )

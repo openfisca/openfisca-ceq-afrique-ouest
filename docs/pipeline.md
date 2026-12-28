@@ -90,6 +90,15 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
 - **Revenu agricole : brut = net au Mali et en Côte d'Ivoire** (décision Q219 a de l'auteur, 27/12/2026,
   issue #60, suite de #3). Aucun impôt agricole n'est modélisé dans openfisca-mali ni openfisca-cote-d-ivoire ;
   `rev_i_agricoles` alimente `revenu_agricole` tel quel, sans inversion net → brut.
+- **Santé : coût unitaire × recours aux soins de l'enquête, comme l'éducation** (décision Q221 de l'auteur,
+  27/12/2026, issue #62, suite de #3). `health_out_patient` = somme sur le ménage de `sante_consultations_publiques`
+  × coût unitaire ambulatoire ; `health_in_patient` = somme de `sante_hospitalisations_publiques` × coût unitaire
+  hospitalier (`ceq_framework.add_health_unit_cost`). Coûts dans
+  `assets/unit_cost_of_health_public_service_by_country.csv` (dépense publique courante / nombre de recours). **État :
+  aucun coût n'est encore sourcé** (lignes « a sourcer ») : la santé reste à 0, avec un avertissement, et aucune
+  colonne de recours n'est encore produite depuis l'EHCVM (section 3 : `s03q05`/`s03q07` consultations des 30 derniers
+  jours, `s03q19`/`s03q20`/`s03q23` hospitalisations des 12 derniers mois). Ni l'ESPS 2011, ni l'EMOP 2011, ni l'ENV
+  2015 harmonisées n'ont de variable de recours.
 
 ## Simulations croisées
 
