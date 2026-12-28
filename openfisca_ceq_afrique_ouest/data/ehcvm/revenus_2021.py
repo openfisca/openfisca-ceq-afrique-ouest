@@ -414,8 +414,9 @@ CONFIGS = {("civ", 2021): CIV_2021, ("sen", 2021): SEN_2021, ("mli", 2021): MLI_
 
 CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS = 12
 """Annualisation des consultations publiques (``s03q05``/``s03q07`` portent sur les 30 derniers jours) : × 12.
-CHOIX PROVISOIRE, À CONFIRMER PAR L'AUTEUR (décision Q221, issue #62) : l'enquête ne compte qu'un épisode (la
-première consultation) sur 30 jours ; × 12 suppose ce rythme constant sur l'année."""
+Décision de l'auteur Q249 a, 28/12 : pratique courante pour un rappel de 30 jours (méthode Q221, issue #62).
+L'enquête ne compte qu'un épisode (la première consultation) sur 30 jours ; × 12 suppose ce rythme constant sur
+l'année."""
 
 COLONNES_SANTE = ["cov_i_sante_consultations_publiques", "cov_i_sante_hospitalisations_publiques"]
 """Colonnes facultatives de recours aux soins publics, ajoutées après :data:`~.socle.COLONNES_INC`."""

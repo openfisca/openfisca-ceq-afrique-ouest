@@ -69,6 +69,35 @@ def test_colonnes_a_decider_et_revenus_vides():
         prod.produire("sen", 2021, "/nulle/part", provisoire=False)
 
 
+def test_sante_par_defaut_en_2021_et_sans_sante():
+    class Builder:
+        def __init__(self, avec_sante):
+            self.appels = []
+            if avec_sante:
+                self.COLONNES_SANTE = list(r21.COLONNES_SANTE)
+
+        def construire(self, config, **options):
+            self.appels.append(options)
+            return pd.DataFrame({"x": [1.0]})
+
+    b21 = Builder(avec_sante=True)
+    assert prod.construire_revenus(b21, None)[1] == r21.COLONNES_SANTE and b21.appels == [{"sante": True}]
+    assert prod.construire_revenus(b21, None, sante=False)[1] == [] and b21.appels[-1] == {}
+    b18 = Builder(avec_sante=False)  # pas de builder de recours en 2018
+    assert prod.construire_revenus(b18, None)[1] == [] and b18.appels == [{}]
+    assert not hasattr(r18, "COLONNES_SANTE")
+
+
+def test_ligne_de_commande_sante(monkeypatch):
+    recus = []
+    monkeypatch.setattr(prod, "produire", lambda *a: recus.append(a) or {
+        "enquete": {}, "provisoire": True, "revenus_mis_a_zero": [], "colonnes_sante": [], "effectifs": {}})
+    base = ["produire", "--pays", "sen", "--millesime", "2021", "--sortie", "/nulle/part", "--provisoire"]
+    prod.main(base)
+    prod.main([*base, "--sans-sante"])
+    assert [a[-1] for a in recus] == [True, False]
+
+
 def test_colonne_etiquetee_entierement_manquante_garde_ses_categories(tmp_path):
     chemin = tmp_path / "t.dta"
     pd.DataFrame({"a": [1.0, 2.0], "cov_i_cadre": [np.nan, np.nan]}).to_stata(
@@ -85,6 +114,7 @@ def test_produire_civ_2021_provisoire(tmp_path):
     sortie = tmp_path / "civ2021"
     fiche = prod.produire("civ", 2021, sortie, provisoire=True)
     assert json.loads((sortie / "fiche.json").read_text())["provisoire"] is True
+    assert fiche["colonnes_sante"] == r21.COLONNES_SANTE
     assert fiche["raw_data_ini"] == {"consommation_2021": "TaxeIneq_prdt_CIV.dta",
                                      "revenus_harmonises_2021": "TaxeIneq_inc_harm_CIV.dta"}
     inc = lire_stata_etiquete(sortie / "TaxeIneq_inc_harm_CIV.dta")

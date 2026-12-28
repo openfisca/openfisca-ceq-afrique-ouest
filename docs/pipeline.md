@@ -98,8 +98,11 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   ambulatoires (HC.1.3) et hospitaliers (HC.1.1) de la base GHED de l'OMS (comptes de la santé des ministères),
   divisée par les recours pondérés de l'EHCVM 2021. Recours (`revenus_2021.recours_soins`, colonnes facultatives
   `cov_i_sante_*`, `construire(..., sante=True)`) : consultation publique des 30 derniers jours (`s03q05`, `s03q07`)
-  **× 12, choix provisoire à confirmer par l'auteur** (`CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS`) ;
-  hospitalisations des 12 derniers mois (`s03q20`) si le lieu de la dernière (`s03q23`) est public. Ni l'ESPS 2011,
+  × 12 (`CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS` ; décision Q249 a, 28/12 : pratique courante pour un rappel de
+  30 jours) ;
+  hospitalisations des 12 derniers mois (`s03q20`) si le lieu de la dernière (`s03q23`) est public. La production
+  (`python -m openfisca_ceq_afrique_ouest.data.ehcvm produire`) écrit ces colonnes par défaut pour les EHCVM 2021
+  (`--sans-sante` pour les omettre ; la fiche les nomme dans `colonnes_sante`). Ni l'ESPS 2011,
   ni l'EMOP 2011, ni l'ENV 2015 harmonisées n'ont de variable de recours : la santé y vaut 0.
 
 ## Simulations croisées
