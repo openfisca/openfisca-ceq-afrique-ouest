@@ -135,6 +135,8 @@ def test_chiffre_affaires_independants_formels(monkeypatch):
     s10 = pd.DataFrame({
         "grappe": [1, 1, 1, 1], "menage": [1, 1, 1, 1], "vague": [1, 1, 1, 1],
         "s10q15__0": [1.0, 1.0, 2.0, None],
+        "s10q17a": [r21.BRANCHE_COMMERCE + ", détail et réparation", "Hotel et restauration",
+                    r21.BRANCHE_COMMERCE + ", détail et réparation", None],
         "s10q46": [100.0, 50.0, 1000.0, 7.0], "s10q48": [0.0, 10.0, 0.0, 0.0], "s10q50": [0.0, None, 0.0, 0.0],
         "s10q55": [0.0, 5.0, 0.0, 0.0], "s10q58": [oui, oui, oui, oui], "s10q59": [6.0, None, 12.0, 12.0],
         "s10q30": [oui, non, non, oui], "s10q31": [non, non, non, non],
@@ -146,3 +148,8 @@ def test_chiffre_affaires_independants_formels(monkeypatch):
     ca = r21.chiffre_affaires_independants(config, None, demo)
     # personne 1 : 100 x 6 (NIF) + 60 x 12 (patente, mois manquant -> 12) ; personne 2 : informelle ; 3 : absente
     assert ca.tolist() == [600.0 + 720.0, 0.0, 0.0]
+    # Q271 a : personne 1, commerce (600) contre restauration (720) -> pas principalement commerce ;
+    # personne 2 : commerce mais informelle -> 0
+    assert r21.activite_commerciale_independants(config, None, demo).tolist() == [0.0, 0.0, 0.0]
+    s10.loc[0, "s10q46"] = 200.0  # commerce 1 200 contre 720 -> commerce
+    assert r21.activite_commerciale_independants(config, None, demo).tolist() == [1.0, 0.0, 0.0]

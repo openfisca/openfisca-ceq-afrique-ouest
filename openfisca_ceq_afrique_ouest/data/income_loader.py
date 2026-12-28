@@ -1,4 +1,6 @@
 import logging
+import warnings
+from pathlib import Path
 
 import pandas as pd
 
@@ -74,6 +76,37 @@ def lire_stata_etiquete(chemin):
     return donnees
 
 
+#: Enquête ENV 2015 de Côte d'Ivoire : millésime des revenus harmonisés ``revenus_harmonises_2014`` (raw_data.ini).
+ANNEE_ENV_2015 = 2014
+
+
+def joindre_chiffre_affaires_env_2015(income, country, year, parser=None):
+    """Côte d'Ivoire, ENV 2015 (Q272 b) : joint à la lecture ``cov_i_chiffre_affaires`` et
+    ``cov_i_activite_commerciale`` (:func:`.env_2015.chiffre_affaires.depuis_afd`) si ``raw_data.ini`` porte
+    ``[env_2015] afd = <dossier AFD>`` ; sinon avertissement, revenus inchangés (impôt des petits contribuables nul).
+    Le fichier harmonisé livré (``TaxeIneq_inc_harm_CIV``) n'est jamais réécrit."""
+    if country != "cote_d_ivoire" or year != ANNEE_ENV_2015 or "cov_i_chiffre_affaires" in income.columns:
+        return income
+    parser = config_parser if parser is None else parser
+    afd = parser.get("env_2015", "afd", fallback=None)
+    if not afd or not (Path(afd) / "actgenrevenu.dta").is_file():
+        message = (
+            "ENV 2015 (Côte d'Ivoire) : chiffre d'affaires non joint, "
+            + (f"actgenrevenu.dta introuvable dans {afd}" if afd else "pas de clé afd dans la section [env_2015] de raw_data.ini")
+            + " ; l'impôt des petits contribuables vaudra 0.")
+        warnings.warn(message, stacklevel=2)
+        log.warning(message)
+        return income
+    from openfisca_ceq_afrique_ouest.data.env_2015.chiffre_affaires import (
+        couverture,
+        depuis_afd,
+    )
+
+    income = depuis_afd(income, afd)
+    log.info("ENV 2015 : chiffre d'affaires joint depuis %s (%s)", afd, couverture(income))
+    return income
+
+
 def build_income_dataframes(country, survey_year=None):
     """Revenus harmonisés de l'enquête ``survey_year`` de ``country`` (par défaut : :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`)."""
     year = survey_year_of(country, survey_year)
@@ -89,6 +122,7 @@ def build_income_dataframes(country, survey_year=None):
         model_variable_by_person_variable.update(item)
 
     income = lire_stata_etiquete(income_data_path)
+    income = joindre_chiffre_affaires_env_2015(income, country, year)
 
     if country == "mali":
         # 148 ménages sans ligne de chef (EMOP 2011, passage 3) : une personne de référence est

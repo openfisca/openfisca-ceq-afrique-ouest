@@ -86,7 +86,8 @@ def cote_d_ivoire():
 def test_cote_d_ivoire_sans_taux_de_marge():
     """Paramètre explicite non fixé (décision attendue) : pas de repli par le revenu."""
     assert "cote_d_ivoire" in TAUX_MARGE_BY_COUNTRY and TAUX_MARGE_BY_COUNTRY["cote_d_ivoire"] is None
-    assert optional_variables("cote_d_ivoire") == {"cov_i_chiffre_affaires": "chiffre_affaires"}
+    assert optional_variables("cote_d_ivoire") == {
+        "cov_i_chiffre_affaires": "chiffre_affaires", "cov_i_activite_commerciale": "activite_commerciale"}
     assert optional_variables("senegal") == {}
 
 
@@ -114,6 +115,16 @@ def test_cote_d_ivoire_2021_regime_entreprenant(cote_d_ivoire):
     })
     assert sim.calculate("impot_petits_contribuables", year) == pytest.approx([100_000, 1_000_000])
     assert sim.calculate("other_taxes", year) == pytest.approx([1_100_000])
+
+
+def test_cote_d_ivoire_2021_commerce(cote_d_ivoire):
+    """Q271 a : branche commerce -> taux « commerce » (TCE 2 %, TEE 4 % ; openfisca-cote-d-ivoire 2.5.0)."""
+    year = "2021"
+    sim = simuler(cote_d_ivoire, year, {
+        "a": {"chiffre_affaires": {year: 4_000_000}, "activite_commerciale": {year: True}},
+        "b": {"chiffre_affaires": {year: 20_000_000}, "activite_commerciale": {year: True}},
+    })
+    assert sim.calculate("impot_petits_contribuables", year) == pytest.approx([80_000, 800_000])
 
 
 def test_cote_d_ivoire_homonyme_impot_synthetique(cote_d_ivoire):
@@ -147,3 +158,48 @@ def test_env_2015_chiffre_affaires_formels():
     # 200301 : CA d'un indépendant non formel -> 0 ; 200302 absent d'actgenrevenu -> 0
     assert sortie.cov_i_chiffre_affaires.tolist() == [8_500_000.0, 0.0, 0.0, 0.0]
     assert couverture(sortie) == {"formels": 2, "avec_chiffre_affaires": 1, "sans_chiffre_affaires": 1}
+
+
+def test_env_2015_activite_commerciale():
+    """Q271 a : codes 50000 à 52999 d'``f3b_codentreprise`` (vente, réparation de véhicules, commerce de gros et de
+    détail) ; restauration (55210) et téléboutiques (64221) hors commerce ; formels seulement."""
+    import pandas as pd
+
+    from openfisca_ceq_afrique_ouest.data.env_2015.chiffre_affaires import (
+        ajouter_chiffre_affaires,
+        chiffre_affaires_par_personne,
+        commerce_par_personne,
+    )
+
+    activites = pd.DataFrame({"hhid": [1001.0, 1001.0, 2003.0, 2003.0], "pid": [1.0, 2.0, 1.0, 2.0],
+                              "chiffre_affaire": [8e6, 2e6, 4e6, 3e6],
+                              "f3b_codentreprise": [52460.0, 55210.0, 51310.0, 64221.0]})
+    revenus = pd.DataFrame({"pers_id": ["100101", "100102", "200301", "200302", "300101"],
+                            "rev_i_independants_taxe": [3e6, 1e6, 0.0, 1e6, 1e6]})
+    sortie = ajouter_chiffre_affaires(
+        revenus, chiffre_affaires_par_personne(activites), commerce_par_personne(activites))
+    # 200301 : commerce mais non formel -> 0 ; 300101 absent d'actgenrevenu -> 0
+    assert sortie.cov_i_activite_commerciale.tolist() == [1.0, 0.0, 0.0, 0.0, 0.0]
+
+
+def test_income_loader_env_2015_sans_afd():
+    """Q272 b : sans ``[env_2015] afd`` dans raw_data.ini, avertissement et revenus inchangés ; autres enquêtes
+    ignorées."""
+    import configparser
+
+    import pandas as pd
+
+    from openfisca_ceq_afrique_ouest.data.income_loader import (
+        joindre_chiffre_affaires_env_2015,
+    )
+
+    revenus = pd.DataFrame({"pers_id": ["100101"], "rev_i_independants_taxe": [3e6]})
+    parser = configparser.ConfigParser()
+    with pytest.warns(UserWarning, match="env_2015"):
+        sortie = joindre_chiffre_affaires_env_2015(revenus, "cote_d_ivoire", 2014, parser)
+    assert list(sortie.columns) == list(revenus.columns)
+    parser.read_string("[env_2015]\nafd = /chemin/absent\n")
+    with pytest.warns(UserWarning, match="introuvable"):
+        joindre_chiffre_affaires_env_2015(revenus, "cote_d_ivoire", 2014, parser)
+    assert joindre_chiffre_affaires_env_2015(revenus, "cote_d_ivoire", 2021, parser) is revenus
+    assert joindre_chiffre_affaires_env_2015(revenus, "mali", 2014, parser) is revenus

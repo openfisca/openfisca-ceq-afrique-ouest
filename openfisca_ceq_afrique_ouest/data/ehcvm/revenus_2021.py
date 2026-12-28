@@ -698,15 +698,28 @@ COLONNE_CHIFFRE_AFFAIRES = "cov_i_chiffre_affaires"
 """Colonne facultative : chiffre d'affaires annuel des non-salariés formels (assiette de l'impôt synthétique, #59)."""
 
 
-def chiffre_affaires_independants(config, dossier, demo):
-    """``cov_i_chiffre_affaires`` aligné sur ``demo`` (issue #59, Q254 b) : ventes du dernier mois (``s10q46`` +
-    ``s10q48`` + ``s10q50``) x mois d'activité (``s10q59`` ; 12 si manquant et entreprise active, comme
-    :func:`independants`), sommées sur les seules entreprises formelles (même règle que ``rev_i_independants_taxe`` :
-    NIF ``s10q30``, RC ``s10q31`` ou patente ``s10q55`` > 0), attribuées au propriétaire 1 (rattachement au chef du
-    pays si configuré) ; 0 ailleurs. Non borné par la consommation (le bornage porte sur le revenu net)."""
+COLONNE_ACTIVITE_COMMERCIALE = "cov_i_activite_commerciale"
+"""Colonne facultative (0/1) : activité principale de commerce des non-salariés formels (taux « commerce » de la TCE et
+de la TEE ivoiriennes, #59, Q271 a)."""
+
+BRANCHE_COMMERCE = "Commerce de gros"
+"""Début du libellé de la modalité 6 de ``s10q17a`` (« Commerce de gros, détail et réparation de vehicules et
+d'autres moyens de locomotion ») ; hôtellerie-restauration (modalité 7) reste en « autres activités » (Q271 a)."""
+
+
+def est_commerce(branche):
+    """Branche ``s10q17a`` (libellé, ou code 6 si les étiquettes ne sont pas converties) = commerce."""
+    libelle = branche.astype("object").astype(str)
+    return libelle.str.startswith(BRANCHE_COMMERCE) | (pd.to_numeric(branche.astype("object"), errors="coerce") == 6)
+
+
+def _entreprises_formelles(config, dossier, demo):
+    """Entreprises de la section 10 : clé, ``numind`` du propriétaire 1 (rattaché), ``ca`` (0 hors formelles) et
+    ``commerce`` (branche ``s10q17a``)."""
     cle = ["grappe", "menage", "vague"]
     b = table(dossier, config.t(config.racine_s10),
-              cle + ["s10q15__0", "s10q46", "s10q48", "s10q50", "s10q55", "s10q58", "s10q59", "s10q30", "s10q31"])
+              cle + ["s10q15__0", "s10q17a", "s10q46", "s10q48", "s10q50", "s10q55", "s10q58", "s10q59", "s10q30",
+                     "s10q31"])
 
     def z(colonne):
         return b[colonne].astype("float64").fillna(0.0)
@@ -717,15 +730,44 @@ def chiffre_affaires_independants(config, dossier, demo):
     taxe = (b["s10q30"] == config.oui) | (b["s10q31"] == config.oui) | (z("s10q55") > 0)
     b = b.copy()
     b["ca"] = np.where(taxe, ((z("s10q46") + z("s10q48") + z("s10q50")) * nb_mois).clip(lower=0.0), 0.0)
+    b["formelle"] = taxe.astype(bool)
+    b["commerce"] = est_commerce(b["s10q17a"]).to_numpy()
     b["numind"] = b["s10q15__0"]
     lignes = b.dropna(subset=["numind"]).copy()
     lignes["numind"] = lignes["numind"].astype("int64")
     rattacher = _rattacheur(config, demo, "chiffre_affaires")
     if rattacher is not None:
         lignes = rattacher(lignes, ["ca"])
+    return lignes
+
+
+def chiffre_affaires_independants(config, dossier, demo):
+    """``cov_i_chiffre_affaires`` aligné sur ``demo`` (issue #59, Q254 b) : ventes du dernier mois (``s10q46`` +
+    ``s10q48`` + ``s10q50``) x mois d'activité (``s10q59`` ; 12 si manquant et entreprise active, comme
+    :func:`independants`), sommées sur les seules entreprises formelles (même règle que ``rev_i_independants_taxe`` :
+    NIF ``s10q30``, RC ``s10q31`` ou patente ``s10q55`` > 0), attribuées au propriétaire 1 (rattachement au chef du
+    pays si configuré) ; 0 ailleurs. Non borné par la consommation (le bornage porte sur le revenu net)."""
+    cle = ["grappe", "menage", "vague"]
+    lignes = _entreprises_formelles(config, dossier, demo)
     agg = lignes.groupby(cle + ["numind"])["ca"].sum().reset_index()
     jointure = demo[cle + ["numind"]].merge(agg, on=cle + ["numind"], how="left", validate="1:1")
     return jointure["ca"].fillna(0.0).to_numpy()
+
+
+def activite_commerciale_independants(config, dossier, demo):
+    """``cov_i_activite_commerciale`` (0/1) aligné sur ``demo`` (#59, Q271 a) : 1 si la personne possède une
+    entreprise formelle de la branche commerce (``s10q17a`` modalité 6, :data:`BRANCHE_COMMERCE`) et que ses
+    entreprises formelles de commerce font au moins la moitié de son chiffre d'affaires formel (activité principale ;
+    à chiffre d'affaires nul, la présence d'une entreprise de commerce suffit) ; 0 ailleurs."""
+    cle = ["grappe", "menage", "vague"]
+    lignes = _entreprises_formelles(config, dossier, demo)
+    lignes = lignes[lignes["formelle"]].copy()
+    lignes["ca_commerce"] = lignes["ca"].where(lignes["commerce"], 0.0)
+    agg = lignes.groupby(cle + ["numind"]).agg(
+        ca=("ca", "sum"), ca_commerce=("ca_commerce", "sum"), commerce=("commerce", "any")).reset_index()
+    agg["activite_commerciale"] = (agg["commerce"] & (2 * agg["ca_commerce"] >= agg["ca"])).astype("float64")
+    jointure = demo[cle + ["numind"]].merge(agg, on=cle + ["numind"], how="left", validate="1:1")
+    return jointure["activite_commerciale"].fillna(0.0).to_numpy()
 
 
 # --- Agricoles : cultures (s16), élevage (s17), pêche (s18) ------------------------------------------------------
@@ -1050,8 +1092,9 @@ def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires
     """Tableau individuel ``TaxeIneq_inc_harm`` (39 colonnes :data:`~.socle.COLONNES_INC`).
 
     ``sante=True`` ajoute les colonnes facultatives :data:`COLONNES_SANTE` (recours aux soins publics, Q221) ;
-    ``chiffre_affaires=True``, la colonne :data:`COLONNE_CHIFFRE_AFFAIRES`
-    (:func:`chiffre_affaires_independants`, #59).
+    ``chiffre_affaires=True``, les colonnes :data:`COLONNE_CHIFFRE_AFFAIRES`
+    (:func:`chiffre_affaires_independants`, #59) et :data:`COLONNE_ACTIVITE_COMMERCIALE`
+    (:func:`activite_commerciale_independants`, Q271 a).
     """
     dossier = verifier(config.enquete) if dossier is None else dossier
     demo = demographie(config, dossier)
@@ -1104,12 +1147,14 @@ def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires
         colonnes += COLONNES_SANTE
     if chiffre_affaires:
         out[COLONNE_CHIFFRE_AFFAIRES] = chiffre_affaires_independants(config, dossier, demo)
-        colonnes.append(COLONNE_CHIFFRE_AFFAIRES)
+        out[COLONNE_ACTIVITE_COMMERCIALE] = activite_commerciale_independants(config, dossier, demo)
+        colonnes += [COLONNE_CHIFFRE_AFFAIRES, COLONNE_ACTIVITE_COMMERCIALE]
     return out[colonnes]
 
 
 __all__ = [
     "CIV_2021",
+    "COLONNE_ACTIVITE_COMMERCIALE",
     "COLONNE_CHIFFRE_AFFAIRES",
     "CONFIGS",
     "JOURNAL_S15",
@@ -1118,6 +1163,7 @@ __all__ = [
     "ConfigPays",
     "ModaliteInconnue",
     "TablePeche",
+    "activite_commerciale_independants",
     "chiffre_affaires_independants",
     "coder",
     "construire",

@@ -411,6 +411,8 @@ def build_ceq_data(country, year=None, survey_year=None):
         categories=["non-cadre", "cadre"], ordered=True
     )
     person.cadre = person.cadre == "cadre"
+    if "activite_commerciale" in person.columns:  # 0/1 harmonisé -> booléen du pays (#59, Q271 a)
+        person["activite_commerciale"] = person["activite_commerciale"].fillna(0) > 0
 
     assert person.categorie_cgu.dtype == pd.CategoricalDtype(
         categories=["CGU comm/prod A", "CGU comm/prod B", "CGU service"], ordered=True

@@ -12,8 +12,10 @@ Pays (:data:`BRANCHEMENT_BY_COUNTRY`) :
 
 - Mali (openfisca-mali >= 3.3.0) : ``impot_synthetique``, assiette ``chiffre_affaires_annuel_ht``.
 - Côte d'Ivoire (openfisca-cote-d-ivoire >= 2.5.0) : ``impot_petits_contribuables`` (impôt synthétique, CGI art. 77,
-  jusqu'en 2020 ; TCE, TEE et IME depuis 2021), assiette ``chiffre_affaires`` (CA TTC annuel), entrées
-  ``adherent_cga`` et ``activite_commerciale`` laissées à leur défaut (faux). Pas de taux de marge (paramètre
+  jusqu'en 2020 ; TCE, TEE et IME depuis 2021), assiette ``chiffre_affaires`` (CA TTC annuel) ;
+  ``activite_commerciale`` lue dans ``cov_i_activite_commerciale`` (branche commerce de l'enquête, Q271 a ; taux
+  « commerce » de la TCE et de la TEE depuis 2021) ; ``adherent_cga`` laissé à faux partout (non observé : borne
+  haute). Pas de taux de marge (paramètre
   explicite ``None``, à décider, comme la question du taux malien) : sans chiffre d'affaires d'enquête, l'assiette
   vaut 0 et l'impôt aussi (avertissement au branchement). Le chiffre d'affaires existe dans l'ENV 2015
   (:func:`openfisca_ceq_afrique_ouest.data.env_2015.chiffre_affaires.ajouter_chiffre_affaires`) et dans les EHCVM
@@ -74,6 +76,9 @@ optional_person_variable_by_harmonized_variable_by_country = {
     },
     "cote_d_ivoire": {
         "cov_i_chiffre_affaires": "chiffre_affaires",
+        # 0/1 -> booléen (survey_scenario) ; Q271 a : branche commerce. ``adherent_cga`` n'est pas lu : faux partout
+        # (non observé ; borne haute de l'impôt, la réduction CGA n'étant jamais appliquée).
+        "cov_i_activite_commerciale": "activite_commerciale",
     },
 }
 

@@ -10,7 +10,9 @@ la fiche le dit (``colonnes_sante`` vide).
 
 Chiffre d'affaires (issue #59, Q254 b) : pour les EHCVM 2018 et 2021, la production ajoute par défaut la colonne
 facultative ``cov_i_chiffre_affaires`` (:func:`.revenus_2021.chiffre_affaires_independants`, section 10, entreprises
-formelles), assiette de l'impôt synthétique lue par ``income_loader`` ; ``--sans-chiffre-affaires`` l'omet.
+formelles), assiette de l'impôt synthétique lue par ``income_loader``, et ``cov_i_activite_commerciale`` (0/1,
+:func:`.revenus_2021.activite_commerciale_independants`, branche commerce ``s10q17a`` = 6, Q271 a) ;
+``--sans-chiffre-affaires`` les omet.
 
 Les builders (:mod:`.revenus_2021`, :mod:`.revenus_2018`, :mod:`.produits`) codent les modalités de l'EHCVM par leur
 rang dans une table explicite par pays et par millésime (``ConfigPays.codes``). Ce module les ramène aux catégories
@@ -184,7 +186,8 @@ def construire_revenus(module, config, sante: bool = True,
                        chiffre_affaires: bool = True) -> tuple[pd.DataFrame, list[str]]:
     """Tableau individuel du builder ; avec ``sante``, colonnes de recours aux soins si le millésime en a un builder
     (2021 : ``construire(..., sante=True)``). Rend aussi la liste des colonnes santé écrites (vide sinon). Avec
-    ``chiffre_affaires`` (2018 et 2021), colonne ``cov_i_chiffre_affaires`` (assiette de l'impôt synthétique, #59)."""
+    ``chiffre_affaires`` (2018 et 2021), colonnes ``cov_i_chiffre_affaires`` (assiette de l'impôt synthétique, #59)
+    et ``cov_i_activite_commerciale`` (Q271 a)."""
     colonnes_sante = list(getattr(module, "COLONNES_SANTE", [])) if sante else []
     options = {"sante": True} if colonnes_sante else {}
     if chiffre_affaires:
@@ -249,7 +252,7 @@ def main(argv=None):
     q.add_argument("--sans-sante", dest="sante", action="store_false",
                    help="omettre les colonnes de recours aux soins publics (EHCVM 2021, Q221)")
     q.add_argument("--sans-chiffre-affaires", dest="chiffre_affaires", action="store_false",
-                   help="omettre cov_i_chiffre_affaires (assiette de l'impôt synthétique, #59)")
+                   help="omettre cov_i_chiffre_affaires et cov_i_activite_commerciale (assiette de l'impôt synthétique, #59)")
     args = parser.parse_args(argv)
     fiche = produire(args.pays, args.millesime, args.sortie, args.provisoire, args.sante, args.chiffre_affaires)
     print(json.dumps({k: fiche[k] for k in ("enquete", "provisoire", "revenus_mis_a_zero", "colonnes_sante",

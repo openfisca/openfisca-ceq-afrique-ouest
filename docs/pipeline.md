@@ -123,12 +123,20 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   **Côte d'Ivoire** (openfisca-cote-d-ivoire >= 2.5.0) : `impot_petits_contribuables` (impôt synthétique, CGI
   art. 77, jusqu'en 2020 ; TCE, TEE et IME depuis 2021), assiette `chiffre_affaires` (CA TTC annuel). Aucun taux de
   marge fixé (`TAUX_MARGE_BY_COUNTRY["cote_d_ivoire"] = None`, décision attendue) : sans `cov_i_chiffre_affaires`,
-  l'impôt vaut 0 (avertissement au branchement). ENV 2015 : `data.env_2015.chiffre_affaires.depuis_afd` joint le CA
-  d'`actgenrevenu` (formels seulement) aux revenus harmonisés, à la lecture ; pas encore branché dans
-  `income_loader` (chemin AFD non configuré). `adherent_cga` et `activite_commerciale` restent à faux (taux
-  « autres activités » en 2021). Essai ENV 2015 (fichier TaxIneq + CA d'enquête, 29/12/2026) : législation 2014,
+  l'impôt vaut 0 (avertissement au branchement). ENV 2015 (Q272 b) : `income_loader` joint à la lecture le CA
+  d'`actgenrevenu` (formels seulement, `data.env_2015.chiffre_affaires.depuis_afd`) si `raw_data.ini` porte
+  `[env_2015] afd = <dossier AFD>` ; sinon avertissement et impôt nul ; le fichier `TaxeIneq_inc_harm_CIV` n'est
+  jamais réécrit. Branche commerce (Q271 a) : `cov_i_activite_commerciale` (0/1) -> `activite_commerciale` (taux
+  « commerce » de 2021 : TCE 2 % contre 2,5 %, TEE 4 % contre 5 %) ; EHCVM : `s10q17a` modalité 6 (« Commerce de gros,
+  détail et réparation de véhicules… »), la branche commerce devant faire au moins la moitié du CA formel de la
+  personne ; ENV 2015 : `f3b_codentreprise` de 50000 à 52999 (divisions 50 à 52, vente et réparation de véhicules,
+  commerce de gros et de détail), même périmètre que la modalité EHCVM ; hôtellerie-restauration hors commerce.
+  `adherent_cga` reste à faux partout (non observé : borne haute). Sans effet avant 2021 (l'impôt synthétique ne
+  distingue pas le commerce). Essai ENV 2015 (fichier TaxIneq + CA d'enquête, 29/12/2026) : législation 2014,
   18,8 Mds FCFA, 26 assujettis dans l'échantillon (16 465 pondérés) sur 330 formels (308 avec CA ; CA médian
-  1,2 M, sous le seuil de 5 M) ; législation 2021 (mêmes données, CA non vieilli), 28,1 Mds, 306 assujettis.
+  1,2 M, sous le seuil de 5 M) ; législation 2021 (mêmes données, CA non vieilli), 28,1 Mds, 306 assujettis ;
+  avec la branche commerce (204 formels sur 308), 26,7 Mds (-5,2 %). Dans la chaîne (`build_ceq_survey_scenario`,
+  CIV 2014, `[env_2015] afd` configuré, 29/12/2026) : `other_taxes` 18,76 Mds.
   EHCVM 2018 et 2021 (Côte d'Ivoire, Mali, Sénégal) : la production
   (`python -m openfisca_ceq_afrique_ouest.data.ehcvm produire`) écrit par défaut `cov_i_chiffre_affaires`
   (`revenus_2021.chiffre_affaires_independants` : ventes du dernier mois `s10q46` + `s10q48` + `s10q50` × mois
@@ -136,7 +144,8 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   `--sans-chiffre-affaires` l'omet). Essai CIV (CA d'enquête seul, sans simulation complète, 28/12/2026) : EHCVM 2018,
   821 formels dont 784 avec CA (médiane 1,37 M), législation 2018 : 75,9 Mds, 135 assujettis (87 519 pondérés) ;
   EHCVM 2021, 881 formels dont 847 avec CA (médiane 1,74 M), législation 2021 : 134,2 Mds, 846 assujettis
-  (518 149 pondérés). Écart fort avec l'ENV 2015 (18,8 Mds) : impôt dû, non vieilli, valeurs extrêmes non
+  (518 149 pondérés) ; avec la branche commerce (440 formels sur 847), 126,0 Mds (-6,1 % ; EHCVM 2018 sous
+  législation 2021 : 119,8 -> 111,3 Mds, -7,1 %). Écart fort avec l'ENV 2015 (18,8 Mds) : impôt dû, non vieilli, valeurs extrêmes non
   examinées ; au Mali, cette colonne remplace le repli par le taux de marge quand elle est présente.
 
 ## Simulations croisées
