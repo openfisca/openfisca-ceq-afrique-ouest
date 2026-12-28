@@ -18,11 +18,17 @@ avec le système de référence de la variante (législation, cadre CEQ, convent
 Après le revenu disponible, TVA et droits de douane sont IMPUTÉS (marches marquées) : part du revenu disponible
 des ménages semblables de l'enquête (voir :func:`impute`), comme en Tunisie. Le revenu disponible calculé ici
 est celui du cadre CEQ (``disposable_income``) pour un ménage sans autre revenu.
+
+Détail par produit (LAB-07) : chaque marche imputée se déplie en divisions COICOP (:data:`DIVISIONS`). La taxe
+d'un poste se lit sur les variables par poste du générateur d'openfisca-ceq (:data:`POSTE_TAXES`) ; chaque
+division est imputée avec les mêmes voisins que la marche (même rapport des sommes pondérées), donc la somme des
+divisions imputées est la marche imputée (linéarité). Sans variables par poste, marches non dépliables.
 """
 
 from __future__ import annotations
 
 import importlib
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -34,6 +40,47 @@ STATUSES = ("celibataire", "veuf_divorce")
 #: Niveaux d'élargissement de la cellule : critères gardés (le dernier : tous les ménages).
 LEVELS = (("adults", "children", "male"), ("adults", "children"), ("adults", "children_group"),
           ("children_group",), ())
+
+#: Marches imputées : clé de la marche -> variable agrégée du cadre CEQ. Une marche « accises » (``excise_taxes``,
+#: openfisca-ceq#125 et openfisca-ceq-afrique-ouest#65) s'ajoutera ici, avec son libellé et sa taxe par poste.
+IMPUTED = {"vat": "value_added_tax", "customs": "customs_duties"}
+
+#: Taxe d'un poste COICOP (``slug`` : code du poste, comme dans ``poste_<slug>``), à partir des variables par poste
+#: d'openfisca-ceq (``tools/indirect_taxation/variables_generator.py``) :
+#:
+#: - TVA = ``poste`` (TTC) − ``depenses_ht_poste`` (hors TVA) : ``depenses_ht = TTC / (1 + taux)`` (taux nul pour
+#:   un produit exonéré) ; ``tva`` somme, par taux non nul, ``taux × Σ depenses_ht`` des postes du taux ;
+#: - droits de douane = ``depenses_ht_poste`` − ``depenses_ht_hd_poste`` (hors TVA et hors douane) :
+#:   ``depenses_ht = depenses_ht_hd × (1 + part importée × tarif)``, soit ``depenses_ht_hd_sd × tarif`` ;
+#:   ``droits_douane`` somme, par tarif non nul, ``tarif × Σ depenses_ht_hd_sd`` des postes du tarif.
+POSTE_TAXES = {
+    "vat": lambda value, slug: value(f"poste_{slug}") - value(f"depenses_ht_poste_{slug}"),
+    "customs": lambda value, slug: value(f"depenses_ht_poste_{slug}") - value(f"depenses_ht_hd_poste_{slug}"),
+}
+POSTE_PREFIX = "depenses_ht_poste_"
+
+#: Divisions de la COICOP 1999 (premier chiffre du code du poste) : clé -> (libellé fr, libellé en). Douze, plus
+#: « 00 » (poste au code sans division connue), regroupées par marche.
+DIVISIONS = {
+    "01": ("alimentation et boissons non alcoolisées", "food and non-alcoholic beverages"),
+    "02": ("boissons alcoolisées et tabac", "alcoholic beverages and tobacco"),
+    "03": ("habillement et chaussures", "clothing and footwear"),
+    "04": ("logement, eau, électricité, gaz et combustibles", "housing, water, electricity, gas and fuels"),
+    "05": ("meubles, équipement et entretien du ménage", "furnishings, household equipment and maintenance"),
+    "06": ("santé", "health"),
+    "07": ("transports", "transport"),
+    "08": ("communications", "communication"),
+    "09": ("loisirs et culture", "recreation and culture"),
+    "10": ("enseignement", "education"),
+    "11": ("restaurants et hôtels", "restaurants and hotels"),
+    "12": ("biens et services divers", "miscellaneous goods and services"),
+    "00": ("autres postes", "other items"),
+}
+
+#: Écart toléré entre la somme des divisions et la marche agrégée, par ménage (FCFA/an) : relatif et absolu. Les
+#: variables d'OpenFisca sont en float32 (7 chiffres) : la différence TTC − HT d'un poste perd ~1e-7 de la dépense,
+#: soit ~1e-6 de la TVA ; un poste oublié ou une formule divergente dépassent de loin 1e-4.
+DETAIL_RTOL, DETAIL_ATOL = 1e-4, 1.0
 
 
 @dataclass(frozen=True)
@@ -86,6 +133,9 @@ TEXTS = {
         "typical.step.disposable": "Revenu disponible",
         "typical.step.vat": "− TVA",
         "typical.step.customs": "− Droits de douane",
+        **{f"typical.step.{tax}_{division}": f"{prefix}{fr}"
+           for tax, prefix in (("vat", "− TVA : "), ("customs", "− Douane : "))
+           for division, (fr, _) in DIVISIONS.items()},
         "typical.step.consumable": "Revenu consommable",
         "typical.imputed.0": ("Ménages semblables de l'enquête : même nombre d'adultes et d'enfants, même sexe de la "
                               "personne de référence, les 100 plus proches en revenu disponible ; part de leur revenu "
@@ -128,6 +178,9 @@ TEXTS = {
         "typical.step.disposable": "Disposable income",
         "typical.step.vat": "− VAT",
         "typical.step.customs": "− Customs duties",
+        **{f"typical.step.{tax}_{division}": f"{prefix}{en}"
+           for tax, prefix in (("vat", "− VAT: "), ("customs", "− Customs: "))
+           for division, (_, en) in DIVISIONS.items()},
         "typical.step.consumable": "Consumable income",
         "typical.imputed.0": ("Similar survey households: same number of adults and children, same sex of the reference "
                               "person, the 100 closest in disposable income; share of their disposable income."),
@@ -230,31 +283,79 @@ def cell(table: dict, adults: int, children: int, male: bool, k: int = K_NEIGHBO
     raise AssertionError("inaccessible")
 
 
+def division(slug: str) -> str:
+    """Division COICOP (clé de :data:`DIVISIONS`) d'un poste, d'après le premier nombre de son code (``1_1_1_item_2``
+    -> ``01``) ; ``00`` si le code ne commence pas par une division connue."""
+    head = slug.split("_", 1)[0]
+    key = f"{int(head):02d}" if head.isdigit() else "00"
+    return key if key in DIVISIONS else "00"
+
+
+def detail_keys(columns, tax: str) -> list[str]:
+    """Colonnes de détail d'une marche (``<marche>_<division>``) parmi ``columns``, dans l'ordre des divisions."""
+    return [f"{tax}_{d}" for d in DIVISIONS if f"{tax}_{d}" in columns]
+
+
 def impute(table: dict, adults: int, children: int, male: bool, disposable, k: int = K_NEIGHBOURS) -> dict:
     """Parts de la TVA et des droits de douane dans le revenu disponible des ``k`` ménages de la cellule les plus
     proches de chaque revenu disponible de ``disposable`` (en logarithme, revenus ramenés à 1 au moins),
     pondérées (rapport des sommes pondérées). Rend ``vat``, ``customs`` (parts, tableaux alignés sur
-    ``disposable``) et ``level`` (niveau de la cellule)."""
+    ``disposable``), les parts de chaque colonne de détail de la table (``vat_01``, ``customs_07``… : mêmes
+    voisins, même formule, donc leur somme est la part de la marche) et ``level`` (niveau de la cellule)."""
     mask, level = cell(table, adults, children, male, k)
     log_income = np.log(np.maximum(table["disposable"][mask], 1.0))
     weight, income = table["weight"][mask], table["disposable"][mask]
-    vat, customs = table["vat"][mask], table["customs"][mask]
+    keys = [key for tax in IMPUTED if tax in table for key in (tax, *detail_keys(table, tax))]
+    amounts = np.stack([table[key][mask] for key in keys]) if keys else np.zeros((0, int(mask.sum())))
     targets = np.log(np.maximum(np.atleast_1d(np.asarray(disposable, dtype=float)), 1.0))
     n = min(k, int(mask.sum()))
-    out = {"vat": np.zeros(len(targets)), "customs": np.zeros(len(targets)), "level": level}
+    out = {key: np.zeros(len(targets)) for key in keys}
+    out["level"] = level
     for i, target in enumerate(targets):
         nearest = np.argsort(np.abs(log_income - target), kind="stable")[:n]
         base = float((weight[nearest] * income[nearest]).sum())
         if base > 0:
-            out["vat"][i] = float((weight[nearest] * vat[nearest]).sum()) / base
-            out["customs"][i] = float((weight[nearest] * customs[nearest]).sum()) / base
+            sums = amounts[:, nearest] @ weight[nearest]
+            for key, total in zip(keys, sums):
+                out[key][i] = float(total) / base
     return out
+
+
+def detail_columns(variables, value, aggregates: dict) -> dict:
+    """Colonnes de détail par division COICOP (``<marche>_<division>``) des marches de :data:`IMPUTED` dont les
+    variables par poste existent (``variables`` : noms des variables du système ; ``value(nom)`` : montants par
+    ménage). Une marche dont la somme des divisions s'écarte de ``aggregates[marche]`` (montant agrégé par ménage)
+    au-delà de :data:`DETAIL_RTOL` / :data:`DETAIL_ATOL` est laissée sans détail, avec un avertissement."""
+    slugs = sorted(name[len(POSTE_PREFIX):] for name in variables if name.startswith(POSTE_PREFIX))
+    columns = {}
+    for tax, aggregate in aggregates.items():
+        if tax not in POSTE_TAXES or not slugs:
+            continue
+        needed = {name for slug in slugs
+                  for name in (f"poste_{slug}", f"{POSTE_PREFIX}{slug}", f"depenses_ht_hd_poste_{slug}")}
+        if not needed <= set(variables):
+            warnings.warn(f"Cas types : variables par poste incomplètes, marche {tax!r} sans détail.", stacklevel=2)
+            continue
+        groups = {}
+        for slug in slugs:
+            key = f"{tax}_{division(slug)}"
+            groups[key] = groups.get(key, 0.0) + np.asarray(POSTE_TAXES[tax](value, slug), dtype=float)
+        total = sum(groups.values())
+        aggregate = np.asarray(aggregate, dtype=float)
+        if not np.allclose(total, aggregate, rtol=DETAIL_RTOL, atol=DETAIL_ATOL):
+            gap = float(np.max(np.abs(total - aggregate)))
+            warnings.warn(f"Cas types : somme des divisions de {tax!r} différente de la marche (écart maximal "
+                          f"{gap:.6g} par ménage), marche sans détail.", stacklevel=2)
+            continue
+        columns.update({key: np.asarray(groups[key]) for key in detail_keys(groups, tax)})
+    return columns
 
 
 def survey_table(simulation, period) -> dict:
     """Table des ménages de l'enquête pour l'imputation : poids, composition (enfants : rôle d'enfant du chef ou
     du conjoint ; adultes : les autres membres), sexe de la personne de référence, revenu disponible, TVA et
-    droits de douane (cadre CEQ)."""
+    droits de douane (cadre CEQ), et leur détail par division COICOP (:func:`detail_columns`) quand le système porte
+    les variables par poste."""
     households = simulation.populations["household"]
     entity = households.entity
     persons = households.nb_persons()
@@ -265,15 +366,17 @@ def survey_table(simulation, period) -> dict:
     def value(variable):
         return np.asarray(simulation.calculate(variable, period), dtype=float)
 
-    return {
+    table = {
         "weight": value("household_weight"),
         "adults": np.asarray(persons - children, dtype=int),
         "children": np.asarray(children, dtype=int),
         "male": np.asarray(male, dtype=bool),
         "disposable": value("disposable_income"),
-        "vat": value("value_added_tax"),
-        "customs": value("customs_duties"),
+        **{tax: value(variable) for tax, variable in IMPUTED.items()},
     }
+    table.update(detail_columns(simulation.tax_benefit_system.variables, value,
+                                {tax: table[tax] for tax in IMPUTED}))
+    return table
 
 
 # --- cascade -------------------------------------------------------------------------------------------------

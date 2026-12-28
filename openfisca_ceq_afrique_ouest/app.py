@@ -814,9 +814,14 @@ class TaxeIneqCountry(Country):
                       step("income_tax", -a["income_tax"][i]),
                       step("disposable", 0.0, "total")]
             if shares:
-                steps += [step("vat", -shares["vat"][i] * disposable, imputed=imputed),
-                          step("customs", -shares["customs"][i] * disposable, imputed=imputed),
-                          step("consumable", 0.0, "total")]
+                for tax in typical.IMPUTED:
+                    # Détail par division COICOP (LAB-07) : mêmes voisins, divisions nulles omises ; la marche
+                    # vaut la somme de ses divisions (égale à sa part imputée, par linéarité, à l'arrondi près).
+                    parts = tuple(step(key, -shares[key][i] * disposable, imputed=imputed)
+                                  for key in typical.detail_keys(shares, tax) if shares[key][i] != 0)
+                    amount = sum(s.amount for s in parts) if parts else -shares[tax][i] * disposable
+                    steps.append(step(tax, amount, imputed=imputed, components=parts))
+                steps.append(step("consumable", 0.0, "total"))
             cascades.append(steps)
         return cascades
 
