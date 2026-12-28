@@ -120,6 +120,15 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   les assujettis sont traités en commerçants (grille par CA ou tarif des revendeurs ; le tarif des artisans par
   nombre d'ouvriers n'est pas appliqué) ; impôt dû, pas impôt payé (ni sous-déclaration ni non-recouvrement).
   Recette simulée Mali 2011 : 3,87 Mds FCFA (233 assujettis dans l'échantillon, 80 316 pondérés ; 28/12/2026).
+  **Côte d'Ivoire** (openfisca-cote-d-ivoire >= 2.5.0) : `impot_petits_contribuables` (impôt synthétique, CGI
+  art. 77, jusqu'en 2020 ; TCE, TEE et IME depuis 2021), assiette `chiffre_affaires` (CA TTC annuel). Aucun taux de
+  marge fixé (`TAUX_MARGE_BY_COUNTRY["cote_d_ivoire"] = None`, décision attendue) : sans `cov_i_chiffre_affaires`,
+  l'impôt vaut 0 (avertissement au branchement). ENV 2015 : `data.env_2015.chiffre_affaires.depuis_afd` joint le CA
+  d'`actgenrevenu` (formels seulement) aux revenus harmonisés, à la lecture ; pas encore branché dans
+  `income_loader` (chemin AFD non configuré). `adherent_cga` et `activite_commerciale` restent à faux (taux
+  « autres activités » en 2021). Essai ENV 2015 (fichier TaxIneq + CA d'enquête, 29/12/2026) : législation 2014,
+  18,8 Mds FCFA, 26 assujettis dans l'échantillon (16 465 pondérés) sur 330 formels (308 avec CA ; CA médian
+  1,2 M, sous le seuil de 5 M) ; législation 2021 (mêmes données, CA non vieilli), 28,1 Mds, 306 assujettis.
 
 ## Simulations croisées
 

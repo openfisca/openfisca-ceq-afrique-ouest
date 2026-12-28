@@ -6,6 +6,7 @@ import pytest
 from openfisca_ceq_afrique_ouest.impot_synthetique import (
     TAUX_MARGE_BY_COUNTRY,
     chiffre_affaires_depuis_revenu,
+    optional_variables,
 )
 from openfisca_ceq_afrique_ouest.tests.conftest import missing_package
 
@@ -30,9 +31,12 @@ def simuler(tbs, year, personnes):
     from openfisca_core.simulations import SimulationBuilder
 
     noms = list(personnes)
+    menage = next(entity for entity in tbs.entities if not entity.is_person)
+    roles = {role.plural or role.key for role in menage.roles}
+    reference = "personnes_de_reference" if "personnes_de_reference" in roles else "personne_de_reference"
     situation = {
         "persons": personnes,
-        "households": {"m": {"personne_de_reference": [noms[0]], "autres_membres": noms[1:]}},
+        "households": {"m": {reference: [noms[0]], "autres_membres": noms[1:]}},
     }
     return SimulationBuilder().build_from_entities(tbs, situation)
 
@@ -71,9 +75,61 @@ def test_mali_chiffre_affaires_d_enquete_prime(mali):
     assert sim.calculate("impot_synthetique", year) == pytest.approx([600_000, 0])
 
 
-def test_cote_d_ivoire_inchange():
+@pytest.fixture(scope="module")
+def cote_d_ivoire():
     tbs = tax_benefit_system("cote_d_ivoire")
-    if "impot_synthetique" in tbs.variables:
-        pytest.skip("barème ivoirien présent : branchement à écrire (taux de marge CIV)")
-    assert "chiffre_affaires_annuel_ht" not in tbs.variables
-    assert tbs.variables["other_taxes"].formulas == {} or not tbs.variables["other_taxes"].formulas
+    if "impot_petits_contribuables" not in tbs.variables:
+        pytest.skip("openfisca-cote-d-ivoire < 2.5.0 : pas d'impôt des petits contribuables")
+    return tbs
+
+
+def test_cote_d_ivoire_sans_taux_de_marge():
+    """Paramètre explicite non fixé (décision attendue) : pas de repli par le revenu."""
+    assert "cote_d_ivoire" in TAUX_MARGE_BY_COUNTRY and TAUX_MARGE_BY_COUNTRY["cote_d_ivoire"] is None
+    assert optional_variables("cote_d_ivoire") == {"cov_i_chiffre_affaires": "chiffre_affaires"}
+    assert optional_variables("senegal") == {}
+
+
+def test_cote_d_ivoire_2014_chiffre_affaires_d_enquete(cote_d_ivoire):
+    """2014 : impôt synthétique (CGI art. 77) sur le CA d'enquête ; sans CA, revenu formel seul -> 0 (pas de repli)."""
+    year = "2014"
+    sim = simuler(cote_d_ivoire, year, {
+        "a": {"revenu_non_salarie": {year: 3_000_000}, "chiffre_affaires": {year: 8_500_000}},
+        "b": {"revenu_non_salarie": {year: 3_000_000}},
+        "c": {"chiffre_affaires": {year: 60_000_000}},  # régime réel
+    })
+    impot = sim.calculate("impot_petits_contribuables", year)
+    assert impot == pytest.approx([368_550, 0, 0])  # 737 100 x 0,5 (test du paquet pays)
+    assert sim.calculate("other_taxes", year) == pytest.approx([368_550])
+    assert sim.calculate("direct_taxes", year) == pytest.approx(
+        sim.calculate("personal_income_tax", year) + 368_550)
+
+
+def test_cote_d_ivoire_2021_regime_entreprenant(cote_d_ivoire):
+    """2021 : TCE (CA <= 5 M) et TEE ; activité non commerciale par défaut (taux « autres activités »)."""
+    year = "2021"
+    sim = simuler(cote_d_ivoire, year, {
+        "a": {"chiffre_affaires": {year: 4_000_000}},
+        "b": {"chiffre_affaires": {year: 20_000_000}},
+    })
+    assert sim.calculate("impot_petits_contribuables", year) == pytest.approx([100_000, 1_000_000])
+    assert sim.calculate("other_taxes", year) == pytest.approx([1_100_000])
+
+
+def test_env_2015_chiffre_affaires_formels():
+    import pandas as pd
+
+    from openfisca_ceq_afrique_ouest.data.env_2015.chiffre_affaires import (
+        ajouter_chiffre_affaires,
+        chiffre_affaires_par_personne,
+        couverture,
+    )
+
+    activites = pd.DataFrame({"hhid": [1001.0, 1001.0, 2003.0], "pid": [1.0, 2.0, 1.0],
+                              "chiffre_affaire": [8_500_000.0, None, 4_000_000.0]})
+    revenus = pd.DataFrame({"pers_id": ["100101", "100102", "200301", "200302"],
+                            "rev_i_independants_taxe": [3e6, 1e6, 0.0, None]})
+    sortie = ajouter_chiffre_affaires(revenus, chiffre_affaires_par_personne(activites))
+    # 200301 : CA d'un indépendant non formel -> 0 ; 200302 absent d'actgenrevenu -> 0
+    assert sortie.cov_i_chiffre_affaires.tolist() == [8_500_000.0, 0.0, 0.0, 0.0]
+    assert couverture(sortie) == {"formels": 2, "avec_chiffre_affaires": 1, "sans_chiffre_affaires": 1}
