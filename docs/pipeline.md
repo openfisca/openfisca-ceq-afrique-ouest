@@ -90,6 +90,20 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
 - **Revenu agricole : brut = net au Mali et en Côte d'Ivoire** (décision Q219 a de l'auteur, 27/12/2026,
   issue #60, suite de #3). Aucun impôt agricole n'est modélisé dans openfisca-mali ni openfisca-cote-d-ivoire ;
   `rev_i_agricoles` alimente `revenu_agricole` tel quel, sans inversion net → brut.
+- **Santé : coût unitaire × recours aux soins de l'enquête, comme l'éducation** (décision Q221 de l'auteur,
+  27/12/2026, issue #62, suite de #3). `health_out_patient` = somme sur le ménage de `sante_consultations_publiques`
+  × coût unitaire ambulatoire ; `health_in_patient` = somme de `sante_hospitalisations_publiques` × coût unitaire
+  hospitalier (`ceq_framework.add_health_unit_cost`). Coûts dans
+  `assets/unit_cost_of_health_public_service_by_country.csv` : dépense publique intérieure 2021 en soins curatifs
+  ambulatoires (HC.1.3) et hospitaliers (HC.1.1) de la base GHED de l'OMS (comptes de la santé des ministères),
+  divisée par les recours pondérés de l'EHCVM 2021. Recours (`revenus_2021.recours_soins`, colonnes facultatives
+  `cov_i_sante_*`, `construire(..., sante=True)`) : consultation publique des 30 derniers jours (`s03q05`, `s03q07`)
+  × 12 (`CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS` ; décision Q249 a, 28/12 : pratique courante pour un rappel de
+  30 jours) ;
+  hospitalisations des 12 derniers mois (`s03q20`) si le lieu de la dernière (`s03q23`) est public. La production
+  (`python -m openfisca_ceq_afrique_ouest.data.ehcvm produire`) écrit ces colonnes par défaut pour les EHCVM 2021
+  (`--sans-sante` pour les omettre ; la fiche les nomme dans `colonnes_sante`). Ni l'ESPS 2011,
+  ni l'EMOP 2011, ni l'ENV 2015 harmonisées n'ont de variable de recours : la santé y vaut 0.
 
 ## Simulations croisées
 

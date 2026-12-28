@@ -89,6 +89,14 @@ other_model_by_harmonized_person_variable = {
     "cov_m_urbain_rural": "urbain",
 }
 
+#: Recours aux soins publics (décision Q221, issue #62) : colonnes FACULTATIVES, produites par le builder EHCVM 2021
+#: (``revenus_2021.recours_soins``) et absentes des fichiers TaxIneq historiques (ESPS 2011, EMOP 2011, ENV 2015).
+#: Lues seulement si présentes ; sinon la santé vaut 0.
+optional_person_variable_by_harmonized_variable = {
+    "cov_i_sante_consult_publiques": "sante_consultations_publiques",  # 32 caractères au plus (Stata)
+    "cov_i_sante_hospit_publiques": "sante_hospitalisations_publiques",
+}
+
 # label define cov_i_statut_matrimonial 1 "Marie" 2 "Celibataire" 3 "Veuf, Divorce" 4 "Non concerne"
 # label values cov_i_statut_matrimonial cov_i_statut_matrimonial
 # label define cov_i_sexe 1 "femme" 2 "homme"
