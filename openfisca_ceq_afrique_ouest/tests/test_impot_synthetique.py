@@ -116,6 +116,20 @@ def test_cote_d_ivoire_2021_regime_entreprenant(cote_d_ivoire):
     assert sim.calculate("other_taxes", year) == pytest.approx([1_100_000])
 
 
+def test_cote_d_ivoire_homonyme_impot_synthetique(cote_d_ivoire):
+    """openfisca-cote-d-ivoire >= 2.5.0 porte aussi une variable ``impot_synthetique`` (composante d'avant 2021) :
+    le branchement par pays somme ``impot_petits_contribuables`` (toutes composantes), jamais l'homonyme malien."""
+    from openfisca_ceq_afrique_ouest.impot_synthetique import BRANCHEMENT_BY_COUNTRY
+
+    assert "impot_synthetique" in cote_d_ivoire.variables
+    assert BRANCHEMENT_BY_COUNTRY["cote_d_ivoire"]["impot"] == "impot_petits_contribuables"
+    assert "impot_petits_contribuables" in cote_d_ivoire.variables["other_taxes"].label
+    year = "2021"
+    sim = simuler(cote_d_ivoire, year, {"a": {"chiffre_affaires": {year: 4_000_000}}})
+    assert sim.calculate("impot_synthetique", year) == pytest.approx([0])  # supprimé en 2021
+    assert sim.calculate("other_taxes", year) == pytest.approx([100_000])
+
+
 def test_env_2015_chiffre_affaires_formels():
     import pandas as pd
 

@@ -694,6 +694,40 @@ def independants(config, dossier, demo, journal=None):
             non_apparies)
 
 
+COLONNE_CHIFFRE_AFFAIRES = "cov_i_chiffre_affaires"
+"""Colonne facultative : chiffre d'affaires annuel des non-salariés formels (assiette de l'impôt synthétique, #59)."""
+
+
+def chiffre_affaires_independants(config, dossier, demo):
+    """``cov_i_chiffre_affaires`` aligné sur ``demo`` (issue #59, Q254 b) : ventes du dernier mois (``s10q46`` +
+    ``s10q48`` + ``s10q50``) x mois d'activité (``s10q59`` ; 12 si manquant et entreprise active, comme
+    :func:`independants`), sommées sur les seules entreprises formelles (même règle que ``rev_i_independants_taxe`` :
+    NIF ``s10q30``, RC ``s10q31`` ou patente ``s10q55`` > 0), attribuées au propriétaire 1 (rattachement au chef du
+    pays si configuré) ; 0 ailleurs. Non borné par la consommation (le bornage porte sur le revenu net)."""
+    cle = ["grappe", "menage", "vague"]
+    b = table(dossier, config.t(config.racine_s10),
+              cle + ["s10q15__0", "s10q46", "s10q48", "s10q50", "s10q55", "s10q58", "s10q59", "s10q30", "s10q31"])
+
+    def z(colonne):
+        return b[colonne].astype("float64").fillna(0.0)
+
+    actif = b["s10q58"] == config.oui
+    nb_mois = b["s10q59"].astype("float64")
+    nb_mois = nb_mois.where(nb_mois.notna(), np.where(actif, 12.0, 0.0))
+    taxe = (b["s10q30"] == config.oui) | (b["s10q31"] == config.oui) | (z("s10q55") > 0)
+    b = b.copy()
+    b["ca"] = np.where(taxe, ((z("s10q46") + z("s10q48") + z("s10q50")) * nb_mois).clip(lower=0.0), 0.0)
+    b["numind"] = b["s10q15__0"]
+    lignes = b.dropna(subset=["numind"]).copy()
+    lignes["numind"] = lignes["numind"].astype("int64")
+    rattacher = _rattacheur(config, demo, "chiffre_affaires")
+    if rattacher is not None:
+        lignes = rattacher(lignes, ["ca"])
+    agg = lignes.groupby(cle + ["numind"])["ca"].sum().reset_index()
+    jointure = demo[cle + ["numind"]].merge(agg, on=cle + ["numind"], how="left", validate="1:1")
+    return jointure["ca"].fillna(0.0).to_numpy()
+
+
 # --- Agricoles : cultures (s16), élevage (s17), pêche (s18) ------------------------------------------------------
 
 def cultures(config, dossier, demo, borne=None):
@@ -1012,10 +1046,12 @@ def recours_soins_individus(config, dossier, demo):
 
 # --- Assemblage ---------------------------------------------------------------------------------------------------
 
-def construire(config, dossier=None, journal=None, sante=False):
+def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires=False):
     """Tableau individuel ``TaxeIneq_inc_harm`` (39 colonnes :data:`~.socle.COLONNES_INC`).
 
-    ``sante=True`` ajoute les colonnes facultatives :data:`COLONNES_SANTE` (recours aux soins publics, Q221).
+    ``sante=True`` ajoute les colonnes facultatives :data:`COLONNES_SANTE` (recours aux soins publics, Q221) ;
+    ``chiffre_affaires=True``, la colonne :data:`COLONNE_CHIFFRE_AFFAIRES`
+    (:func:`chiffre_affaires_independants`, #59).
     """
     dossier = verifier(config.enquete) if dossier is None else dossier
     demo = demographie(config, dossier)
@@ -1062,14 +1098,19 @@ def construire(config, dossier=None, journal=None, sante=False):
     out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
     out["rev_i_agricoles"] = agricoles(config, dossier, demo, journal)[0]
     out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
+    colonnes = list(COLONNES_INC)
     if sante:
         out[COLONNES_SANTE] = recours_soins_individus(config, dossier, demo)
-        return out[COLONNES_INC + COLONNES_SANTE]
-    return out[COLONNES_INC]
+        colonnes += COLONNES_SANTE
+    if chiffre_affaires:
+        out[COLONNE_CHIFFRE_AFFAIRES] = chiffre_affaires_independants(config, dossier, demo)
+        colonnes.append(COLONNE_CHIFFRE_AFFAIRES)
+    return out[colonnes]
 
 
 __all__ = [
     "CIV_2021",
+    "COLONNE_CHIFFRE_AFFAIRES",
     "CONFIGS",
     "JOURNAL_S15",
     "MLI_2021",
@@ -1077,6 +1118,7 @@ __all__ = [
     "ConfigPays",
     "ModaliteInconnue",
     "TablePeche",
+    "chiffre_affaires_independants",
     "coder",
     "construire",
     "repertoire_collection",

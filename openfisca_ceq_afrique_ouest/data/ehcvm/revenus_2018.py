@@ -31,8 +31,10 @@ import pandas as pd
 
 from .revenus_2021 import (
     CIV_2021,
+    COLONNE_CHIFFRE_AFFAIRES,
     autoconsommation,
     baremes_transferts_publics,
+    chiffre_affaires_independants,
     consommation,
     demographie,
     imputer_transferts_publics,
@@ -196,9 +198,10 @@ def transferts_publics(config, dossier, demo):
                                       baremes_transferts_publics(config), demo)
 
 
-def construire(config, dossier=None, journal=None):
+def construire(config, dossier=None, journal=None, chiffre_affaires=False):
     """Tableau individuel ``TaxeIneq_inc_harm`` 2018 (39 colonnes :data:`~.socle.COLONNES_INC`), même structure
-    que :func:`revenus_2021.construire`."""
+    que :func:`revenus_2021.construire` ; ``chiffre_affaires=True`` ajoute ``cov_i_chiffre_affaires``
+    (:func:`revenus_2021.chiffre_affaires_independants`, même section 10, #59)."""
     dossier = verifier(config.enquete) if dossier is None else dossier
     demo = demographie(config, dossier)
     cov_m_conso, cov_i_conso = consommation(config, dossier, demo)
@@ -242,6 +245,9 @@ def construire(config, dossier=None, journal=None):
     out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
     out["rev_i_agricoles"] = agricoles(config, dossier, demo, journal)[0]
     out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
+    if chiffre_affaires:
+        out[COLONNE_CHIFFRE_AFFAIRES] = chiffre_affaires_independants(config, dossier, demo)
+        return out[COLONNES_INC + [COLONNE_CHIFFRE_AFFAIRES]]
     return out[COLONNES_INC]
 
 

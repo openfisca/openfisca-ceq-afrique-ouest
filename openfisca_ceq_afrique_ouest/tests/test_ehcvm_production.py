@@ -3,6 +3,7 @@
 Synthétique sauf le dernier test (sauté sans la collection EHCVM Côte d'Ivoire 2021).
 """
 
+import dataclasses
 import json
 
 import numpy as np
@@ -81,10 +82,13 @@ def test_sante_par_defaut_en_2021_et_sans_sante():
             return pd.DataFrame({"x": [1.0]})
 
     b21 = Builder(avec_sante=True)
-    assert prod.construire_revenus(b21, None)[1] == r21.COLONNES_SANTE and b21.appels == [{"sante": True}]
-    assert prod.construire_revenus(b21, None, sante=False)[1] == [] and b21.appels[-1] == {}
+    assert prod.construire_revenus(b21, None)[1] == r21.COLONNES_SANTE
+    assert b21.appels == [{"sante": True, "chiffre_affaires": True}]
+    assert prod.construire_revenus(b21, None, sante=False)[1] == [] and b21.appels[-1] == {"chiffre_affaires": True}
+    assert prod.construire_revenus(b21, None, sante=False, chiffre_affaires=False)[1] == []
+    assert b21.appels[-1] == {}
     b18 = Builder(avec_sante=False)  # pas de builder de recours en 2018
-    assert prod.construire_revenus(b18, None)[1] == [] and b18.appels == [{}]
+    assert prod.construire_revenus(b18, None)[1] == [] and b18.appels == [{"chiffre_affaires": True}]
     assert not hasattr(r18, "COLONNES_SANTE")
 
 
@@ -95,7 +99,8 @@ def test_ligne_de_commande_sante(monkeypatch):
     base = ["produire", "--pays", "sen", "--millesime", "2021", "--sortie", "/nulle/part", "--provisoire"]
     prod.main(base)
     prod.main([*base, "--sans-sante"])
-    assert [a[-1] for a in recus] == [True, False]
+    prod.main([*base, "--sans-chiffre-affaires"])
+    assert [a[-2:] for a in recus] == [(True, True), (False, True), (True, False)]
 
 
 def test_colonne_etiquetee_entierement_manquante_garde_ses_categories(tmp_path):
@@ -121,3 +126,23 @@ def test_produire_civ_2021_provisoire(tmp_path):
     assert inc["cov_i_lien_cm"].dtype.categories.tolist()[0] == "Chef du menage"
     assert (inc["cov_i_lien_cm"] == "Chef du menage").sum() == inc["hh_id"].nunique()
     assert inc["cov_i_cadre"].isna().all() and len(inc["cov_i_cadre"].cat.categories) == 2
+
+
+def test_chiffre_affaires_independants_formels(monkeypatch):
+    """#59 : ventes du mois x mois d'activité, entreprises formelles seules (NIF, RC ou patente), sommées par
+    propriétaire ; 12 mois si s10q59 manque et l'entreprise est active ; 0 pour les informels et les absents."""
+    oui, non = r21.CIV_2021.oui, "Non"
+    s10 = pd.DataFrame({
+        "grappe": [1, 1, 1, 1], "menage": [1, 1, 1, 1], "vague": [1, 1, 1, 1],
+        "s10q15__0": [1.0, 1.0, 2.0, None],
+        "s10q46": [100.0, 50.0, 1000.0, 7.0], "s10q48": [0.0, 10.0, 0.0, 0.0], "s10q50": [0.0, None, 0.0, 0.0],
+        "s10q55": [0.0, 5.0, 0.0, 0.0], "s10q58": [oui, oui, oui, oui], "s10q59": [6.0, None, 12.0, 12.0],
+        "s10q30": [oui, non, non, oui], "s10q31": [non, non, non, non],
+    })
+    monkeypatch.setattr(r21, "table", lambda dossier, nom, colonnes: s10[colonnes])
+    demo = pd.DataFrame({"grappe": [1, 1, 1], "menage": [1, 1, 1], "vague": [1, 1, 1], "numind": [1, 2, 3],
+                         "pond_i": [1.0, 1.0, 1.0], "cov_i_lien_cm": [1.0, 2.0, 3.0]})
+    config = dataclasses.replace(r21.CIV_2021, proprietaire_hors_registre=None)
+    ca = r21.chiffre_affaires_independants(config, None, demo)
+    # personne 1 : 100 x 6 (NIF) + 60 x 12 (patente, mois manquant -> 12) ; personne 2 : informelle ; 3 : absente
+    assert ca.tolist() == [600.0 + 720.0, 0.0, 0.0]

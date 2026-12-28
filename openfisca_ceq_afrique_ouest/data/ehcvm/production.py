@@ -1,12 +1,16 @@
 """Production des fichiers TaxeIneq (``.dta``) depuis l'EHCVM, au format lu par :func:`~openfisca_ceq_afrique_ouest.survey_scenario.build_ceq_data`.
 
 Usage : ``python -m openfisca_ceq_afrique_ouest.data.ehcvm produire --pays sen --millesime 2021 --sortie <dossier>
-[--provisoire] [--sans-sante]``
+[--provisoire] [--sans-sante] [--sans-chiffre-affaires]``
 
 Santé (Q221, issue #62) : pour les EHCVM 2021, la production ajoute par défaut les colonnes facultatives de recours
 aux soins publics (:data:`.revenus_2021.COLONNES_SANTE`), lues par ``income_loader`` pour imputer la santé par coût
 unitaire ; ``--sans-sante`` les omet (39 colonnes TaxeIneq seules). Les EHCVM 2018 n'ont pas de builder de recours :
 la fiche le dit (``colonnes_sante`` vide).
+
+Chiffre d'affaires (issue #59, Q254 b) : pour les EHCVM 2018 et 2021, la production ajoute par défaut la colonne
+facultative ``cov_i_chiffre_affaires`` (:func:`.revenus_2021.chiffre_affaires_independants`, section 10, entreprises
+formelles), assiette de l'impôt synthétique lue par ``income_loader`` ; ``--sans-chiffre-affaires`` l'omet.
 
 Les builders (:mod:`.revenus_2021`, :mod:`.revenus_2018`, :mod:`.produits`) codent les modalités de l'EHCVM par leur
 rang dans une table explicite par pays et par millésime (``ConfigPays.codes``). Ce module les ramène aux catégories
@@ -176,13 +180,16 @@ def preparer(inc: pd.DataFrame, provisoire: bool) -> tuple[pd.DataFrame, list[st
     return out, revenus_vides
 
 
-def construire_revenus(module, config, sante: bool = True) -> tuple[pd.DataFrame, list[str]]:
+def construire_revenus(module, config, sante: bool = True,
+                       chiffre_affaires: bool = True) -> tuple[pd.DataFrame, list[str]]:
     """Tableau individuel du builder ; avec ``sante``, colonnes de recours aux soins si le millésime en a un builder
-    (2021 : ``construire(..., sante=True)``). Rend aussi la liste des colonnes santé écrites (vide sinon)."""
+    (2021 : ``construire(..., sante=True)``). Rend aussi la liste des colonnes santé écrites (vide sinon). Avec
+    ``chiffre_affaires`` (2018 et 2021), colonne ``cov_i_chiffre_affaires`` (assiette de l'impôt synthétique, #59)."""
     colonnes_sante = list(getattr(module, "COLONNES_SANTE", [])) if sante else []
-    if colonnes_sante:
-        return module.construire(config, sante=True), colonnes_sante
-    return module.construire(config), []
+    options = {"sante": True} if colonnes_sante else {}
+    if chiffre_affaires:
+        options["chiffre_affaires"] = True
+    return module.construire(config, **options), colonnes_sante
 
 
 def empreinte(chemin: Path) -> str:
@@ -193,7 +200,8 @@ def empreinte(chemin: Path) -> str:
     return h.hexdigest()
 
 
-def produire(pays: str, millesime: int, sortie: Path, provisoire: bool = False, sante: bool = True) -> dict:
+def produire(pays: str, millesime: int, sortie: Path, provisoire: bool = False, sante: bool = True,
+             chiffre_affaires: bool = True) -> dict:
     """Écrit ``TaxeIneq_inc_harm_<ISO>.dta``, ``TaxeIneq_prdt_<ISO>.dta`` et ``fiche.json`` dans ``sortie`` (créé ;
     une production ne réécrit jamais une autre)."""
     if not provisoire:
@@ -202,7 +210,7 @@ def produire(pays: str, millesime: int, sortie: Path, provisoire: bool = False, 
     config, config_produits, module = configurations(pays, millesime)
     sortie = Path(sortie)
     sortie.mkdir(parents=True, exist_ok=False)
-    inc, colonnes_sante = construire_revenus(module, config, sante)
+    inc, colonnes_sante = construire_revenus(module, config, sante, chiffre_affaires)
     inc, revenus_vides = preparer(harmoniser(inc, config), provisoire)
     prdt = p.construire_produits(config_produits)
     etiquettes = {c: ETIQUETTES[c] for c in (*HARMONISEES, *A_DECIDER)}
@@ -220,6 +228,7 @@ def produire(pays: str, millesime: int, sortie: Path, provisoire: bool = False, 
         "colonnes_a_decider": list(A_DECIDER),
         "revenus_mis_a_zero": revenus_vides,
         "colonnes_sante": colonnes_sante,
+        "colonne_chiffre_affaires": chiffre_affaires,
         "sorties": {f: empreinte(sortie / f) for f in (f_inc, f_prdt)},
         "effectifs": {"consommation_lignes": len(prdt), "menages": int(inc.hh_id.nunique()), "individus": len(inc)},
         "raw_data_ini": {f"consommation_{millesime}": f_prdt, f"revenus_harmonises_{millesime}": f_inc},
@@ -239,8 +248,10 @@ def main(argv=None):
                    help="écrire malgré les colonnes à décider (manquantes) et les revenus vides (mis à zéro)")
     q.add_argument("--sans-sante", dest="sante", action="store_false",
                    help="omettre les colonnes de recours aux soins publics (EHCVM 2021, Q221)")
+    q.add_argument("--sans-chiffre-affaires", dest="chiffre_affaires", action="store_false",
+                   help="omettre cov_i_chiffre_affaires (assiette de l'impôt synthétique, #59)")
     args = parser.parse_args(argv)
-    fiche = produire(args.pays, args.millesime, args.sortie, args.provisoire, args.sante)
+    fiche = produire(args.pays, args.millesime, args.sortie, args.provisoire, args.sante, args.chiffre_affaires)
     print(json.dumps({k: fiche[k] for k in ("enquete", "provisoire", "revenus_mis_a_zero", "colonnes_sante",
                                             "effectifs")},
                      ensure_ascii=False))

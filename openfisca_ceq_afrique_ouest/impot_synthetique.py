@@ -17,7 +17,8 @@ Pays (:data:`BRANCHEMENT_BY_COUNTRY`) :
   explicite ``None``, à décider, comme la question du taux malien) : sans chiffre d'affaires d'enquête, l'assiette
   vaut 0 et l'impôt aussi (avertissement au branchement). Le chiffre d'affaires existe dans l'ENV 2015
   (:func:`openfisca_ceq_afrique_ouest.data.env_2015.chiffre_affaires.ajouter_chiffre_affaires`) et dans les EHCVM
-  2018 et 2021 (section 10, pas encore exporté).
+  2018 et 2021 (section 10 : :func:`openfisca_ceq_afrique_ouest.data.ehcvm.revenus_2021.chiffre_affaires_independants`,
+  écrit par défaut par la production EHCVM).
 
 Le branchement est conditionnel : sans la variable d'impôt dans le système socio-fiscal du pays, rien ne change.
 
