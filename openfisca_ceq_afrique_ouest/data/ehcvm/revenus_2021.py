@@ -86,6 +86,9 @@ class ConfigPays:
     activ7j_inactif: tuple = ()
     activ7j_hors_champ: str = "Moins de 5 ans"
     ecole_publique: str = "Gouvernement"
+    etablissements_sante_publics: tuple = ()
+    """Libellés des établissements de santé publics dans ``s03q07`` (consultation) et ``s03q23`` (hospitalisation),
+    lus dans la collection le 28/12/2026 (les six premières modalités, publiques, dans les trois pays)."""
     proprietaire: tuple = ()
     modep_autoconso: str = "Autoconso"
     coicop_autoconso: str = "food/bev"
@@ -395,7 +398,27 @@ MLI_2021 = dataclasses.replace(
     deflateur="def_spa",
 )
 
+CIV_2021 = dataclasses.replace(CIV_2021, etablissements_sante_publics=(
+    "chu", "CHR(y compris hôpital de police, militaire)", "Hôpital Général", "Centre de santé urbain",
+    "centre de santé rural/dispensaire rural", "Autre public"))
+SEN_2021 = dataclasses.replace(SEN_2021, etablissements_sante_publics=(
+    "Hôpital national", "Hôpital régional (y compris hôpital de police, militaire)", "Centre de santé",
+    "Poste de santé", "Case de santé", "Autre public (y compris maternite rurale)",
+    "Autre public( Y compris maternite rural)"))
+MLI_2021 = dataclasses.replace(MLI_2021, etablissements_sante_publics=(
+    "Hôpital national (CHU)", "Hôpital régional (y compris hôpital de police, militaire)",
+    "Centre de Santé de Référence (CSRéf)", "Centre de Santé Communautaire (CSCOM)",
+    "Dispensaire/Maternité/infirmerie", "Autre public"))
+
 CONFIGS = {("civ", 2021): CIV_2021, ("sen", 2021): SEN_2021, ("mli", 2021): MLI_2021}
+
+CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS = 12
+"""Annualisation des consultations publiques (``s03q05``/``s03q07`` portent sur les 30 derniers jours) : × 12.
+CHOIX PROVISOIRE, À CONFIRMER PAR L'AUTEUR (décision Q221, issue #62) : l'enquête ne compte qu'un épisode (la
+première consultation) sur 30 jours ; × 12 suppose ce rythme constant sur l'année."""
+
+COLONNES_SANTE = ["cov_i_sante_consultations_publiques", "cov_i_sante_hospitalisations_publiques"]
+"""Colonnes facultatives de recours aux soins publics, ajoutées après :data:`~.socle.COLONNES_INC`."""
 
 
 # --- Outils -------------------------------------------------------------------------------------------------------
@@ -952,10 +975,44 @@ def transferts_publics(config, dossier, demo):
     return imputer_transferts_publics(config, s15, baremes_transferts_publics(config), demo)
 
 
+# --- Recours aux soins publics (décision Q221, issue #62) ---------------------------------------------------------
+
+def recours_soins(config, s03):
+    """Recours annuels aux soins publics par individu, à partir des lignes ``s03_me`` (une par individu).
+
+    - consultations : ``s03q05`` = oui et ``s03q07`` public, × :data:`CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS` ;
+    - hospitalisations : ``s03q20`` (nombre sur 12 mois) si ``s03q19`` = oui et ``s03q23`` (lieu de la dernière
+      hospitalisation) public ; toutes les hospitalisations de l'année sont attribuées à ce lieu.
+    """
+    publics = list(config.etablissements_sante_publics)
+    consulte_public = (s03["s03q05"] == config.oui) & s03["s03q07"].isin(publics)
+    hospitalise_public = (s03["s03q19"] == config.oui) & s03["s03q23"].isin(publics)
+    return pd.DataFrame({
+        "cov_i_sante_consultations_publiques": np.where(
+            consulte_public, float(CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS), 0.0),
+        "cov_i_sante_hospitalisations_publiques": np.where(
+            hospitalise_public, s03["s03q20"].astype("float64").fillna(1.0), 0.0),
+    }, index=s03.index)
+
+
+def recours_soins_individus(config, dossier, demo):
+    """Colonnes :data:`COLONNES_SANTE` alignées sur ``demo`` (0 pour les individus absents de ``s03_me``)."""
+    cle = ["grappe", "menage", "vague"]
+    col_m = config.colonne_membre
+    s03 = table(dossier, config.t("s03_me"), cle + [col_m, "s03q05", "s03q07", "s03q19", "s03q20", "s03q23"]) \
+        .rename(columns={col_m: "numind"})
+    recours = pd.concat([s03[cle + ["numind"]], recours_soins(config, s03)], axis=1)
+    fusion = demo[cle + ["numind"]].merge(recours, on=cle + ["numind"], how="left", validate="1:1")
+    return fusion[COLONNES_SANTE].fillna(0.0).set_axis(demo.index)
+
+
 # --- Assemblage ---------------------------------------------------------------------------------------------------
 
-def construire(config, dossier=None, journal=None):
-    """Tableau individuel ``TaxeIneq_inc_harm`` (39 colonnes :data:`~.socle.COLONNES_INC`)."""
+def construire(config, dossier=None, journal=None, sante=False):
+    """Tableau individuel ``TaxeIneq_inc_harm`` (39 colonnes :data:`~.socle.COLONNES_INC`).
+
+    ``sante=True`` ajoute les colonnes facultatives :data:`COLONNES_SANTE` (recours aux soins publics, Q221).
+    """
     dossier = verifier(config.enquete) if dossier is None else dossier
     demo = demographie(config, dossier)
     cov_m_conso, cov_i_conso = consommation(config, dossier, demo)
@@ -1001,6 +1058,9 @@ def construire(config, dossier=None, journal=None):
     out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
     out["rev_i_agricoles"] = agricoles(config, dossier, demo, journal)[0]
     out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
+    if sante:
+        out[COLONNES_SANTE] = recours_soins_individus(config, dossier, demo)
+        return out[COLONNES_INC + COLONNES_SANTE]
     return out[COLONNES_INC]
 
 

@@ -13,6 +13,7 @@ from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     model_by_data_id_variable,
     model_by_data_role_index_variable,
     non_ceq_input_by_harmonized_variable,
+    optional_person_variable_by_harmonized_variable,
     variables_by_entity,
 )
 
@@ -119,6 +120,11 @@ def build_income_dataframes(country, survey_year=None):
         filtered_variables = list(
             set(variables).difference(set(missing_revenus_by_country.get(country, [])))
         )
+        if entity == "person":  # colonnes facultatives (recours aux soins) : lues si présentes
+            filtered_variables += [
+                colonne for colonne in optional_person_variable_by_harmonized_variable
+                if colonne in income.columns
+            ]
 
         data_group_entity_ids = []
         data_group_entity_role_index = []

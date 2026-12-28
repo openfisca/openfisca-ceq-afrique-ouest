@@ -8,12 +8,33 @@ from openfisca_ceq_afrique_ouest.data.health_unit_cost import (
 from openfisca_ceq_afrique_ouest.tests.conftest import missing_package
 
 
-def test_couts_non_sources_laisses_vides():
-    """Aucun coût inventé : tant que le fichier porte « a sourcer », la valeur est None pour les trois pays."""
+def test_couts_sources_ghed_2021():
+    """Coûts unitaires 2021 (GHED / recours EHCVM 2021), en FCFA."""
     couts = build_health_unit_cost_by_category_by_country()
-    assert set(couts) == {"senegal", "mali", "cote_d_ivoire"}
-    for pays, par_variable in couts.items():
-        assert set(par_variable) == {"health_out_patient", "health_in_patient"}, pays
+    assert couts["senegal"] == {"health_out_patient": pytest.approx(2620), "health_in_patient": pytest.approx(64770)}
+    assert couts["mali"] == {"health_out_patient": pytest.approx(410), "health_in_patient": pytest.approx(84800)}
+    assert couts["cote_d_ivoire"] == {"health_out_patient": pytest.approx(2470),
+                                      "health_in_patient": pytest.approx(28000)}
+
+
+def test_recours_soins_petit_extrait():
+    import pandas as pd
+
+    from openfisca_ceq_afrique_ouest.data.ehcvm.revenus_2021 import (
+        SEN_2021,
+        recours_soins,
+    )
+
+    s03 = pd.DataFrame({
+        "s03q05": ["Oui", "Oui", "Non", None],
+        "s03q07": ["Poste de santé", "Hôpital/Clinique privée", None, None],
+        "s03q19": ["Non", "Oui", "Oui", "Oui"],
+        "s03q20": [None, 2.0, 3.0, None],
+        "s03q23": [None, "Hôpital national", "Hôpital/Clinique privée", "Autre public( Y compris maternite rural)"],
+    })
+    r = recours_soins(SEN_2021, s03)
+    assert r["cov_i_sante_consultations_publiques"].tolist() == [12.0, 0.0, 0.0, 0.0]
+    assert r["cov_i_sante_hospitalisations_publiques"].tolist() == [0.0, 2.0, 0.0, 1.0]
 
 
 def test_lecture_cout_source(tmp_path):
@@ -50,6 +71,6 @@ def test_formule_cout_unitaire_fois_recours():
         "households": {"m": {"personne_de_reference": ["a"], "conjoint": ["b"]}},
     })
     assert simulation.calculate("health_out_patient", annee)[0] == pytest.approx(3000.0)
-    # Coût à sourcer : pas de formule, transfert nul malgré l'hospitalisation.
-    assert simulation.calculate("health_in_patient", annee)[0] == 0
-    assert simulation.calculate("health_net_transfers", annee)[0] == pytest.approx(3000.0)
+    # Coût None : la formule posée par ceq() (coût sénégalais du fichier) reste en place.
+    assert simulation.calculate("health_in_patient", annee)[0] == pytest.approx(64770.0)
+    assert simulation.calculate("health_net_transfers", annee)[0] == pytest.approx(67770.0)
