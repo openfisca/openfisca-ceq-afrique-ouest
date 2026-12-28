@@ -1,15 +1,19 @@
-"""Cœur commun des adaptateurs TaxeIneq (Sénégal, Mali) pour openfisca-policy-app (contrat ``Country``).
+"""Cœur commun des adaptateurs TaxeIneq (Sénégal, Mali, Côte d'Ivoire) pour openfisca-policy-app (contrat ``Country``).
 
-Les classes pays (``Senegal``, ``Mali``) et leurs points d'entrée vivent depuis le 16/12/2026 dans les
-dépôts public-policy-labs/senegal (``public_policy_lab_senegal.app``) et public-policy-labs/mali
-(``public_policy_lab_mali.app``) : un dépôt par pays. Ce module garde :class:`TaxeIneqCountry`, les
+Les classes pays et leurs points d'entrée vivent depuis le 16/12/2026 dans les dépôts
+public-policy-labs/senegal (``public_policy_lab_senegal.app``), public-policy-labs/mali
+(``public_policy_lab_mali.app``) et public-policy-labs/cote-divoire (``public_policy_lab_cote_divoire.app``) :
+un dépôt par pays. Les adaptateurs importent d'ici ``TaxeIneqCountry``, les types de conventions et
+d'ajustements, ``TAX_PARAMETERS``, ``CUMULATED_BRACKETS`` et ``_catalog`` (nom privé, à garder ou à
+rendre public avant de le changer). Ce module garde :class:`TaxeIneqCountry`, les
 conventions de réplication et les reclassements.
 
-Base : enquêtes harmonisées TaxeIneq 2011 du pays (revenus ``TaxeIneq_inc_harm_<ISO>.dta``, dépenses
-``TaxeIneq_prdt_<ISO>.dta``, nomenclature ``Produits_<ISO>.xlsx``, ISO = SEN ou MLI), lues hors dépôt
-par la configuration d'openfisca-data-manager, ex-survey-manager (``raw_data.ini``, sections ``[senegal]`` et ``[mali]``).
-Législation : ``openfisca-senegal`` (>= 0.18) ou ``openfisca-mali`` (>= 2.4), augmenté du
-cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
+Base : enquêtes harmonisées TaxeIneq du pays, 2011 (Côte d'Ivoire : 2014) ; revenus
+``TaxeIneq_inc_harm_<ISO>.dta``, dépenses ``TaxeIneq_prdt_<ISO>.dta``, nomenclature ``Produits_<ISO>.xlsx``
+(ISO = SEN, MLI ou CIV), lues hors dépôt par la configuration d'openfisca-data-manager, ex-survey-manager
+(``raw_data.ini``, sections ``[ceq]``, ``[senegal]``, ``[mali]`` et ``[cote_d_ivoire]``).
+Législation : ``openfisca-senegal`` (>= 0.18), ``openfisca-mali`` (>= 2.4) ou ``openfisca-cote-d-ivoire``,
+augmenté du cadre CEQ (:mod:`openfisca_ceq_afrique_ouest.ceq_framework`) et des postes de consommation.
 
 Limites (v0, mise au point) :
 
@@ -26,8 +30,8 @@ Limites (v0, mise au point) :
   :class:`ScaleTypeConvention` (Sénégal : barèmes forfaitaires de la CGU lus en montants cumulés comme la
   branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.18, dit montant de la seule tranche atteinte) ;
 - Mali : 148 ménages sans ligne de chef reçoivent une personne de référence désignée parmi les
-  présents (voir ``Mali.population_adjustments``) ; 23 personnes au lien de parenté manquant sont
-  retirées (``Mali.population_exclusions``) ;
+  présents (``population_adjustments`` de l'adaptateur Mali) ; 23 personnes au lien de parenté manquant
+  sont retirées (``population_exclusions``) ;
 - la réforme s'applique aux paramètres à partir de l'année simulée (2011) ; les dépenses sont TTC et
   fixes (pas de répercussion sur les prix ni sur les quantités).
 
@@ -40,8 +44,8 @@ Le module s'importe sans données ni package pays (le registre du moteur le char
 sont lues que par :meth:`TaxeIneqCountry.reference_system`, :meth:`TaxeIneqCountry.build_scenario` et
 :meth:`TaxeIneqCountry.data_fingerprint`.
 
-Points d'entrée (déclarés par les dépôts pays) : ``senegal = "public_policy_lab_senegal.app:COUNTRY"`` et
-``mali = "public_policy_lab_mali.app:COUNTRY"``.
+Points d'entrée (déclarés par les dépôts pays) : ``senegal = "public_policy_lab_senegal.app:COUNTRY"``,
+``mali = "public_policy_lab_mali.app:COUNTRY"`` et ``cote-divoire = "public_policy_lab_cote_divoire.app:COUNTRY"``.
 """
 
 from __future__ import annotations
