@@ -33,8 +33,20 @@ def test_recours_soins_petit_extrait():
         "s03q23": [None, "Hôpital national", "Hôpital/Clinique privée", "Autre public( Y compris maternite rural)"],
     })
     r = recours_soins(SEN_2021, s03)
-    assert r["cov_i_sante_consultations_publiques"].tolist() == [12.0, 0.0, 0.0, 0.0]
-    assert r["cov_i_sante_hospitalisations_publiques"].tolist() == [0.0, 2.0, 0.0, 1.0]
+    assert r["cov_i_sante_consult_publiques"].tolist() == [12.0, 0.0, 0.0, 0.0]
+    assert r["cov_i_sante_hospit_publiques"].tolist() == [0.0, 2.0, 0.0, 1.0]
+
+
+def test_colonnes_sante_noms_stata():
+    """Noms de 32 caractères au plus : ``to_stata`` tronquerait un nom plus long, que le chargeur ne retrouverait
+    plus (santé nulle sans erreur, constaté sur la production Sénégal 2021 du 28/12)."""
+    from openfisca_ceq_afrique_ouest.data.ehcvm.revenus_2021 import COLONNES_SANTE
+    from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
+        optional_person_variable_by_harmonized_variable,
+    )
+
+    assert set(COLONNES_SANTE) == set(optional_person_variable_by_harmonized_variable)
+    assert all(len(colonne) <= 32 for colonne in COLONNES_SANTE)
 
 
 def test_lecture_cout_source(tmp_path):

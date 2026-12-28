@@ -418,8 +418,11 @@ Décision de l'auteur Q249 a, 28/12 : pratique courante pour un rappel de 30 jou
 L'enquête ne compte qu'un épisode (la première consultation) sur 30 jours ; × 12 suppose ce rythme constant sur
 l'année."""
 
-COLONNES_SANTE = ["cov_i_sante_consultations_publiques", "cov_i_sante_hospitalisations_publiques"]
-"""Colonnes facultatives de recours aux soins publics, ajoutées après :data:`~.socle.COLONNES_INC`."""
+COLONNES_SANTE = ["cov_i_sante_consult_publiques", "cov_i_sante_hospit_publiques"]
+"""Colonnes facultatives de recours aux soins publics, ajoutées après :data:`~.socle.COLONNES_INC`.
+
+Noms de 32 caractères au plus (limite Stata) : ``to_stata`` tronquerait un nom plus long, que le chargeur ne
+retrouverait plus (la santé vaudrait alors 0 sans erreur)."""
 
 
 # --- Outils -------------------------------------------------------------------------------------------------------
@@ -989,9 +992,9 @@ def recours_soins(config, s03):
     consulte_public = (s03["s03q05"] == config.oui) & s03["s03q07"].isin(publics)
     hospitalise_public = (s03["s03q19"] == config.oui) & s03["s03q23"].isin(publics)
     return pd.DataFrame({
-        "cov_i_sante_consultations_publiques": np.where(
+        "cov_i_sante_consult_publiques": np.where(
             consulte_public, float(CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS), 0.0),
-        "cov_i_sante_hospitalisations_publiques": np.where(
+        "cov_i_sante_hospit_publiques": np.where(
             hospitalise_public, s03["s03q20"].astype("float64").fillna(1.0), 0.0),
     }, index=s03.index)
 

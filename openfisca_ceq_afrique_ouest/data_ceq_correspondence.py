@@ -93,8 +93,8 @@ other_model_by_harmonized_person_variable = {
 #: (``revenus_2021.recours_soins``) et absentes des fichiers TaxIneq historiques (ESPS 2011, EMOP 2011, ENV 2015).
 #: Lues seulement si présentes ; sinon la santé vaut 0.
 optional_person_variable_by_harmonized_variable = {
-    "cov_i_sante_consultations_publiques": "sante_consultations_publiques",
-    "cov_i_sante_hospitalisations_publiques": "sante_hospitalisations_publiques",
+    "cov_i_sante_consult_publiques": "sante_consultations_publiques",  # 32 caractères au plus (Stata)
+    "cov_i_sante_hospit_publiques": "sante_hospitalisations_publiques",
 }
 
 # label define cov_i_statut_matrimonial 1 "Marie" 2 "Celibataire" 3 "Veuf, Divorce" 4 "Non concerne"
