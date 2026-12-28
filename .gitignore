@@ -6,6 +6,9 @@ build/
 dist/
 .ipynb_checkpoints/
 
+# Sorties de la commande d'exports (results/exports.py)
+exports/
+
 # MkDocs build output
 site
 uv.lock

@@ -45,6 +45,10 @@ mali = [
 cote-d-ivoire = [
     "openfisca-cote-d-ivoire >=1.8",
 ]
+# Graphes de la commande d'exports (openfisca_ceq_afrique_ouest.results.exports).
+exports = [
+    "matplotlib >=3.8.0",
+]
 notebooks = [
     "papermill",
     "jupyter",

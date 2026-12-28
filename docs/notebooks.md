@@ -24,7 +24,6 @@ dérive survey-manager et par la disponibilité des packages pays Mali / Côte d
 | Notebook | Rôle |
 | --- | --- |
 | [`example.ipynb`](https://github.com/openfisca/openfisca-ceq-afrique-ouest/blob/master/notebooks/example.ipynb) | Exemple minimal d'utilisation de l'API (`build_ceq_survey_scenario`). |
-| [`export.ipynb`](https://github.com/openfisca/openfisca-ceq-afrique-ouest/blob/master/notebooks/export.ipynb) | Export des données / résultats. |
 | [`results.ipynb`](https://github.com/openfisca/openfisca-ceq-afrique-ouest/blob/master/notebooks/results.ipynb) | Agrégation et présentation des résultats (inégalités, taxes). |
 | [`test.ipynb`](https://github.com/openfisca/openfisca-ceq-afrique-ouest/blob/master/notebooks/test.ipynb) | Notebook de mise au point / vérifications. |
 
