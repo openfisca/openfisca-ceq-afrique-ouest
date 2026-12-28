@@ -77,6 +77,20 @@ openfisca-cote-d-ivoire 2.3.4, sur les données TaxIneq locales :
   Côte d'Ivoire 2014, TVA 559,4, douane 168,5 (`test_douane_biens_specifiques_avant_2015`). Classement à confirmer
   par les coauteurs (Q11 de `docs/notes/questions-coauteurs-2027-01-11.md`).
 
+## Conventions de modélisation
+
+Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à sa décision.
+
+- **Éligibilité à la CGU au Sénégal : catégorie de l'enquête prise comme entrée** (décision Q217 a de
+  l'auteur, 27/12/2026, issue #58, suite de #3 point 1). openfisca-senegal porte le barème de la CGU (taux unique
+  LF 2020), mais aucune règle d'éligibilité (seuil de chiffre d'affaires) n'est codée. `categorie_cgu` est lue
+  dans l'enquête (`cov_i_categorie_CGU`, correspondance dans `data_ceq_correspondence.py`) sans recalcul ; valeur
+  manquante = -1, hors CGU. Limite connue : la colonne est vide dans EHCVM 2021 (LAB-24) : tous les
+  indépendants y tombent hors CGU par défaut.
+- **Revenu agricole : brut = net au Mali et en Côte d'Ivoire** (décision Q219 a de l'auteur, 27/12/2026,
+  issue #60, suite de #3). Aucun impôt agricole n'est modélisé dans openfisca-mali ni openfisca-cote-d-ivoire ;
+  `rev_i_agricoles` alimente `revenu_agricole` tel quel, sans inversion net → brut.
+
 ## Simulations croisées
 
 `build_ceq_survey_scenario(legislation_country, data_country=...)` applique la législation d'un pays aux
