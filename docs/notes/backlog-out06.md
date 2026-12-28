@@ -32,7 +32,8 @@
 - Points 1 à 4 et 6 : branche `ceq` du Sénégal, impôts directs du Mali et de la Côte d'Ivoire, accises et taxes
   spécifiques (fichier `taux_implicite.xlsx` à retrouver), dépenses publiques hors éducation. Ce sont des choix de
   modélisation ; ils restent ouverts dans l'issue #3.
-- Point 8 : exports reproductibles (aujourd'hui seulement `notebooks/export.ipynb`).
+- Point 8 : exports reproductibles : commande `python -m openfisca_ceq_afrique_ouest.results.exports` (issue #57,
+  voir `docs/pipeline.md`) ; `notebooks/export.ipynb` retiré. Reste : la lancer sur les enquêtes locales.
 - Sénégal sur données de la Côte d'Ivoire 2014 : `abattement_proportionnel[abattement_forfaitaire]` vaut `null`
   depuis 2013 dans openfisca-senegal ; la législation de 2014 ne s'applique donc pas avec le code actuel.
 

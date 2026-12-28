@@ -105,6 +105,28 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   (`--sans-sante` pour les omettre ; la fiche les nomme dans `colonnes_sante`). Ni l'ESPS 2011,
   ni l'EMOP 2011, ni l'ENV 2015 harmonisées n'ont de variable de recours : la santé y vaut 0.
 
+## Exports reproductibles
+
+Le module `openfisca_ceq_afrique_ouest.results.exports` remplace `notebooks/export.ipynb` (issue #57) :
+
+```bash
+python -m openfisca_ceq_afrique_ouest.results.exports --pays mali --annee 2011 --sortie exports
+python -m openfisca_ceq_afrique_ouest.results.exports --pays mali --annee 2011 --legislation senegal --stata
+```
+
+- `--pays` : pays des données ; `--legislation` : pays de la législation (défaut : `--pays`) ; `--annee` :
+  année de la législation ; `--annee-enquete` : année de l'enquête (défaut : `data.year_by_country`) ;
+  `--inflate`, `--revenus-depuis-depense` : options de `build_ceq_survey_scenario`.
+- Sorties dans `<sortie>/<AAAA-MM-JJ>_<legislation>_<pays>_<annee>/` : bases `menages.csv` et `personnes.csv`
+  (toutes les variables sauf `poste_*`, ou `--variables ...` ; `--stata` ajoute les `.dta`), `inegalites.csv`
+  (Gini, parts des 40 % du bas et des 10 % du haut, par habitant), `moyennes_par_decile.csv`,
+  `incidence_par_decile.csv` (impôts directs et indirects, transferts directs et en nature, rapportés au revenu de
+  marché plus pensions, par décile de ce revenu par habitant), les graphes `moyennes_par_decile.png` et
+  `incidence_par_decile.png` (extra `exports`, matplotlib ; `--sans-graphes` pour s'en passer) et
+  `parametres.json` (arguments, date, version, replis appliqués, postes ignorés).
+- Les données d'enquête restent locales (`raw_data.ini`) ; le test `tests/test_exports.py` tourne sur un
+  scénario factice.
+
 ## Simulations croisées
 
 `build_ceq_survey_scenario(legislation_country, data_country=...)` applique la législation d'un pays aux
