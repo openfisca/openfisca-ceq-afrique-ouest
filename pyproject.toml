@@ -43,7 +43,7 @@ mali = [
     "openfisca-mali >=2.6",  # 2.6 : réduction de deux points (loi n°08-002), attendue par les tests de cas types
 ]
 cote-d-ivoire = [
-    "openfisca-cote-d-ivoire >=1.8",
+    "openfisca-cote-d-ivoire >=2.5.0",  # 2.5.0 : impot_petits_contribuables (impôt synthétique, TCE, TEE, IME ; #59)
 ]
 notebooks = [
     "papermill",

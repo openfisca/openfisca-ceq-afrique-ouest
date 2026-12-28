@@ -2,6 +2,17 @@
 
 État au 26/12/2026. Fait dans cette session : la partie de l'issue #3 qui ne demande aucune décision.
 
+## #59, impôt des petits contribuables CI (PR #69) : Q271 a et Q272 b appliquées le 29/12
+
+Reports :
+- La nomenclature de `f3b_codentreprise` (ENV 2015) est déduite des libellés : codes 50000 à 52999 pris comme branche
+  commerce. Aucune documentation de l'enquête ne la confirme.
+- Les réparations (50200, 50420, 52500) sont classées en commerce, comme dans la modalité 6 de `s10q17a` de l'EHCVM.
+  Leur classement fiscal reste à vérifier.
+- La clé `[env_2015] afd` n'est pas encore dans le `raw_data.ini` de la machine. Sans elle, l'impôt ENV 2015 vaut 0,
+  avec un avertissement.
+- Effet du taux commerce : -6,1 % sur l'EHCVM 2021, contre -10 % attendu. L'IME ne distingue pas le commerce.
+
 ## Fait
 
 - Point 9 : le bug NaN de `inflate_variables_sum_to_target` était déjà corrigé sur `master`. Liste des impôts
