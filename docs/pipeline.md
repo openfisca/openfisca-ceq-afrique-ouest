@@ -104,6 +104,22 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   (`python -m openfisca_ceq_afrique_ouest.data.ehcvm produire`) écrit ces colonnes par défaut pour les EHCVM 2021
   (`--sans-sante` pour les omettre ; la fiche les nomme dans `colonnes_sante`). Ni l'ESPS 2011,
   ni l'EMOP 2011, ni l'ENV 2015 harmonisées n'ont de variable de recours : la santé y vaut 0.
+- **Impôt synthétique** (impôt des petits contribuables ; issue #59, décisions Q218 a et Q254 b ;
+  `impot_synthetique.py`) : pour les seuls non-salariés que l'enquête dit formels (`revenu_non_salarie`), classé
+  en `other_taxes` (autres impôts directs, compris dans `direct_taxes`). Mali seulement (openfisca-mali >= 3.3.0) ;
+  branchement conditionnel, rien ne change pour un pays sans la variable `impot_synthetique`. Assiette : colonne
+  harmonisée facultative `cov_i_chiffre_affaires` (chiffre d'affaires annuel de l'enquête brute) si présente,
+  sinon revenu formel / taux de marge (`TAUX_MARGE_BY_COUNTRY`, Mali 0,308 : médiane pondérée bénéfice / CA des
+  478 entreprises formelles de l'EHCVM 2018 Mali, section 10). Chiffre d'affaires dans les enquêtes brutes :
+  EMOP 2011 Mali aucun (effectif `w19`, activité `w15`, NIF `w18d` seulement) ; EHCVM 2018 et 2021 (Mali, Côte
+  d'Ivoire), section 10 entreprises : ventes du dernier mois `s10q46` + `s10q48` + `s10q50` × mois d'activité
+  `s10q59`, effectif `s10q61*`/`s10q62a_*`, branche `s10q17a` ; ENV 2015 Côte d'Ivoire : `actgenrevenu.f14` (CA du
+  dernier mois) × `f5`, déjà calculé dans `env_2015.menages.independants` (`chiffre_affaire`), régime fiscal
+  `f17`, employés `f13`.
+  **Avertissements** : au Mali 2011 (EMOP, fichier TaxIneq), assiette reconstituée par le taux de marge ; tous
+  les assujettis sont traités en commerçants (grille par CA ou tarif des revendeurs ; le tarif des artisans par
+  nombre d'ouvriers n'est pas appliqué) ; impôt dû, pas impôt payé (ni sous-déclaration ni non-recouvrement).
+  Recette simulée Mali 2011 : 3,87 Mds FCFA (233 assujettis dans l'échantillon, 80 316 pondérés ; 28/12/2026).
 
 ## Simulations croisées
 

@@ -16,6 +16,9 @@ from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     optional_person_variable_by_harmonized_variable,
     variables_by_entity,
 )
+from openfisca_ceq_afrique_ouest.impot_synthetique import (
+    optional_person_variable_by_harmonized_variable as impot_synthetique_optional_variables,
+)
 
 log = logging.getLogger(__name__)
 
@@ -124,6 +127,10 @@ def build_income_dataframes(country, survey_year=None):
             filtered_variables += [
                 colonne for colonne in optional_person_variable_by_harmonized_variable
                 if colonne in income.columns
+            ]
+            # Chiffre d'affaires et ouvriers (impôt synthétique, #59) : lus si présents, sinon repli par taux de marge
+            filtered_variables += [
+                colonne for colonne in impot_synthetique_optional_variables if colonne in income.columns
             ]
 
         data_group_entity_ids = []

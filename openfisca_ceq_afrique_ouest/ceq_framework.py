@@ -31,6 +31,7 @@ from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     multi_country_custom_ceq_variables,
     non_ceq_input_by_harmonized_variable,
 )
+from openfisca_ceq_afrique_ouest.impot_synthetique import add_impot_synthetique
 
 log = logging.getLogger(__name__)
 
@@ -335,3 +336,5 @@ class ceq(Reform):
         add_health_unit_cost(
             self, health_unit_cost_by_variable_by_country.get(self.legislation_country, {})
         )
+        # Impôt synthétique (issue #59) : branché si le pays le porte (Mali, openfisca-mali >= 3.3.0).
+        add_impot_synthetique(self, self.legislation_country)

@@ -28,6 +28,9 @@ from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     optional_person_variable_by_harmonized_variable,
     other_model_by_harmonized_person_variable,
 )
+from openfisca_ceq_afrique_ouest.impot_synthetique import (
+    optional_person_variable_by_harmonized_variable as impot_synthetique_optional_variables,
+)
 from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
 from openfisca_ceq_afrique_ouest.replis import (
     STUDY_FALLBACKS,
@@ -384,6 +387,7 @@ def build_ceq_data(country, year=None, survey_year=None):
         model_by_data_weight_variable,
         other_model_by_harmonized_person_variable,
         optional_person_variable_by_harmonized_variable,
+        impot_synthetique_optional_variables,
     ]
     for item in variables:
         model_variable_by_person_variable.update(item)
