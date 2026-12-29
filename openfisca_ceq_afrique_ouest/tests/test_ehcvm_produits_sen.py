@@ -22,8 +22,12 @@ REFERENCE = {
     # 24/12/2026 (décision de l'utilisateur) : dons reçus (modep « Don ») EXCLUS comme au Mali (16 292 lignes,
     # 449,1 Md pondérés, motif sans_equivalent) ; avant : 283163 lignes, empreinte 220409798024454865,
     # depense 32373157798.040184, prod_id 29239333.
-    "lignes": 277829, "hash": 7150887511040520165,
-    "totaux": {"bien_durable": 6243.0, "depense": 31062940958.129913, "prod_id": 28869875.0},
+    # 29/12/2026 : 8 rattachements corrigés (café en poudre → 83, béquilles/prothèses → 37, gibier et viande de
+    # mouton → 76, meubles de salon → 1055, foyers améliorés s12 → 1026, parking et péage → 115) ; dépense
+    # inchangée, lignes fusionnées par ménage × poste ; avant : 277829 lignes, empreinte 7150887511040520165,
+    # prod_id 28869875.
+    "lignes": 277527, "hash": 7565430111019775620,
+    "totaux": {"bien_durable": 6243.0, "depense": 31062940958.129913, "prod_id": 28848032.0},
 }
 COLONNES = ["hh_id", "prod_id", "depense", "bien_durable"]
 

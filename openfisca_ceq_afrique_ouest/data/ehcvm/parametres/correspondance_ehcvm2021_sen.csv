@@ -46,7 +46,7 @@ ehcvm_conso," Bières et vins traditionnels (dolo, vin de palme, vin de raphia, 
 ehcvm_conso," Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)",Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
 ehcvm_conso," Boissons gazeuses (coca, etc.)",Achat,86,Boissons non alcoolisees,agrege,Regroupé sous 'Boissons non alcoolisees'.
 ehcvm_conso," Boissons gazeuses (coca, etc.)",Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
-ehcvm_conso, Café en poudre,Achat,82,Cafe en grains,agrege,Regroupé sous 'Cafe en grains' (café non torréfié vs moulu non distingué dans l'oracle agrégé).
+ehcvm_conso, Café en poudre,Achat,83,Cafe moulu,exact,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : le poste 83 'Cafe moulu' existe, distinct de 82 'Cafe en grains'. Avant : 82 Cafe en grains (agrege)."
 ehcvm_conso, Café en poudre,Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
 ehcvm_conso, Café soluble,Achat,83,Cafe moulu,agrege,Regroupé sous 'Cafe moulu'.
 ehcvm_conso, Café soluble,Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
@@ -281,7 +281,7 @@ ehcvm_conso,Bonbonne de gaz,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usag
 ehcvm_conso,"Boucle d'oreilles, colliers, bracelets, bijoux, autres articles de bijouterie et joaillerie n.d.a",Achat,124,Bijoux,exact,Correspondance directe 'Bijoux'.
 ehcvm_conso,Bougies,Achat,102,Bougie,exact,Correspondance directe 'Bougie'.
 ehcvm_conso,Brosse à dents,Achat,104,Hygiene/soin corporel,agrege,Regroupé sous 'Hygiene/soin corporel'.
-ehcvm_conso,"Béquil./chaises roul./prothèses, etc.",Achat,38,Materiel trait. men.,exact,Correspondance directe 'Materiel trait. men.'.
+ehcvm_conso,"Béquil./chaises roul./prothèses, etc.",Achat,37,Lunettes/proth. men.,exact,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : prothèses nommées au poste 37 'Lunettes/proth. men.'. Avant : 38 Materiel trait. men. (exact)."
 ehcvm_conso,Camescope,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
 ehcvm_conso,Caméra Vidéo,Valeur usage BD,,,sans_equivalent,"VU (valeur d'usage des biens durables) exclue, comme la CIV : les durables viennent du module s12 (achats_durables='s12' par défaut), pas de ehcvm_conso."
 ehcvm_conso,Canne à sucre,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
@@ -416,7 +416,7 @@ ehcvm_conso,Frais de cours particuliers pour adultes (alphabétisation) et perso
 ehcvm_conso,Frais de déménagement,Achat,,,sans_equivalent,Pas de poste déménagement dans l'oracle.
 ehcvm_conso,"Frais de légalisation (confection) de documents administratifs (actes d'Etat-civil,diplômes)",Achat,,,sans_equivalent,Pas de poste frais administratifs dans l'oracle.
 ehcvm_conso,Frais de mouture des céréales,Achat,118,Frais mouture cereales,exact,Correspondance directe 'Frais mouture cereales'.
-ehcvm_conso,Frais de parking,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Frais de parking,Achat,115,Aut. dep. entret. vehicules,agrege,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : parking et péages = services liés aux véhicules personnels (COICOP 07.2.4). Avant : 116 Frais de transport (agrege)."
 ehcvm_conso,Frais de photocopies de document,Achat,106,Loisirs,agrege,Regroupé sous 'Loisirs'.
 ehcvm_conso,Frais de pélérinage,Achat,,,sans_equivalent,Pas de poste pèlerinage dans l'oracle.
 ehcvm_conso,Frais de ramassage des ordures ménagères,Achat,137,Depense ordures,exact,Correspondance directe 'Depense ordures'.
@@ -443,7 +443,7 @@ ehcvm_conso,Fruit de baobab (bouye),Autoconso,201,Autoc. prod. agric.,agrege,"Au
 ehcvm_conso,Fruit de baobab (bouye),Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
 ehcvm_conso,Gaz domestique,Achat,98,Gaz,exact,Correspondance directe 'Gaz'.
 ehcvm_conso,Gel hydro-alcoolique,Achat,,,sans_equivalent,"Idem, produit Covid-19 absent de l'oracle."
-ehcvm_conso,Gibiers,Achat,78,Aut. animaux sur pied,agrege,Regroupé sous 'Aut. animaux sur pied'.
+ehcvm_conso,Gibiers,Achat,76,Autres viandes,agrege,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : le gibier acheté est de la viande, 78 regroupe les animaux sur pied. Avant : 78 Aut. animaux sur pied (agrege)."
 ehcvm_conso,Gibiers,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 78 Aut. animaux sur pied."
 ehcvm_conso,Gombo frais,Achat,67,Autres legumes,agrege,Regroupé sous 'Autres legumes'.
 ehcvm_conso,Gombo frais,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 67 Autres legumes."
@@ -547,7 +547,7 @@ ehcvm_conso,Medic. tradi. hors hosp.,Achat,33,Medicaments/Pharm. men,agrege,Regr
 ehcvm_conso,Melon,Achat,69,Fruits,agrege,Regroupé sous 'Fruits'.
 ehcvm_conso,Melon,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 69 Fruits."
 ehcvm_conso,Melon,Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
-ehcvm_conso,"Meubles de salon et de salle à manger (fauteuils, table, chaises, armoires, etc.)",Achat,1006,table,agrege,"Regroupé sous 'table' (mobilier salon/salle à manger, durable ; cf. s12 'Salon'/'Table à manger')."
+ehcvm_conso,"Meubles de salon et de salle à manger (fauteuils, table, chaises, armoires, etc.)",Achat,1055,salon,proche,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : le poste 1055 'salon' existe. Avant : 1006 table (agrege)."
 ehcvm_conso,Mil,Achat,46,Mil,exact,Correspondance directe 'Mil'.
 ehcvm_conso,Mil,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 46 Mil."
 ehcvm_conso,Mil,Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
@@ -667,7 +667,7 @@ ehcvm_conso,Test Covid,Achat,,,sans_equivalent,"Produit lié à la pandémie de 
 ehcvm_conso,Thé soluble ou infusion,Achat,85,Autres thes/quinqueliba,agrege,Regroupé sous 'Autres thes/quinqueliba'.
 ehcvm_conso,Thé soluble ou infusion,Autoconso,201,Autoc. prod. agric.,incertain,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (non marchand) ; origine incertaine (produit transformé, cueilli ou ramassé). Avant 24/12 : 85 Autres thes/quinqueliba."
 ehcvm_conso,Thé soluble ou infusion,Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
-ehcvm_conso,Ticket de peage et assimilé,Achat,116,Frais de transport,agrege,Regroupé sous 'Frais de transport'.
+ehcvm_conso,Ticket de peage et assimilé,Achat,115,Aut. dep. entret. vehicules,agrege,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : parking et péages = services liés aux véhicules personnels (COICOP 07.2.4). Avant : 116 Frais de transport (agrege)."
 ehcvm_conso,"Tissus d'habillement: tissus pagne, tissu pagne du tisserand, tissu synthétique, etc",Achat,110,Tissus,exact,Correspondance directe 'Tissus'.
 ehcvm_conso,Tomate fraîche,Achat,63,Petites tomates,proche,Rattaché à 'Petites tomates' (seul poste tomate fraîche de l'oracle).
 ehcvm_conso,Tomate fraîche,Autoconso,201,Autoc. prod. agric.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 63 Petites tomates."
@@ -709,7 +709,7 @@ ehcvm_conso,Viande de bœuf,Don,,,sans_equivalent,"Don reçu exclu (décision du
 ehcvm_conso,Viande de chèvre,Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
 ehcvm_conso,Viande de chèvre,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 76 Autres viandes."
 ehcvm_conso,Viande de chèvre,Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
-ehcvm_conso,Viande de mouton,Achat,77,Mouton sur pied,proche,Rattaché à 'Mouton sur pied' (seul poste mouton de l'oracle ; pas de distinction pied/viande).
+ehcvm_conso,Viande de mouton,Achat,76,Autres viandes,agrege,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : viande achetée, 77 'Mouton sur pied' est l'animal sur pied. Avant : 77 Mouton sur pied (proche)."
 ehcvm_conso,Viande de mouton,Autoconso,202,Autoc. prod. elev.,agrege,"Autoconsommation -> poste d'autoconsommation de la nomenclature SEN (201/202/203, non marchand, comme l'oracle TaxIneq SEN). Avant 24/12 : 77 Mouton sur pied."
 ehcvm_conso,Viande de mouton,Don,,,sans_equivalent,"Don reçu exclu (décision du 24/12/2026, comme MLI_2021_PRODUITS) : dépense non payée par le ménage, pas de taxe indirecte supportée ; le do-file SEN 3a ne verse aucun poste « don » au fichier produits (les dons n'apparaissent qu'en revenu, 3b l. 272-323). Retrait compté sous le motif sans_equivalent, modep Don."
 ehcvm_conso,Viande de porc,Achat,76,Autres viandes,agrege,Regroupé sous 'Autres viandes'.
@@ -754,7 +754,7 @@ s12,"Cyclomoteur/Vélomoteur, motocyclette",,1039,motocyclette,exact,Corresponda
 s12,Fer à repasser à charbon,,1023,fer electrique,agrege,Regroupé sous 'fer electrique'.
 s12,Fer à repasser électrique,,1023,fer electrique,exact,Correspondance directe 'fer electrique'.
 s12,Four à micro-onde ou électrique,,1024,cuisiniere moderne,agrege,Regroupé sous 'cuisiniere moderne'.
-s12,Foyers améliorés,,1025,fourneau malgache,proche,Rattaché à 'fourneau malgache' (foyer amélioré traditionnel).
+s12,Foyers améliorés,,1026,fourneau ameliore,exact,"Correction du 29/12/2026 (instruction des désaccords juge LLM / correspondance, chantier OUT-17) : le poste 1026 'fourneau ameliore' existe. Avant : 1025 fourneau malgache (proche)."
 s12,Fusils de chasse,,108,Petit equip. de maison,incertain,Rattaché à 'Petit equip. de maison' faute de poste arme dédié ; à vérifier.
 s12,Groupe électrogène,,1035,groupe electro.,exact,Correspondance directe 'groupe electro.'.
 s12,Guitare,,108,Petit equip. de maison,incertain,Rattaché à 'Petit equip. de maison' faute de poste instrument de musique ; à vérifier.
