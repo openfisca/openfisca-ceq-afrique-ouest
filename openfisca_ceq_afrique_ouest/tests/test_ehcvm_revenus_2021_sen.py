@@ -46,10 +46,14 @@ GARDE_SEN_2021 = {
     # rattachées au chef (ConfigPays.proprietaire_hors_registre) ; empreinte avant : 4696030790284877000.
     # 25/12/2026 (décision de l'utilisateur) : dons en nature dans rev_i_autres (ConfigPays.dons_en_nature_dans_revenus) ;
     # empreinte avant : 6295223624699097595.
+    # Issue #71 (ventes de pêche mensuelles × mois de saison) : empreinte avant (pêche seule, sans pension
+    # alimentaire déplacée) : 2367020767654546053.
     # 29/12/2026 (Q329 a, décision de l'auteur) : pension alimentaire s05q08 sortie de rev_i_pensions vers
     # rev_i_autres_transferts (ConfigPays.pension_alimentaire_en_transfert_prive ; 19 individus, 3,75 Md pondérés) ;
-    # empreinte avant : 2367020767654546053 (retrouvée à l'identique en désactivant l'option).
-    "inc_hash": 6422082817470638304,
+    # empreinte avec pension seule (pêche non annualisée) : 6422082817470638304.
+    # Fusion des deux (#72 sur master après #74) : empreinte avec pêche annualisée ET pension déplacée (seul
+    # changement : les totaux ci-dessus restent inchangés, l'empreinte recalculée après fusion) : 2742728014577244454.
+    "inc_hash": 2742728014577244454,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -88,7 +92,9 @@ GARDE_SEN_2021 = {
         # 24/12/2026 (décision A) : 23 ventes d'élevage à propriétaire hors registre rattachées au chef (4,57 Md de
         # ventes pondérées) : −32,01 → −29,80 Md ; aucune ligne s10/cultures/pêche concernée. Ancienne valeur :
         # -32006287969.3841.
-        "rev_i_agricoles": -29799357973.72729,
+        # Issue #71 : ventes de pêche mensuelles × mois de saison (18.06) : pêche brute −18,38 → +85,18 Md ;
+        # rev_i_agricoles −29,80 → +73,26 Md. Ancienne valeur : -29799357973.72729.
+        "rev_i_agricoles": 73264977672.57437,
         "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 519704148508.0894,  # 25/12/2026 : + dons (avant 61411835712.15364)
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 990762703248.4629,
         "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
@@ -143,7 +149,10 @@ def test_sen_2021_peche_calculee():
     mais en 3 (s18_1_me : charges ménage ; s18_2_me/s18_3_me : ventes saison haute/basse, par espèce) — mêmes
     numéros de question (s18q19/s18q19a__0, s18q25/s18q25a__0) que la CIV, aucune table absente. Volet calculé,
     pas omis : charges pondérées 50,3 Md > ventes pondérées 31,9 Md -> pêche nette -18,4 Md (sur 87 ménages avec
-    vente identifiée, 3 avec charges sans vente)."""
+    vente identifiée, 3 avec charges sans vente).
+
+    Issue #71 : ventes « dans un mois » multipliées par le nombre de mois de leur saison (18.06, s18_1_me) ; charges
+    inchangées (12 derniers mois) : −18,38 → +85,18 Md ; aucun ménage vendeur sans mois renseigné."""
     dossier = repertoire_collection(r.SEN_2021.enquete)
     demo = r.demographie(r.SEN_2021, dossier)
     r.JOURNAL_ABSENCES.pop(("sen", 2021), None)
@@ -152,8 +161,9 @@ def test_sen_2021_peche_calculee():
     total = float((montants * poids).sum())
     assert not (montants == 0.0).all()
     assert n_avec == 87 and n_sans == 3
-    assert math.isclose(total, -18381020796.473053, rel_tol=1e-9)
+    assert math.isclose(total, 85176302657.29341, rel_tol=1e-9)  # avant l'issue #71 : -18381020796.473053
     assert "peche" not in r.JOURNAL_ABSENCES.get(("sen", 2021), {})
+    assert r.JOURNAL_CORRECTIONS[("sen", 2021)]["peche_ventes_sans_mois"]["lignes"] == 0
 
 
 def test_sen_2021_s15_beneficiaires_sans_bareme():
@@ -196,7 +206,8 @@ def test_sen_2021_garde_totaux_et_empreinte():
 def test_sen_2021_agricoles_anomalie_signalee():
     """ANOMALIE SIGNALÉE, CAUSE NON ÉTABLIE : ``rev_i_agricoles`` total pondéré négatif (−99,9 Md FCFA), porté
     par l'élevage (s17, −154,5 Md) et par la pêche nette (−18,4 Md, lot 6 : volet désormais calculé, voir
-    test_sen_2021_peche_calculee), compensés partiellement par les cultures (s16, +73,0 Md). Lot 6 : vérification
+    test_sen_2021_peche_calculee ; issue #71 : la pêche devient +85,2 Md une fois ses ventes mensuelles
+    annualisées), compensés partiellement par les cultures (s16, +73,0 Md). Lot 6 : vérification
     spécifique à l'élevage AVANT tout bornage (documentation DDI + .dta s17_me_sen2021) — aucun code de valeur
     manquante (type 9999999) trouvé dans les colonnes de charges/ventes, périodes de référence identiques à la CIV
     (12 derniers mois, moyenne mensuelle × nombre de mois), aucune ligne dupliquée par espèce. Le plus gros
@@ -226,13 +237,14 @@ def test_sen_2021_agricoles_anomalie_signalee():
     total_peche = float((m_peche * poids).sum())
     assert total_cultures > 0
     assert total_elevage < 0  # ANOMALIE CONFIRMÉE : figé pour suivre toute évolution, pas pour la valider
-    assert total_peche < 0  # pêche nette aussi négative (charges > ventes sur le périmètre déclaré)
+    assert total_peche > 0  # issue #71 : positive une fois les ventes annualisées (négative avant)
     # Volets appelés SANS bornage : total brut figé (avant le bornage du 24/12/2026, voir GARDE_SEN_2021).
     # 24/12/2026 : options élevage SEN (s17q40 en vente, s17q09 hors charges) : −99,86 → −39,50 Md (élevage brut
     # −154,53 → −94,16 Md). Ancienne valeur : -99861445667.09465.
     # 24/12/2026 (décision A, propriétaires hors registre au chef) : −39,50 → −37,29 Md. Ancienne valeur :
     # -39495004424.23865.
-    assert math.isclose(total_cultures + total_elevage + total_peche, -37288074428.58186, rel_tol=1e-9)
+    # Issue #71 (pêche annualisée) : −37,29 → +66,27 Md. Ancienne valeur : -37288074428.58186.
+    assert math.isclose(total_cultures + total_elevage + total_peche, 66269249025.1846, rel_tol=1e-9)
 
 
 def _elevage_brut(config):
