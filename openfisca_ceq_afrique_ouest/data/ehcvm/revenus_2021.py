@@ -537,7 +537,13 @@ def demographie(config, dossier):
 
 
 def consommation(config, dossier, demo):
-    """``cov_m_conso`` = ``dtot`` (nominal, annuel, non déflaté) ; ``cov_i_conso`` = ``dtot / hhsize``."""
+    """``cov_m_conso`` = ``dtot`` d'``ehcvm_welfare``, tel quel, annuel ; ``cov_i_conso`` = ``dtot / hhsize``.
+
+    Aucun déflateur appliqué ici (ni spatial ni temporel). Le ``dtot`` publié en tient déjà compte selon la vague :
+    EHCVM 2018 du Sénégal, ``dtot`` = Σ ``depan`` d'``ehcvm_conso`` hors code 152 (repas de fêtes et cérémonies)
+    / ``def_temp`` (déflateur temporel du producteur), loyer imputé et valeur d'usage des durables compris
+    (8 427,7 Md FCFA pondérés ; composition : ``revenus_depuis_depense.consommation_agregat_enquete``). C'est le
+    revenu disponible du scénario SEN 2018 (Q347 a)."""
     wel = table(dossier, config.t("ehcvm_welfare"), ["hhid", "hhsize", "dtot"])
     m = demo[["hhid"]].merge(wel, on="hhid", how="left", validate="m:1")
     cov_m_conso = m["dtot"].astype("float64")
