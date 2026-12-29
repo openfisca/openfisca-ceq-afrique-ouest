@@ -2,7 +2,7 @@ pays,enquete,annee,regime,cible,servie_lab,gelee,builder,note
 sen,esps,2011,reproduction,fichiers TaxIneq des do-files Stata de l'étude de 2020,oui,non,oui,household 170/170 et person 26/26 sans tolérance (docs/donnees/comparaison-stata-python.md)
 mli,emop,2011,reproduction,fichiers TaxIneq des do-files Stata de l'étude de 2020,oui,non,oui,household 105/106 (loyer imputé 2e-7 FCFA) et person 23/23
 civ,env,2015,reproduction,fichiers TaxIneq des do-files Stata de l'étude de 2020,oui,non,oui,législation 2014 ; household 487/487 et person 26/26 en mode conditionnel (alimentation reprise du run)
-sen,ehcvm,2021,reproduction,aucune (garde interne),non,non,oui,garde interne tenue à chaque PR sans cible externe (Q338 b) ; sert d'oracle à tbs-explorer
+sen,ehcvm,2021,reproduction,aucune (garde interne),oui,non,oui,garde interne tenue à chaque PR sans cible externe (Q338 b) ; servie provisoire par le lab protégé Sénégal (public-policy-labs/deploy#179) ; sert d'oracle à tbs-explorer
 mli,ehcvm,2021,ex_post,aucune,non,non,oui,provisoire ; pêche omise ; revenu de marché inférieur à la consommation (anomalie ouverte)
 civ,ehcvm,2021,ex_post,aucune,non,non,oui,provisoire ; garde recopiée du port du modèle pays (seconde implémentation)
 civ,ehcvm,2018,ex_post,aucune,non,oui,oui,provisoire ; vague gelée (Q319)

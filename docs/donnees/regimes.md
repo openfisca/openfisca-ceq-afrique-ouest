@@ -10,7 +10,7 @@ relevé ex post et les marqueurs des tests s'en déduisent.
 | Sénégal, ESPS 2011 | reproduction | fichiers TaxIneq de l'étude de 2020 | oui |
 | Mali, EMOP 2011 | reproduction | fichiers TaxIneq de l'étude de 2020 | oui |
 | Côte d'Ivoire, ENV 2015 | reproduction | fichiers TaxIneq de l'étude de 2020 (mode conditionnel) | oui |
-| Sénégal, EHCVM 2021 | reproduction | aucune : garde interne tenue à chaque PR | non |
+| Sénégal, EHCVM 2021 | reproduction | aucune : garde interne tenue à chaque PR | oui (lab protégé, provisoire) |
 | Mali, EHCVM 2021 | ex post | aucune | non |
 | Côte d'Ivoire, EHCVM 2021 | ex post | aucune | non |
 | Sénégal, EHCVM 2018 | ex post | aucune (candidate : papier de recherche AFD n° 338) | non |
