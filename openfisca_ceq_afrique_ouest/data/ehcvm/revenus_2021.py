@@ -66,11 +66,14 @@ class ModaliteInconnue(ValueError):
 
 @dataclass(frozen=True)
 class TablePeche:
-    """Une table de pêche : ``montants`` sommés ligne à ligne ; ``proprietaire`` (ventes seulement)."""
+    """Une table de pêche : ``montants`` sommés ligne à ligne ; ``proprietaire`` (ventes seulement) ; ``mois``
+    (ventes seulement) : préfixe des douze indicatrices Oui/Non des mois de la saison (``s18q06_1`` pour la saison
+    haute, ``s18q06_2`` pour la saison basse), lues dans ``ConfigPays.peche_table_mois`` (issue #71)."""
 
     racine: str
     montants: tuple
     proprietaire: str | None = None
+    mois: str | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +103,15 @@ class ConfigPays:
     """Racines de tables déclarées absentes de la collection (``"s18_4_me"``…)."""
     peche_charges: tuple = ()
     peche_ventes: tuple = ()
+    peche_table_mois: str | None = None
+    """Racine de la table des mois de saison (``s18_1_me``, question 18.06, une ligne par ménage). Si renseignée,
+    chaque vente de pêche dont la table porte ``mois`` est lue comme une vente MENSUELLE (« combien avez-vous reçu
+    de la vente de [ESPÈCES] DANS UN MOIS ? », questionnaire EHCVM-2 2021, feuille ``S18_Peche``) et multipliée
+    par le nombre de mois « Oui » de sa saison, pour la mettre sur la même période que les charges (12 derniers
+    mois). Ménage sans ligne ou sans mois renseigné : 0 mois, donc vente nulle (aucun mois inventé), journalisé
+    (``peche_ventes_sans_mois`` de :data:`JOURNAL_CORRECTIONS`). ``None`` : ventes lues telles quelles (règle
+    antérieure à l'issue #71). CIV et SEN 2021 : ``"s18_1_me"``. Millésimes antérieurs à 2021 : ignoré (2018 à traiter
+    à part, voir :func:`peche`)."""
     s15_libelles: dict = field(default_factory=dict)
     """Code s15 du pays -> début du libellé attendu dans la collection."""
     s15_beneficie: str = "s15q05"
@@ -215,8 +227,10 @@ CIV_2021 = ConfigPays(
                   "Copropriétaire avec titre ou acte", "Copropriétaire sans titre ni acte"),
     peche_charges=(TablePeche("s18_2_me", ("s18q08",)),
                    TablePeche("s18_3_me", ("s18q10", "s18q11", "s18q12", "s18q13"))),
-    peche_ventes=(TablePeche("s18_4_me", ("s18q19",), "s18q19a__0"),
-                  TablePeche("s18_5_me", ("s18q25",), "s18q25a__0")),
+    peche_ventes=(TablePeche("s18_4_me", ("s18q19",), "s18q19a__0", "s18q06_1"),
+                  TablePeche("s18_5_me", ("s18q25",), "s18q25a__0", "s18q06_2")),
+    # Issue #71 : ventes mensuelles × mois de saison (18.06), voir ConfigPays.peche_table_mois.
+    peche_table_mois="s18_1_me",
     s15_libelles={
         1: "Don de céréales", 2: "Don de farines", 3: "Don de nourriture pour les élèves",
         4: "Nourriture contre travail", 5: "Supplément alimentaire", 6: "Travaux publics à haute intensité",
@@ -250,8 +264,8 @@ SEN_PECHE_CHARGES = (
                             "s18q10", "s18q11", "s18q12", "s18q13")),
 )
 SEN_PECHE_VENTES = (
-    TablePeche("s18_2_me", ("s18q19",), "s18q19a__0"),
-    TablePeche("s18_3_me", ("s18q25",), "s18q25a__0"),
+    TablePeche("s18_2_me", ("s18q19",), "s18q19a__0", "s18q06_1"),
+    TablePeche("s18_3_me", ("s18q25",), "s18q25a__0", "s18q06_2"),
 )
 SEN_2021 = dataclasses.replace(
     CIV_2021,
@@ -861,9 +875,20 @@ def _somme_lignes(t, colonnes):
     return total
 
 
+def _mois_de_saison(config, dossier, ids, prefixe):
+    """Nombre de mois « Oui » parmi ``<prefixe>__1..12`` de ``config.peche_table_mois``, par ménage (``n_mois``).
+    Mois non renseigné (NaN) ou « Non » : non compté."""
+    colonnes = [f"{prefixe}__{k}" for k in range(1, 13)]
+    t = table(dossier, config.t(config.peche_table_mois), ids + colonnes)
+    n_mois = sum((t[c].astype("string") == config.oui).fillna(False).astype("float64") for c in colonnes)
+    return t[ids].assign(n_mois=n_mois).groupby(ids, as_index=False)["n_mois"].max()
+
+
 def peche(config, dossier, demo, borne=None):
     """Ventes de la pêche (tables ``peche_ventes`` de la config) moins charges (``peche_charges``, agrégées au
-    ménage). Tables déclarées absentes : journalisées ; si une table de VENTES manque, volet omis (zéros)."""
+    ménage). Tables déclarées absentes : journalisées ; si une table de VENTES manque, volet omis (zéros).
+    Si ``config.peche_table_mois`` est renseignée, chaque vente mensuelle est multipliée par le nombre de mois de
+    sa saison (issue #71 ; vente sans mois renseigné : 0, journalisée sous ``peche_ventes_sans_mois``)."""
     ids = ["grappe", "menage", "vague"]
     ventes_absentes = [v.racine for v in config.peche_ventes if v.racine in config.tables_absentes]
     if not config.peche_ventes or ventes_absentes:
@@ -881,11 +906,29 @@ def peche(config, dossier, demo, borne=None):
     if charges_menage is None:
         charges_menage = pd.Series(dtype="float64", index=pd.MultiIndex.from_tuples([], names=ids))
     ventes_items = []
+    # 2018 à traiter à part (issue #71) : les configs 2018 héritent de CIV_2021 par dataclasses.replace ; la règle
+    # n'y est pas appliquée tant que le portage 2018 de la pêche n'a pas été revu.
+    annualiser = config.peche_table_mois is not None and config.enquete.millesime >= 2021
+    sans_mois = {"lignes": 0, "montant": 0.0, "montant_pondere": 0.0}
     for spec in config.peche_ventes:
         t = table(dossier, config.t(spec.racine), ids + list(spec.montants) + [spec.proprietaire])
         vente = _somme_lignes(t, spec.montants)
+        if annualiser and spec.mois is not None:
+            mois = _mois_de_saison(config, dossier, ids, spec.mois)
+            n_mois = t[ids].merge(mois, on=ids, how="left")["n_mois"].fillna(0.0).to_numpy()
+            perdue = (vente != 0) & (n_mois == 0)
+            if perdue.any():
+                poids = t[ids].merge(table(dossier, config.t("ehcvm_welfare"), ids + ["hhweight"]), on=ids,
+                                     how="left")["hhweight"].astype("float64").fillna(0.0).to_numpy()
+                sans_mois["lignes"] += int(perdue.sum())
+                sans_mois["montant"] += float(vente[perdue].sum())
+                sans_mois["montant_pondere"] += float((vente[perdue] * poids[perdue.to_numpy()]).sum())
+            vente = vente * n_mois
         vente.index = pd.MultiIndex.from_frame(t[ids])
         ventes_items.append((vente, t[spec.proprietaire].to_numpy()))
+    if annualiser:
+        _journaliser_correction(config, "peche_ventes_sans_mois", sans_mois["lignes"], sans_mois["montant"],
+                                sans_mois["montant_pondere"])
     return _marge(config, demo, "peche", ids, ventes_items, charges_menage, borne)
 
 
