@@ -158,6 +158,20 @@ class customs_duties(Variable):
         return household("droits_douane", period)
 
 
+class excise_taxes(Variable):
+    value_type = float
+    entity = Household
+    definition_period = YEAR
+    label = "Excise Taxes"
+
+    def formula(household, period):
+        # Accises ad valorem par produit (droits_accises, générées par openfisca-ceq >= 3.1,
+        # décision Q220 a) ; 0 avec un cœur plus ancien.
+        if "droits_accises" not in household.simulation.tax_benefit_system.variables:
+            return household.empty_array()
+        return household("droits_accises", period)
+
+
 class employee_contributions_health(Variable):
     def formula(household, period):
         return household.sum(household.members("sante_salarie", period))
@@ -263,6 +277,7 @@ multi_country_custom_ceq_variables = [
     employer_contributions_health,
     employer_contributions_pensions,
     employer_other_contributions,
+    excise_taxes,
     nontaxable_income,
     pensions,
     personal_income_tax,
