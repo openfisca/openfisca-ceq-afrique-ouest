@@ -19,6 +19,7 @@ nav:
     - Vue d'ensemble: donnees/index.md
     - Description des tables d'entrée: donnees/description_donnees_input.md
     - Comparaison Stata / Python: donnees/comparaison-stata-python.md
+    - Régimes d'enquête: donnees/regimes.md
   - Pipeline: pipeline.md
   - Notebooks: notebooks.md
   - Référence d'API: reference.md

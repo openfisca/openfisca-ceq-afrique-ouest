@@ -70,8 +70,16 @@ docs = [
 include = ["openfisca_ceq_afrique_ouest*"]
 
 [tool.setuptools.package-data]
-openfisca_ceq_afrique_ouest = ["assets/*", "data/ehcvm/parametres/*.csv", "data/env_2015/parametres/*.csv",
+openfisca_ceq_afrique_ouest = ["assets/*", "registre_enquetes.csv", "data/ehcvm/parametres/*.csv", "data/env_2015/parametres/*.csv",
     "data/esps_2011/parametres/*.csv", "data/emop_2011/parametres/*.csv"]
+
+[tool.pytest.ini_options]
+# Régimes d'enquête (Q338 b, docs/donnees/regimes.md) : posés par tests/conftest.py d'après registre_enquetes.csv,
+# avec un marqueur enquete_<pays>_<enquete>_<année> par couple. Garde de fusion : pytest -m reproduction.
+markers = [
+    "reproduction: test sur données d'une enquête au régime reproduction (garde de fusion)",
+    "ex_post: test sur données d'une enquête au régime ex post (relevé périodique, ne bloque aucune fusion)",
+]
 
 [tool.uv.sources]
 # Développement et CI (openfisca-policy-app n'est pas sur PyPI). uv lit aussi cette source quand le paquet est tiré
