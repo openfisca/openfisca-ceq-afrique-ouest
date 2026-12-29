@@ -88,6 +88,16 @@ SEN_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("sen", 2021),
 retrait compté sous ``don_exclu`` depuis le 25/12/2026, ``sans_equivalent`` avant) : 16 292 lignes, 449,1 Md FCFA pondérés."""
 
 
+SEN_2018_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("sen", 2018),
+                                   fichier_correspondance="correspondance_ehcvm2018_sen.csv", s12_possede="Oui",
+                                   durables=SEN_DURABLES, dons_exclus=True)
+"""Même nomenclature cible que SEN 2021 (``TaxeIneq_prdt_SEN``, ESPS 2011) et mêmes règles (dons exclus, durables
+``SEN_DURABLES``). Correspondance 2018 (599 couples) reprise de tbs-explorer
+(``docs/notes/reproduction/senegal/correspondance-ehcvm2018-sen.csv``, 3ff7973 : libellés 2018 → 2021 → ``prod_id``,
+23 lignes relues à la main ; les codes ``codpr`` ne sont pas stables entre vagues), colonne ``label_env`` ajoutée
+depuis la correspondance et la nomenclature SEN 2021. ``s12q02`` 2018 : 'Oui'/'Non' (vérifié)."""
+
+
 MLI_DURABLES = (*range(51, 71), *range(72, 78), 79, 80, 81)
 """``prod_id`` durables de l'oracle ``TaxeIneq_prdt_MLI`` (ELIM/EMOP 2011, do-file ``2a-gen-cons-data.do`` : 51-82
 dépenses annuelles d'équipement) : colonne ``durable`` = 1 pour 51-70, 72-77, 79-81 ; 71 (« Voyages
@@ -222,6 +232,7 @@ __all__ = [
     "DURABLES",
     "MLI_2021_PRODUITS",
     "MLI_DURABLES",
+    "SEN_2018_PRODUITS",
     "SEN_2021_PRODUITS",
     "SEN_DURABLES",
     "SOURCES_ACHATS_DURABLES",

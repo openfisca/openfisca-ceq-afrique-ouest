@@ -1,0 +1,600 @@
+source,codpr,modep,prod_id,label_env,methode,justification
+ehcvm_conso, Haricot vert,Achat,67,Autres legumes,libelle_identique,1.00 -> Haricot vert
+ehcvm_conso, Haricot vert,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Haricot vert
+ehcvm_conso, Haricot vert,Don,,,regle_modep,1.00 -> Haricot vert
+ehcvm_conso,Abats et tripes,Achat,76,Autres viandes,libelle_identique,"1.00 -> Abats blancs (pieds, tête, etc.) et tripes (estomac, intestins, etc.)"
+ehcvm_conso,Abats et tripes,Autoconso,201,Autoc. prod. agric.,libelle_identique,"1.00 -> Abats blancs (pieds, tête, etc.) et tripes (estomac, intestins, etc.)"
+ehcvm_conso,Abats et tripes,Don,,,regle_modep,"1.00 -> Abats blancs (pieds, tête, etc.) et tripes (estomac, intestins, etc.)"
+ehcvm_conso,Ail,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Ail
+ehcvm_conso,Ail,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Ail
+ehcvm_conso,Ail,Don,,,regle_modep,1.00 ->  Ail
+ehcvm_conso,Aliments/entretien animaux de compagnie,Achat,106,Loisirs,libelle_identique,"1.00 -> Aliments, frais d'entretien, frais de vétérinaire des animaux de compagnie (chiens, chats, etc.)"
+ehcvm_conso,Allumettes,Achat,102,Bougie,libelle_identique,1.00 -> Allumettes
+ehcvm_conso,Ampoules electriques,Achat,1036,lampe torche,libelle_identique,1.00 -> Ampoules électriques pour le logement
+ehcvm_conso,Ananas,Achat,69,Fruits,libelle_identique,1.00 -> Ananas
+ehcvm_conso,Ananas,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 -> Ananas
+ehcvm_conso,Ananas,Don,,,regle_modep,1.00 -> Ananas
+ehcvm_conso,Antenne parabolique/decodeur,Valeur usage BD,,,regle_modep,1.00 -> Antenne parabolique / décodeur
+ehcvm_conso,Appareil TV,Valeur usage BD,,,regle_modep,1.00 -> Appareil TV
+ehcvm_conso,Appareil photo,Valeur usage BD,,,regle_modep,1.00 -> Appareil photo
+ehcvm_conso,Arachide grillée,Achat,56,Autres s/p arachide,libelle_identique,1.00 ->  Arachide grillée
+ehcvm_conso,Arachide grillée,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Arachide grillée
+ehcvm_conso,Arachide grillée,Don,,,regle_modep,1.00 ->  Arachide grillée
+ehcvm_conso,Arachides décortiquées ou pilées,Achat,54,Arachide decortiquee,relu,1.00 ->  Arachides décortiquées
+ehcvm_conso,Arachides décortiquées ou pilées,Autoconso,201,Autoc. prod. agric.,relu,1.00 ->  Arachides décortiquées
+ehcvm_conso,Arachides décortiquées ou pilées,Don,,,regle_modep,1.00 ->  Arachides décortiquées
+ehcvm_conso,Arachides fraîches en coques,Achat,54,Arachide decortiquee,libelle_identique,1.00 ->  Arachides fraîches en coques
+ehcvm_conso,Arachides fraîches en coques,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Arachides fraîches en coques
+ehcvm_conso,Arachides fraîches en coques,Don,,,regle_modep,1.00 ->  Arachides fraîches en coques
+ehcvm_conso,Arachides séchées en coques,Achat,54,Arachide decortiquee,libelle_identique,1.00 ->  Arachides séchées en coques
+ehcvm_conso,Arachides séchées en coques,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Arachides séchées en coques
+ehcvm_conso,Arachides séchées en coques,Don,,,regle_modep,1.00 ->  Arachides séchées en coques
+ehcvm_conso,Armoires et autres meubles,Valeur usage BD,,,regle_modep,1.00 -> Armoires et autres meubles
+ehcvm_conso,"Articles sport/detente (ballon, jeu de carte, etc.)",Achat,106,Loisirs,libelle_identique,"1.00 -> Articles de sport et de détente: ballon, jeu ludo, poids (pétanque), jeu de carte, jouets pour enfants, jeux vidéo, petits instruments de musique, etc"
+ehcvm_conso,"Arôme maggi, Jumbo",Achat,68,Bouillon,libelle_identique,"1.00 ->  Arôme (Maggi, Jumbo, etc.)"
+ehcvm_conso,"Arôme maggi, Jumbo",Don,,,regle_modep,"1.00 ->  Arôme (Maggi, Jumbo, etc.)"
+ehcvm_conso,Aspirateur,Valeur usage BD,,,regle_modep,1.00 -> Aspirateur
+ehcvm_conso,Attiéke,Achat,50,S/prod. mil/mais/sorgho,libelle_identique,1.00 ->  Attiéke
+ehcvm_conso,Attiéke,Don,,,regle_modep,1.00 ->  Attiéke
+ehcvm_conso,"Aubergine, Courge",Achat,67,Autres legumes,libelle_proche,"0.50 -> Aubergine,"
+ehcvm_conso,"Aubergine, Courge",Autoconso,201,Autoc. prod. agric.,libelle_proche,"0.50 -> Aubergine,"
+ehcvm_conso,"Aubergine, Courge",Don,,,regle_modep,"0.50 -> Aubergine,"
+ehcvm_conso,Autre légumes frais n.d.a.,Achat,67,Autres legumes,libelle_identique,1.00 ->  Autre légumes frais n.d.a
+ehcvm_conso,Autre légumes frais n.d.a.,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Autre légumes frais n.d.a
+ehcvm_conso,Autre légumes frais n.d.a.,Don,,,regle_modep,1.00 ->  Autre légumes frais n.d.a
+ehcvm_conso,Autres agrumes,Achat,69,Fruits,libelle_identique,"1.00 -> Autres agrumes (mandarine, pamplemousse, etc.)"
+ehcvm_conso,Autres agrumes,Autoconso,201,Autoc. prod. agric.,libelle_identique,"1.00 -> Autres agrumes (mandarine, pamplemousse, etc.)"
+ehcvm_conso,Autres agrumes,Don,,,regle_modep,"1.00 -> Autres agrumes (mandarine, pamplemousse, etc.)"
+ehcvm_conso,Autres condiments,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Autres condiments (laurier etc.)
+ehcvm_conso,Autres condiments,Don,,,regle_modep,1.00 ->  Autres condiments (laurier etc.)
+ehcvm_conso,Autres céréales,Achat,50,S/prod. mil/mais/sorgho,libelle_identique,1.00 -> Autres céréales
+ehcvm_conso,Autres céréales,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 -> Autres céréales
+ehcvm_conso,Autres céréales,Don,,,regle_modep,1.00 -> Autres céréales
+ehcvm_conso,Autres effets personnels,Achat,,,sans_equivalent_2021,"1.00 -> Autres effets personnels: valise, sac de voyage, sac à main, perruques, chapeau, lunettes solaires, parapluies, parasol, canne, porte-monnaie,portefeuille, articles pour fumeurs  articles pour bébé , articles funéraires"
+ehcvm_conso,Autres farines de céréales,Achat,50,S/prod. mil/mais/sorgho,libelle_identique,1.00 -> Autres farines de céréales
+ehcvm_conso,Autres farines de céréales,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Autres farines de céréales
+ehcvm_conso,Autres farines de céréales,Don,,,regle_modep,1.00 -> Autres farines de céréales
+ehcvm_conso,Autres fruits,Achat,69,Fruits,relu,"1.00 -> Autres fruits (tamarin noir, liane sauvage, raisin, fraise, pomme sauvage, etc.)"
+ehcvm_conso,Autres fruits,Autoconso,201,Autoc. prod. agric.,relu,"1.00 -> Autres fruits (tamarin noir, liane sauvage, raisin, fraise, pomme sauvage, etc.)"
+ehcvm_conso,Autres fruits,Don,,,regle_modep,"1.00 -> Autres fruits (tamarin noir, liane sauvage, raisin, fraise, pomme sauvage, etc.)"
+ehcvm_conso,Autres huiles n.d.a.,Achat,58,Huiles vegetales,libelle_identique,1.00 -> Huile de coton | Huile de soja
+ehcvm_conso,Autres huiles n.d.a.,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Huile de coton | Huile de soja
+ehcvm_conso,Autres huiles n.d.a.,Don,,,regle_modep,1.00 -> Huile de coton | Huile de soja
+ehcvm_conso,Autres légumes en feuilles,Achat,67,Autres legumes,libelle_identique,1.00 ->  Autres légumes en feuilles
+ehcvm_conso,Autres légumes en feuilles,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Autres légumes en feuilles
+ehcvm_conso,Autres légumes en feuilles,Don,,,regle_modep,1.00 ->  Autres légumes en feuilles
+ehcvm_conso,Autres légumes secs n.d.a.,Achat,65,Niebe sec,libelle_identique,1.00 ->  Autres légumes secs n.d.a
+ehcvm_conso,Autres produits alimentaires,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Autres produits alimentaires (noix de pomme sauvage)
+ehcvm_conso,Autres produits alimentaires,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 ->  Autres produits alimentaires (noix de pomme sauvage)
+ehcvm_conso,Autres produits alimentaires,Don,,,regle_modep,1.00 ->  Autres produits alimentaires (noix de pomme sauvage)
+ehcvm_conso,"Autres produits de toilettes (rasoir,  coton,  etc.)",Achat,104,Hygiene/soin corporel,libelle_identique,"1.00 -> Autres produits de toilettes (rasoir, coton, crème/mousse à raser etc.)"
+ehcvm_conso,Autres produits laitiers,Achat,95,Autres prod. laitiers,libelle_identique,1.00 -> Autres produits laitiers
+ehcvm_conso,Autres services recreatifs (photo),Achat,106,Loisirs,libelle_identique,"1.00 -> Autres services récréatifs: services de photographe (développement, tirage), photo d'identité, etc"
+ehcvm_conso,"Autres services: annonce radio, tv, etc.",Achat,,,sans_equivalent_2021,"0.75 -> Autres services: annonce à la radio, dans un journal/à la télévision, pompe funèbre"
+ehcvm_conso,Autres tisanes et infusions,Achat,85,Autres thes/quinqueliba,libelle_identique,"1.00 ->  Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)"
+ehcvm_conso,Autres tisanes et infusions,Autoconso,201,Autoc. prod. agric.,libelle_identique,"1.00 ->  Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)"
+ehcvm_conso,Autres tisanes et infusions,Don,,,regle_modep,"1.00 ->  Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)"
+ehcvm_conso,Autres tubercules n.d.a.,Achat,67,Autres legumes,libelle_identique,1.00 ->  Autres tubercules n.d.a
+ehcvm_conso,Autres tubercules n.d.a.,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 ->  Autres tubercules n.d.a
+ehcvm_conso,Autres tubercules n.d.a.,Don,,,regle_modep,1.00 ->  Autres tubercules n.d.a
+ehcvm_conso,"Autres ustensiles de menage: seau, biberon, etc.",Achat,108,Petit equip. de maison,libelle_identique,"1.00 -> Autres ustensiles de ménage: seau, bouilloire, biberon, poubelle, tasses, cafétière non électrique, théière, calebasse, louche, jarre, canari,mortier, pilon"
+ehcvm_conso,Autres volailles domestiques,Achat,79,Volaille,libelle_identique,1.00 -> Viande d'autres volailles domestiques
+ehcvm_conso,Autres volailles domestiques,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Viande d'autres volailles domestiques
+ehcvm_conso,Autres volailles domestiques,Don,,,regle_modep,1.00 -> Viande d'autres volailles domestiques
+ehcvm_conso,Avocats,Achat,69,Fruits,libelle_identique,1.00 -> Avocats
+ehcvm_conso,Avocats,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 -> Avocats
+ehcvm_conso,Avocats,Don,,,regle_modep,1.00 -> Avocats
+ehcvm_conso,Banane douce,Achat,69,Fruits,libelle_identique,1.00 -> Banane douce
+ehcvm_conso,Banane douce,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Banane douce
+ehcvm_conso,Banane douce,Don,,,regle_modep,1.00 -> Banane douce
+ehcvm_conso,"Beignets, galettes",Achat,91,Gateaux/biscuits,libelle_identique,"1.00 -> Beignets, galettes"
+ehcvm_conso,"Beignets, galettes",Autoconso,201,Autoc. prod. agric.,libelle_identique,"1.00 -> Beignets, galettes"
+ehcvm_conso,"Beignets, galettes",Don,,,regle_modep,"1.00 -> Beignets, galettes"
+ehcvm_conso,Beurre,Achat,,,sans_equivalent_2021,1.00 -> Beurre
+ehcvm_conso,Beurre,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Beurre
+ehcvm_conso,Beurre,Don,,,regle_modep,1.00 -> Beurre
+ehcvm_conso,Beurre de karité,Achat,,,sans_equivalent_2021,1.00 -> Beurre de karité
+ehcvm_conso,Beurre de karité,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Beurre de karité
+ehcvm_conso,Beurre de karité,Don,,,regle_modep,1.00 -> Beurre de karité
+ehcvm_conso,Bicyclette,Valeur usage BD,,,regle_modep,1.00 -> Bicyclette/Vélo de course
+ehcvm_conso,"Bijoux: boucles, colliers, etc.",Achat,124,Bijoux,libelle_identique,"1.00 -> Boucle d'oreilles, colliers, bracelets, bijoux, autres articles de bijouterie et joaillerie n.d.a"
+ehcvm_conso,Billet lotterie/PMU,Achat,106,Loisirs,libelle_proche,"0.67 -> Billet de loterie nationale, billet de PMU et tout autre pari sportif"
+ehcvm_conso,Biscuits,Achat,91,Gateaux/biscuits,libelle_identique,1.00 -> Biscuits
+ehcvm_conso,Biscuits,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 -> Biscuits
+ehcvm_conso,Biscuits,Don,,,regle_modep,1.00 -> Biscuits
+ehcvm_conso,Bières et vins traditionnels,Achat,88,Boissons alcoolisees,libelle_identique,"1.00 ->  Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)"
+ehcvm_conso,Bières et vins traditionnels,Autoconso,201,Autoc. prod. agric.,libelle_identique,"1.00 ->  Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)"
+ehcvm_conso,Bières et vins traditionnels,Don,,,regle_modep,"1.00 ->  Bières et vins traditionnels (dolo, vin de palme, vin de raphia, vin de cajou, etc.)"
+ehcvm_conso,Bières industrielles,Achat,88,Boissons alcoolisees,libelle_identique,1.00 -> Bières industrielles
+ehcvm_conso,Bières industrielles,Don,,,regle_modep,1.00 -> Bières industrielles
+ehcvm_conso,Blé,Achat,,,sans_equivalent_2021,1.00 -> Blé
+ehcvm_conso,Blé,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Blé
+ehcvm_conso,Blé,Don,,,regle_modep,1.00 -> Blé
+ehcvm_conso,Bois de chauffe acheté,Achat,100,Bois,libelle_identique,1.00 -> Bois de chauffe acheté
+ehcvm_conso,Bois de chauffe ramassé (estimer la valeur),Achat,201,Autoc. prod. agric.,relu,1.00 -> 
+ehcvm_conso,Boissons gazeuses,Achat,86,Boissons non alcoolisees,libelle_identique,"1.00 ->  Boissons gazeuses (coca, etc.)"
+ehcvm_conso,Boissons gazeuses,Autoconso,201,Autoc. prod. agric.,regle_autoconso,"1.00 ->  Boissons gazeuses (coca, etc.)"
+ehcvm_conso,Boissons gazeuses,Don,,,regle_modep,"1.00 ->  Boissons gazeuses (coca, etc.)"
+ehcvm_conso,Bonbonne de gaz,Valeur usage BD,,,regle_modep,1.00 -> Bonbonne de gaz
+ehcvm_conso,Bougies,Achat,102,Bougie,libelle_identique,1.00 -> Bougies
+ehcvm_conso,Brosse a dents,Achat,104,Hygiene/soin corporel,libelle_identique,1.00 -> Brosse à dents
+ehcvm_conso,Café,Achat,82,Cafe en grains,relu,1.00 ->  Café en poudre
+ehcvm_conso,Café,Don,,,regle_modep,1.00 ->  Café en poudre
+ehcvm_conso,Camera Video,Valeur usage BD,,,regle_modep,1.00 -> Caméra Vidéo
+ehcvm_conso,Camescope,Valeur usage BD,,,regle_modep,1.00 -> Camescope
+ehcvm_conso,Canne à sucre,Achat,69,Fruits,libelle_identique,1.00 -> Canne à sucre
+ehcvm_conso,Canne à sucre,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 -> Canne à sucre
+ehcvm_conso,Canne à sucre,Don,,,regle_modep,1.00 -> Canne à sucre
+ehcvm_conso,"Caramel, bonbons, confiseries",Achat,71,Aut. condiments,libelle_identique,"1.00 ->  Caramel, bonbons, confiseries, etc"
+ehcvm_conso,"Caramel, bonbons, confiseries",Don,,,regle_modep,"1.00 ->  Caramel, bonbons, confiseries, etc"
+ehcvm_conso,Carburant groupe electrogene usage domestique,Achat,114,Carburant,libelle_identique,1.00 -> Carburant pour groupe electrogène à usage domestique
+ehcvm_conso,Carburant pour motocyclette,Achat,114,Carburant,libelle_identique,1.00 -> Carburant pour motocyclette
+ehcvm_conso,Carburant pour véhicule,Achat,114,Carburant,libelle_identique,1.00 -> Carburant pour véhicule
+ehcvm_conso,Carotte,Achat,67,Autres legumes,libelle_identique,1.00 -> Carotte
+ehcvm_conso,Carotte,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Carotte
+ehcvm_conso,Carotte,Don,,,regle_modep,1.00 -> Carotte
+ehcvm_conso,Chaine Hi Fi,Valeur usage BD,,,regle_modep,1.00 -> Chaîne Hi Fi
+ehcvm_conso,Charbon de bois/Charbon minéral,Achat,99,Charbon de bois,libelle_identique,1.00 -> Charbon de bois/Charbon minéral
+ehcvm_conso,"Charcuterie, conserves viandes",Achat,76,Autres viandes,libelle_identique,"1.00 -> Charcuterie (jambon, saucisson), conserves de viandes"
+ehcvm_conso,"Charcuterie, conserves viandes",Don,,,regle_modep,"1.00 -> Charcuterie (jambon, saucisson), conserves de viandes"
+ehcvm_conso,Chaussures enfants,Achat,112,Chaussures,libelle_identique,1.00 -> Chaussures enfants
+ehcvm_conso,Chaussures femmes,Achat,112,Chaussures,libelle_identique,1.00 -> Chaussures femmes
+ehcvm_conso,Chaussures hommes,Achat,112,Chaussures,libelle_identique,1.00 -> Chaussures hommes
+ehcvm_conso,Chocolat,Achat,86,Boissons non alcoolisees,libelle_identique,1.00 ->  Chocolat en poudre
+ehcvm_conso,Chocolat,Don,,,regle_modep,1.00 ->  Chocolat en poudre
+ehcvm_conso,Chocolat en poudre,Achat,86,Boissons non alcoolisees,libelle_identique,1.00 ->  Chocolat en poudre
+ehcvm_conso,Chocolat en poudre,Don,,,regle_modep,1.00 ->  Chocolat en poudre
+ehcvm_conso,Choux,Achat,62,Choux,libelle_identique,1.00 -> Choux
+ehcvm_conso,Choux,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Choux
+ehcvm_conso,Choux,Don,,,regle_modep,1.00 -> Choux
+ehcvm_conso,"Cigarettes, Tabac",Achat,105,Cigarette-tabac,libelle_identique,"1.00 -> Cigarettes, Tabac"
+ehcvm_conso,Citrons,Achat,69,Fruits,libelle_identique,1.00 -> Citrons
+ehcvm_conso,Citrons,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Citrons
+ehcvm_conso,Citrons,Don,,,regle_modep,1.00 -> Citrons
+ehcvm_conso,Climatiseurs/splits,Valeur usage BD,,,regle_modep,1.00 -> Climatiseurs/Splits amovibles
+ehcvm_conso,Concentré de tomate,Achat,61,Pate de tomate,libelle_identique,1.00 ->  Concentré de tomate
+ehcvm_conso,Concentré de tomate,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 ->  Concentré de tomate
+ehcvm_conso,Concentré de tomate,Don,,,regle_modep,1.00 ->  Concentré de tomate
+ehcvm_conso,Concombre,Achat,67,Autres legumes,libelle_identique,1.00 -> Concombre
+ehcvm_conso,Concombre,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Concombre
+ehcvm_conso,Concombre,Don,,,regle_modep,1.00 -> Concombre
+ehcvm_conso,Congelateur,Valeur usage BD,,,regle_modep,1.00 -> Congélateur
+ehcvm_conso,Conserves de poisson,Achat,,,sans_equivalent_2021,1.00 -> Conserves de poisson
+ehcvm_conso,Conserves de poisson,Don,,,regle_modep,1.00 -> Conserves de poisson
+ehcvm_conso,Consultation dentiste,Achat,32,Consultation menage,libelle_identique,1.00 -> Consultation dentiste
+ehcvm_conso,Consultation generaliste,Achat,32,Consultation menage,libelle_identique,1.00 -> Consultation generaliste
+ehcvm_conso,Consultation guerisseur,Achat,32,Consultation menage,libelle_identique,1.00 -> Consultation guerisseur
+ehcvm_conso,Consultation specialiste,Achat,32,Consultation menage,libelle_identique,1.00 -> Consultation specialiste
+ehcvm_conso,Contraceptif,Achat,33,Medicaments/Pharm. men,libelle_identique,1.00 -> Contraceptifs
+ehcvm_conso,Cours soutien primaire,Achat,5,Autre education 09/10,libelle_proche,"0.67 -> Aut. (soutien, repet.) primaire"
+ehcvm_conso,Cours soutien secondaire1,Achat,5,Autre education 09/10,relu,"1.00 -> Aut. (soutien, repet.) secondaire 1"
+ehcvm_conso,Cours soutien secondaire2,Achat,5,Autre education 09/10,relu,"1.00 -> Aut. (soutien, repet.) secondaire 2"
+ehcvm_conso,Cours soutien superieur,Achat,5,Autre education 09/10,libelle_proche,"0.67 -> Aut. (soutien, repet.) supérieur"
+ehcvm_conso,"Crabes, crevettes, fruits de mer",Achat,72,Poissons frais,libelle_proche,0.50 -> Autres fruits de mer
+ehcvm_conso,"Crabes, crevettes, fruits de mer",Autoconso,203,Autoc. prod. peche,libelle_proche,0.50 -> Autres fruits de mer
+ehcvm_conso,"Crabes, crevettes, fruits de mer",Don,,,regle_modep,0.50 -> Autres fruits de mer
+ehcvm_conso,Croissants,Achat,91,Gateaux/biscuits,libelle_identique,1.00 -> Croissants
+ehcvm_conso,Croissants,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 -> Croissants
+ehcvm_conso,Croissants,Don,,,regle_modep,1.00 -> Croissants
+ehcvm_conso,Cube alimentaire,Achat,68,Bouillon,libelle_identique,"1.00 ->  Cube alimentaire (Maggi, Jumbo, )"
+ehcvm_conso,Cube alimentaire,Autoconso,201,Autoc. prod. agric.,regle_autoconso,"1.00 ->  Cube alimentaire (Maggi, Jumbo, )"
+ehcvm_conso,Cube alimentaire,Don,,,regle_modep,"1.00 ->  Cube alimentaire (Maggi, Jumbo, )"
+ehcvm_conso,Cuisiniere gaz/electrique,Valeur usage BD,,,regle_modep,1.00 -> Cuisinière à gaz ou électrique
+ehcvm_conso,Cyclomoteur/Vélomoteur,Valeur usage BD,,,regle_modep,"1.00 -> Cyclomoteur/Vélomoteur, motocyclette"
+ehcvm_conso,Dattes,Achat,69,Fruits,libelle_identique,1.00 -> Dattes
+ehcvm_conso,Dattes,Don,,,regle_modep,1.00 -> Dattes
+ehcvm_conso,Eau aupres revendeur,Achat,130,Eau chez voisin,libelle_identique,1.00 -> Eau aupres revendeur
+ehcvm_conso,Eau minérale/ filtrée,Achat,86,Boissons non alcoolisees,libelle_identique,1.00 ->  Eau minérale/ filtrée
+ehcvm_conso,Eau minérale/ filtrée,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Eau minérale/ filtrée
+ehcvm_conso,Eau minérale/ filtrée,Don,,,regle_modep,1.00 ->  Eau minérale/ filtrée
+ehcvm_conso,Examens medicaux,Achat,35,Examens med. men.,libelle_identique,1.00 -> Examens medicaux hors hosp.
+ehcvm_conso,Facture abonnement cable,Achat,141,Cable facture,libelle_identique,1.00 -> Facture abonnement cable
+ehcvm_conso,Facture eau courante,Achat,129,Eau sur facture,libelle_identique,1.00 -> Facture eau courante
+ehcvm_conso,Facture electricite,Achat,133,Electricite facture,libelle_identique,1.00 -> Facture electricite
+ehcvm_conso,Facture internet,Achat,140,Internet facture,libelle_identique,1.00 -> Facture internet
+ehcvm_conso,Facture telephone fixe,Achat,,,sans_equivalent_2021,1.00 -> Facture telephone fixe
+ehcvm_conso,Farine de blé local ou importé,Achat,,,sans_equivalent_2021,1.00 -> Farine de blé local ou importé
+ehcvm_conso,Farine de blé local ou importé,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Farine de blé local ou importé
+ehcvm_conso,Farine de blé local ou importé,Don,,,regle_modep,1.00 -> Farine de blé local ou importé
+ehcvm_conso,Farine de maïs,Achat,50,S/prod. mil/mais/sorgho,libelle_identique,1.00 -> Farine de maïs
+ehcvm_conso,Farine de maïs,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Farine de maïs
+ehcvm_conso,Farine de maïs,Don,,,regle_modep,1.00 -> Farine de maïs
+ehcvm_conso,Farine de mil,Achat,50,S/prod. mil/mais/sorgho,libelle_identique,1.00 -> Farine de mil
+ehcvm_conso,Farine de mil,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Farine de mil
+ehcvm_conso,Farine de mil,Don,,,regle_modep,1.00 -> Farine de mil
+ehcvm_conso,Farines de manioc,Achat,50,S/prod. mil/mais/sorgho,libelle_identique,1.00 ->  Farines de manioc
+ehcvm_conso,Farines de manioc,Don,,,regle_modep,1.00 ->  Farines de manioc
+ehcvm_conso,Fer repasser charbon,Valeur usage BD,,,regle_modep,1.00 -> Fer à repasser à charbon
+ehcvm_conso,Fer repasser electrique,Valeur usage BD,,,regle_modep,1.00 -> Fer à repasser électrique
+ehcvm_conso,Feuilles locales 1,Achat,67,Autres legumes,libelle_proche,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 1,Autoconso,201,Autoc. prod. agric.,libelle_proche,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 1,Don,,,regle_modep,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 2,Achat,67,Autres legumes,libelle_proche,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 2,Autoconso,201,Autoc. prod. agric.,libelle_proche,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 2,Don,,,regle_modep,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 3,Achat,67,Autres legumes,libelle_proche,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 3,Don,,,regle_modep,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 4,Achat,67,Autres legumes,libelle_proche,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 4,Autoconso,201,Autoc. prod. agric.,libelle_proche,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Feuilles locales 4,Don,,,regle_modep,0.50 ->  Autres légumes en feuilles
+ehcvm_conso,Fonio,Achat,49,Fonio,libelle_identique,1.00 -> Fonio
+ehcvm_conso,Fonio,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Fonio
+ehcvm_conso,Fonio,Don,,,regle_modep,1.00 -> Fonio
+ehcvm_conso,Formation professionnelle,Achat,,,sans_equivalent_2021,"1.00 -> Formation professionnelle (en particulier directement auprès des ateliers, maîtres,"
+ehcvm_conso,Four micro-onde/electrique,Valeur usage BD,,,regle_modep,1.00 -> Four à micro-onde ou électrique
+ehcvm_conso,Foyers ameliores,Valeur usage BD,,,regle_modep,1.00 -> Foyers améliorés
+ehcvm_conso,Frais abonnement reseau eau,Achat,129,Eau sur facture,libelle_identique,1.00 -> Frais d'abonnement au réseau de distribution d'eau
+ehcvm_conso,Frais abonnement reseau electricite,Achat,133,Electricite facture,libelle_identique,1.00 -> Frais d'abonnement au réseau de distribution d'électricité
+ehcvm_conso,Frais assurance maison,Achat,,,sans_equivalent_2021,1.00 -> Frais d'assurance d'une maison ou tout autre bien qu'un moyen de transport
+ehcvm_conso,Frais assurance maladie,Achat,,,sans_equivalent_2021,1.00 -> Frais d'assurance maladie
+ehcvm_conso,Frais assurance moyen transport individuel,Achat,,,sans_equivalent_2021,"1.00 -> Frais d'assurance d'un moyen de transport individuel (auto, moto, etc.), assurance de voyage"
+ehcvm_conso,Frais assurance vie,Achat,,,sans_equivalent_2021,1.00 -> Frais d'assurance vie
+ehcvm_conso,Frais blanchiment vetements/linge,Achat,97,Savon/produits entretien,libelle_identique,"1.00 -> Frais de blanchiment des vêtements, linge, etc. (Pressing)"
+ehcvm_conso,Frais communication tel. cabine,Achat,,,sans_equivalent_2021,0.75 -> Frais de communication téléphonique dans une cabine/ télécentre
+ehcvm_conso,Frais cours particuliers pour adultes,Achat,,,sans_equivalent_2021,1.00 -> Frais de cours particuliers pour adultes (alphabétisation) et personnes non scolarisées
+ehcvm_conso,Frais de coiffure/manicure homme et femme,Achat,104,Hygiene/soin corporel,libelle_proche,"0.80 -> Frais de coiffure homme et femme (salon, tressage, mèches, coupe, etc.), manucure, pédicure"
+ehcvm_conso,Frais de confection enfants,Achat,111,Confection,libelle_identique,1.00 -> Frais de confection et de réparation de vêtements enfants
+ehcvm_conso,Frais de confection femme,Achat,111,Confection,libelle_identique,"1.00 -> Frais de confection et de réparation de vêtements femme: robe, pantalon, jupe, ensemble, réparation, location, etc"
+ehcvm_conso,Frais de confection homme,Achat,111,Confection,libelle_identique,"1.00 -> Frais de confection et de réparation de vêtements homme: ensemble, pantalon, chemise, réparation, location vêtemen"
+ehcvm_conso,Frais de demenagement,Achat,,,sans_equivalent_2021,1.00 -> Frais de déménagement
+ehcvm_conso,Frais de mouture des céréales,Achat,118,Frais mouture cereales,libelle_identique,1.00 -> Frais de mouture des céréales
+ehcvm_conso,Frais de parking,Achat,116,Frais de transport,libelle_identique,1.00 -> Frais de parking
+ehcvm_conso,Frais de photocopies,Achat,106,Loisirs,libelle_identique,1.00 -> Frais de photocopies de document
+ehcvm_conso,Frais de timbre/mandat,Achat,,,sans_equivalent_2021,"1.00 -> Frais de timbre postaux, d'expédition de mandat, etc"
+ehcvm_conso,Frais entretien chaussures,Achat,112,Chaussures,libelle_identique,"1.00 -> Frais d'entretien et de réparation de chaussures: cirage, ressemelage, etc"
+ehcvm_conso,Frais envoi fax,Achat,,,sans_equivalent_2021,1.00 -> Frais d'envoi de fax
+ehcvm_conso,Frais legalisation doc. Adm.,Achat,,,sans_equivalent_2021,"0.50 -> Frais de légalisation (confection) de documents administratifs (actes d'Etat-civil,diplômes)"
+ehcvm_conso,Frais ramassage des ordures menageres,Achat,137,Depense ordures,libelle_identique,1.00 -> Frais de ramassage des ordures ménagères
+ehcvm_conso,Frais scolarite primaire,Achat,1,Insc./scolarite 09/10,relu,1.00 -> Frais insc./scol. primaire
+ehcvm_conso,Frais scolarite secondaire1,Achat,1,Insc./scolarite 09/10,relu,1.00 -> Frais insc./scol. secondaire 1
+ehcvm_conso,Frais scolarite secondaire2,Achat,1,Insc./scolarite 09/10,relu,1.00 -> Frais insc./scol. secondaire 2
+ehcvm_conso,Frais scolarite superieur,Achat,1,Insc./scolarite 09/10,relu,1.00 -> Frais insc./scol. supérieur
+ehcvm_conso,Frais transport  interlocalite eau,Achat,116,Frais de transport,libelle_proche,"0.75 -> Transport  interlocalité par eau (bateau, pirogue, pinasse)"
+ehcvm_conso,Frais transport interlocalite animal,Achat,116,Frais de transport,relu,1.00 -> Transport inter-localité à traction animale
+ehcvm_conso,Frais transport interlocalite voiture,Achat,116,Frais de transport,relu,1.00 -> Transport inter-localité par voitures
+ehcvm_conso,"Frais visa, taxes aeroport",Achat,,,sans_equivalent_2021,"1.00 -> Frais de visa, taxes d'aéroport"
+ehcvm_conso,Fromage,Achat,95,Autres prod. laitiers,libelle_identique,1.00 -> Fromage
+ehcvm_conso,Fromage,Don,,,regle_modep,1.00 -> Fromage
+ehcvm_conso,"Gari, tapioca",Achat,50,S/prod. mil/mais/sorgho,libelle_identique,"1.00 ->  Gari, tapioca"
+ehcvm_conso,Gaz domestique,Achat,98,Gaz,libelle_identique,1.00 -> Gaz domestique
+ehcvm_conso,Gibiers,Achat,78,Aut. animaux sur pied,libelle_identique,1.00 -> Gibiers
+ehcvm_conso,Gibiers,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Gibiers
+ehcvm_conso,Gibiers,Don,,,regle_modep,1.00 -> Gibiers
+ehcvm_conso,Gingembre,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Gingembre frais |  Gingembre moulu
+ehcvm_conso,Gingembre,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Gingembre frais |  Gingembre moulu
+ehcvm_conso,Gingembre,Don,,,regle_modep,1.00 ->  Gingembre frais |  Gingembre moulu
+ehcvm_conso,Gombo frais,Achat,67,Autres legumes,libelle_identique,1.00 -> Gombo frais
+ehcvm_conso,Gombo frais,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Gombo frais
+ehcvm_conso,Gombo frais,Don,,,regle_modep,1.00 -> Gombo frais
+ehcvm_conso,Gombo sec,Achat,67,Autres legumes,libelle_identique,1.00 -> Gombo sec
+ehcvm_conso,Gombo sec,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Gombo sec
+ehcvm_conso,Gombo sec,Don,,,regle_modep,1.00 -> Gombo sec
+ehcvm_conso,Groupe electrogene,Valeur usage BD,,,regle_modep,1.00 -> Groupe électrogène
+ehcvm_conso,Guitare,Valeur usage BD,,,regle_modep,1.00 -> Guitare
+ehcvm_conso,Gâteaux,Achat,91,Gateaux/biscuits,libelle_identique,1.00 -> Gâteaux
+ehcvm_conso,Gâteaux,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Gâteaux
+ehcvm_conso,Gâteaux,Don,,,regle_modep,1.00 -> Gâteaux
+ehcvm_conso,Habits acquis fetes,Achat,121,Ceremonies,libelle_proche,0.67 -> Habits/chauss. fêtes
+ehcvm_conso,Hospitalisation,Achat,34,Hospitalisation men.,libelle_identique,1.00 -> Hospitalisation
+ehcvm_conso,Huile d'arachide,Achat,59,Huiles arachide,libelle_identique,1.00 -> Huile d'arachide 'Segal' | Huile d'arachide raffinée
+ehcvm_conso,Huile d'arachide,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Huile d'arachide 'Segal' | Huile d'arachide raffinée
+ehcvm_conso,Huile d'arachide,Don,,,regle_modep,1.00 -> Huile d'arachide 'Segal' | Huile d'arachide raffinée
+ehcvm_conso,Huile de coton,Achat,58,Huiles vegetales,libelle_identique,1.00 -> Huile de coton
+ehcvm_conso,Huile de coton,Don,,,regle_modep,1.00 -> Huile de coton
+ehcvm_conso,Huile de palme raffinée,Achat,57,Huiles de palme,libelle_identique,1.00 -> Huile de palme raffinée
+ehcvm_conso,Huile de palme raffinée,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 -> Huile de palme raffinée
+ehcvm_conso,Huile de palme raffinée,Don,,,regle_modep,1.00 -> Huile de palme raffinée
+ehcvm_conso,Huile de palme rouge,Achat,57,Huiles de palme,libelle_identique,1.00 -> Huile de palme rouge
+ehcvm_conso,Huile de palme rouge,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Huile de palme rouge
+ehcvm_conso,Huile de palme rouge,Don,,,regle_modep,1.00 -> Huile de palme rouge
+ehcvm_conso,Huile de soja/végétale,Achat,58,Huiles vegetales,libelle_proche,0.67 -> Huile de soja
+ehcvm_conso,Huile de soja/végétale,Autoconso,201,Autoc. prod. agric.,libelle_proche,0.67 -> Huile de soja
+ehcvm_conso,Huile de soja/végétale,Don,,,regle_modep,0.67 -> Huile de soja
+ehcvm_conso,Huile d’arachide (ségal),Achat,59,Huiles arachide,libelle_proche,0.67 -> Huile d'arachide 'Segal'
+ehcvm_conso,Huile d’arachide (ségal),Autoconso,201,Autoc. prod. agric.,libelle_proche,0.67 -> Huile d'arachide 'Segal'
+ehcvm_conso,Huile d’arachide (ségal),Don,,,regle_modep,0.67 -> Huile d'arachide 'Segal'
+ehcvm_conso,Igname,Achat,67,Autres legumes,libelle_identique,1.00 ->  Igname
+ehcvm_conso,Igname,Don,,,regle_modep,1.00 ->  Igname
+ehcvm_conso,Imprimante/Fax,Valeur usage BD,,,regle_modep,1.00 -> Imprimante/Fax
+ehcvm_conso,"Insecticide, tortillon anti-moustique",Achat,97,Savon/produits entretien,libelle_identique,"1.00 -> Insecticide, tortillon anti-moustique"
+ehcvm_conso,Journaux,Achat,106,Loisirs,libelle_identique,1.00 -> Journaux
+ehcvm_conso,Jus de fruits,Achat,87,Jus fruits locaux,libelle_identique,"1.00 ->  Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)"
+ehcvm_conso,Jus de fruits,Don,,,regle_modep,"1.00 ->  Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)"
+ehcvm_conso,Jus en poudre,Achat,86,Boissons non alcoolisees,libelle_identique,1.00 ->  Jus en poudre
+ehcvm_conso,Jus en poudre,Don,,,regle_modep,1.00 ->  Jus en poudre
+ehcvm_conso,"Lait caillé, yaourt",Achat,92,Lait caille en vrac,libelle_identique,"1.00 -> Lait caillé, yaourt"
+ehcvm_conso,"Lait caillé, yaourt",Autoconso,202,Autoc. prod. elev.,libelle_identique,"1.00 -> Lait caillé, yaourt"
+ehcvm_conso,"Lait caillé, yaourt",Don,,,regle_modep,"1.00 -> Lait caillé, yaourt"
+ehcvm_conso,Lait concentré non-sucré,Achat,94,Lait (concentre ou frais),libelle_identique,1.00 -> Lait concentré non-sucré
+ehcvm_conso,Lait concentré non-sucré,Autoconso,202,Autoc. prod. elev.,regle_autoconso,1.00 -> Lait concentré non-sucré
+ehcvm_conso,Lait concentré non-sucré,Don,,,regle_modep,1.00 -> Lait concentré non-sucré
+ehcvm_conso,Lait concentré sucré,Achat,94,Lait (concentre ou frais),libelle_identique,1.00 -> Lait concentré sucré
+ehcvm_conso,Lait concentré sucré,Don,,,regle_modep,1.00 -> Lait concentré sucré
+ehcvm_conso,Lait en poudre,Achat,93,Lait poudre en vrac,libelle_identique,1.00 -> Lait en poudre
+ehcvm_conso,Lait en poudre,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Lait en poudre
+ehcvm_conso,Lait en poudre,Don,,,regle_modep,1.00 -> Lait en poudre
+ehcvm_conso,Lait et farines pour bébé,Achat,95,Autres prod. laitiers,libelle_identique,1.00 -> Lait et farines pour bébé
+ehcvm_conso,Lait et farines pour bébé,Don,,,regle_modep,1.00 -> Lait et farines pour bébé
+ehcvm_conso,Lait frais,Achat,94,Lait (concentre ou frais),libelle_identique,"1.00 -> Lait frais industriel (Bridel, Vitalait, etc.)"
+ehcvm_conso,Lait frais,Autoconso,202,Autoc. prod. elev.,libelle_identique,"1.00 -> Lait frais industriel (Bridel, Vitalait, etc.)"
+ehcvm_conso,Lait frais,Don,,,regle_modep,"1.00 -> Lait frais industriel (Bridel, Vitalait, etc.)"
+ehcvm_conso,"Lait, lotion de toilette corporelle",Achat,113,Produits cosmetiques,libelle_identique,"1.00 -> Lait, lotion de toilette corporelle (glycérine, vaseline, etc.), produits de maquillage"
+ehcvm_conso,"Lampes , torches",Achat,1036,lampe torche,libelle_identique,"1.00 -> Lampes électriques, lampes tempêtes, torches"
+ehcvm_conso,Lavage de vehicules,Achat,115,Aut. dep. entret. vehicules,libelle_identique,1.00 -> Lavage de véhicules
+ehcvm_conso,"Lave-linge, seche linge",Valeur usage BD,,,regle_modep,"1.00 -> Lave-linge, sèche linge"
+ehcvm_conso,Linge de maison et articles associes,Achat,1012,tapis,libelle_identique,"1.00 -> Linge de maison et articles associés (serviettes de bain, drap, couverture, couvre-lit, oreillers, moustiquaire, nattes, tapis, rideaux, éventail"
+ehcvm_conso,Lit,Valeur usage BD,,,regle_modep,1.00 -> Lit
+ehcvm_conso,Livres non scolaires,Achat,106,Loisirs,libelle_identique,"1.00 -> Livres non scolaires, bande dessinée"
+ehcvm_conso,Livres/Fourn. Primaire,Achat,2,Livres 09/10,libelle_proche,0.67 -> Livres/cahiers primaire
+ehcvm_conso,Livres/Fourn. secondaire1,Achat,2,Livres 09/10,relu,1.00 -> Livres/cahiers secondaire 1
+ehcvm_conso,Livres/Fourn. secondaire2,Achat,2,Livres 09/10,relu,1.00 -> Livres/cahiers secondaire 2
+ehcvm_conso,Livres/Fourn. superieur,Achat,2,Livres 09/10,libelle_proche,0.67 -> Livres/cahiers supérieur
+ehcvm_conso,Location vehicule usage personnel,Achat,116,Frais de transport,libelle_identique,"1.00 -> Location d'un véhicule pour usage personnel: voiture, moto/vélo, etc"
+ehcvm_conso,Loyer maison,Achat,101,Loyer,libelle_identique,1.00 -> Loyer maison
+ehcvm_conso,Loyer maison,Loyer imputee,143,Loyer impute,regle_modep,1.00 -> Loyer maison
+ehcvm_conso,Lubrifiants vehicules,Achat,115,Aut. dep. entret. vehicules,relu,1.00 -> 
+ehcvm_conso,Magnetoscope/CD/DVD,Valeur usage BD,,,regle_modep,1.00 -> Magnétoscope/CD/DVD
+ehcvm_conso,Main oeuvre ptes reparation logement,Achat,117,Rep/entret./modif. logement,relu,1.00 -> 
+ehcvm_conso,Mangue,Achat,69,Fruits,libelle_identique,1.00 -> Mangue
+ehcvm_conso,Mangue,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Mangue
+ehcvm_conso,Mangue,Don,,,regle_modep,1.00 -> Mangue
+ehcvm_conso,Manioc,Achat,66,Manioc frais,libelle_identique,1.00 ->  Manioc
+ehcvm_conso,Manioc,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Manioc
+ehcvm_conso,Manioc,Don,,,regle_modep,1.00 ->  Manioc
+ehcvm_conso,Matelas simple,Valeur usage BD,,,regle_modep,1.00 -> Matelas simple
+ehcvm_conso,Materiel ptes reparations logement,Achat,117,Rep/entret./modif. logement,libelle_proche,0.75 -> Matériel pour l'entretien et les petites réparations du logement
+ehcvm_conso,Mayonnaise,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Mayonnaise
+ehcvm_conso,Mayonnaise,Don,,,regle_modep,1.00 ->  Mayonnaise
+ehcvm_conso,Maïs en grain,Achat,48,Mais,libelle_identique,1.00 -> Maïs en grain
+ehcvm_conso,Maïs en grain,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Maïs en grain
+ehcvm_conso,Maïs en grain,Don,,,regle_modep,1.00 -> Maïs en grain
+ehcvm_conso,Maïs en épi,Achat,48,Mais,libelle_identique,1.00 -> Maïs en épi
+ehcvm_conso,Maïs en épi,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Maïs en épi
+ehcvm_conso,Maïs en épi,Don,,,regle_modep,1.00 -> Maïs en épi
+ehcvm_conso,Medicaments,Achat,33,Medicaments/Pharm. men,libelle_identique,"1.00 -> Médicaments achetés en pharmacie sans ordonnance: alcool, pansements, paracétamol, médicaments les affections courantes (paludisme, toux, rhume, diarrhée/disenterie, vers intestinaux, etc.)"
+ehcvm_conso,Miel,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Miel
+ehcvm_conso,Miel,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 ->  Miel
+ehcvm_conso,Miel,Don,,,regle_modep,1.00 ->  Miel
+ehcvm_conso,Mil,Achat,46,Mil,libelle_identique,1.00 -> Mil
+ehcvm_conso,Mil,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Mil
+ehcvm_conso,Mil,Don,,,regle_modep,1.00 -> Mil
+ehcvm_conso,Mixeur/Presse-fruits non elec.,Valeur usage BD,,,regle_modep,0.75 -> Mixeur/Presse-fruits non électrique
+ehcvm_conso,"Montres, reveils",Achat,1016,montre/reveil,libelle_identique,"1.00 -> Montres, réveils"
+ehcvm_conso,Niébé/Haricots secs,Achat,65,Niebe sec,libelle_identique,1.00 ->  Niébé/Haricots secs
+ehcvm_conso,Niébé/Haricots secs,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Niébé/Haricots secs
+ehcvm_conso,Niébé/Haricots secs,Don,,,regle_modep,1.00 ->  Niébé/Haricots secs
+ehcvm_conso,Noix de cajou,Achat,69,Fruits,libelle_identique,1.00 ->  Noix de cajou
+ehcvm_conso,Noix de cajou,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Noix de cajou
+ehcvm_conso,Noix de cajou,Don,,,regle_modep,1.00 ->  Noix de cajou
+ehcvm_conso,Noix de coco,Achat,69,Fruits,libelle_identique,1.00 -> Noix de coco
+ehcvm_conso,Noix de coco,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Noix de coco
+ehcvm_conso,Noix de coco,Don,,,regle_modep,1.00 -> Noix de coco
+ehcvm_conso,Noix de cola,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Noix de cola
+ehcvm_conso,Noix de cola,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Noix de cola
+ehcvm_conso,Noix de cola,Don,,,regle_modep,1.00 ->  Noix de cola
+ehcvm_conso,Oignon frais,Achat,64,Oignons,libelle_identique,1.00 ->  Oignon frais
+ehcvm_conso,Oignon frais,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Oignon frais
+ehcvm_conso,Oignon frais,Don,,,regle_modep,1.00 ->  Oignon frais
+ehcvm_conso,Orange,Achat,69,Fruits,libelle_identique,1.00 -> Orange
+ehcvm_conso,Orange,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Orange
+ehcvm_conso,Orange,Don,,,regle_modep,1.00 -> Orange
+ehcvm_conso,Ordinateur,Valeur usage BD,,,regle_modep,1.00 -> Ordinateur
+ehcvm_conso,"Outillage de maison: marteau, pelle, etc.",Achat,108,Petit equip. de maison,libelle_proche,"0.75 -> Outillage de maison: outils de bricolage (marteau, tournevis, etc.); outil de jardinage"
+ehcvm_conso,Pain moderne,Achat,89,Pain de ble,libelle_identique,1.00 -> Pain moderne
+ehcvm_conso,Pain moderne,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Pain moderne
+ehcvm_conso,Pain moderne,Don,,,regle_modep,1.00 -> Pain moderne
+ehcvm_conso,Pain traditionnel,Achat,90,Autres pains,libelle_identique,1.00 -> Pain traditionnel
+ehcvm_conso,Pain traditionnel,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Pain traditionnel
+ehcvm_conso,Pain traditionnel,Don,,,regle_modep,1.00 -> Pain traditionnel
+ehcvm_conso,Papier toilette,Achat,104,Hygiene/soin corporel,libelle_identique,1.00 -> Papier toilette
+ehcvm_conso,"Papier, enveloppes, articles de dessin",Achat,106,Loisirs,libelle_identique,"1.00 -> Papier rame, enveloppes, articles de dessin (pinceaux, papier, peinture etc.),"
+ehcvm_conso,Parfums,Achat,113,Produits cosmetiques,libelle_identique,1.00 -> Parfums
+ehcvm_conso,"Pastèque, Melon",Achat,69,Fruits,libelle_proche,0.50 -> Melon | Pastèque
+ehcvm_conso,"Pastèque, Melon",Autoconso,201,Autoc. prod. agric.,libelle_proche,0.50 -> Melon | Pastèque
+ehcvm_conso,"Pastèque, Melon",Don,,,regle_modep,0.50 -> Melon | Pastèque
+ehcvm_conso,Patate douce,Achat,67,Autres legumes,libelle_identique,1.00 ->  Patate douce
+ehcvm_conso,Patate douce,Don,,,regle_modep,1.00 ->  Patate douce
+ehcvm_conso,Pate dentifrice,Achat,104,Hygiene/soin corporel,libelle_identique,1.00 -> Pâte dentifrice
+ehcvm_conso,Petit pois secs,Achat,65,Niebe sec,libelle_identique,1.00 ->  Petit pois secs
+ehcvm_conso,Petit pois secs,Don,,,regle_modep,1.00 ->  Petit pois secs
+ehcvm_conso,Petits pois,Achat,67,Autres legumes,libelle_identique,1.00 ->  Petits pois
+ehcvm_conso,Petits pois,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 ->  Petits pois
+ehcvm_conso,Petits pois,Don,,,regle_modep,1.00 ->  Petits pois
+ehcvm_conso,Piano/autre appareil musique,Valeur usage BD,,,regle_modep,1.00 -> Piano et autre appareil de musique
+ehcvm_conso,Pieces detachees moyens transport individuel,Achat,115,Aut. dep. entret. vehicules,libelle_identique,"1.00 -> Pièces détachées de moyens de transport individuel: pneu, batterie, bougie, carburateur, etc"
+ehcvm_conso,Piles électriques,Achat,1036,lampe torche,libelle_identique,"1.00 -> Piles électriques,"
+ehcvm_conso,Piment,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Piment frais |  Piment séché
+ehcvm_conso,Piment,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Piment frais |  Piment séché
+ehcvm_conso,Piment,Don,,,regle_modep,1.00 ->  Piment frais |  Piment séché
+ehcvm_conso,Plantain,Achat,67,Autres legumes,libelle_identique,1.00 ->  Plantain
+ehcvm_conso,Poisson frais type 1,Achat,72,Poissons frais,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 1,Autoconso,203,Autoc. prod. peche,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 1,Don,,,regle_modep,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 2,Achat,72,Poissons frais,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 2,Autoconso,203,Autoc. prod. peche,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 2,Don,,,regle_modep,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 3,Achat,72,Poissons frais,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 3,Autoconso,203,Autoc. prod. peche,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 3,Don,,,regle_modep,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 4,Achat,72,Poissons frais,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 4,Autoconso,203,Autoc. prod. peche,libelle_identique,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson frais type 4,Don,,,regle_modep,1.00 -> Poisson frais wass
+ehcvm_conso,Poisson fumé type 1,Achat,73,Poissons fumes,libelle_identique,"1.00 -> Autre Poisson fumé (yaboye ou obo fumé, …) | Poisson fumé Kethiakh (sardinelle)"
+ehcvm_conso,Poisson fumé type 1,Autoconso,203,Autoc. prod. peche,libelle_identique,"1.00 -> Autre Poisson fumé (yaboye ou obo fumé, …) | Poisson fumé Kethiakh (sardinelle)"
+ehcvm_conso,Poisson fumé type 1,Don,,,regle_modep,"1.00 -> Autre Poisson fumé (yaboye ou obo fumé, …) | Poisson fumé Kethiakh (sardinelle)"
+ehcvm_conso,Poisson fumé type 2,Achat,73,Poissons fumes,libelle_identique,"1.00 -> Autre Poisson fumé (yaboye ou obo fumé, …) | Poisson fumé Kethiakh (sardinelle)"
+ehcvm_conso,Poisson fumé type 2,Autoconso,203,Autoc. prod. peche,libelle_identique,"1.00 -> Autre Poisson fumé (yaboye ou obo fumé, …) | Poisson fumé Kethiakh (sardinelle)"
+ehcvm_conso,Poisson fumé type 2,Don,,,regle_modep,"1.00 -> Autre Poisson fumé (yaboye ou obo fumé, …) | Poisson fumé Kethiakh (sardinelle)"
+ehcvm_conso,Poisson séché,Achat,74,Poissons seches,libelle_identique,1.00 -> Poisson séché
+ehcvm_conso,Poisson séché,Autoconso,203,Autoc. prod. peche,libelle_identique,1.00 -> Poisson séché
+ehcvm_conso,Poisson séché,Don,,,regle_modep,1.00 -> Poisson séché
+ehcvm_conso,Poivron frais,Achat,67,Autres legumes,libelle_identique,1.00 -> Poivron frais
+ehcvm_conso,Poivron frais,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Poivron frais
+ehcvm_conso,Poivron frais,Don,,,regle_modep,1.00 -> Poivron frais
+ehcvm_conso,Pomme de terre,Achat,67,Autres legumes,libelle_identique,1.00 ->  Pomme de terre
+ehcvm_conso,Pomme de terre,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Pomme de terre
+ehcvm_conso,Pomme de terre,Don,,,regle_modep,1.00 ->  Pomme de terre
+ehcvm_conso,Poulet sur pied,Achat,79,Volaille,libelle_identique,1.00 -> Poulet sur pied
+ehcvm_conso,Poulet sur pied,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Poulet sur pied
+ehcvm_conso,Poulet sur pied,Don,,,regle_modep,1.00 -> Poulet sur pied
+ehcvm_conso,Produits de jardinage,Achat,106,Loisirs,libelle_identique,"1.00 -> Produits pour le jardinage (plantes et fleurs ornementales), pas pour l'agriculture"
+ehcvm_conso,"Pt materiel electronique usage personnel (encre, DVD)",Achat,108,Petit equip. de maison,libelle_proche,"0.86 -> Petit matériel électronique à usage personnel: cassettes, CD/DVD, clé USB, encre pour imprimante, papier d'impression photos, pellicule photos,"
+ehcvm_conso,Pâte d'arachide,Achat,55,Pate d'arachide,libelle_identique,1.00 ->  Pâte d'arachide
+ehcvm_conso,Pâte d'arachide,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Pâte d'arachide
+ehcvm_conso,Pâte d'arachide,Don,,,regle_modep,1.00 ->  Pâte d'arachide
+ehcvm_conso,Pâtes alimentaires,Achat,,,sans_equivalent_2021,1.00 -> Pâtes alimentaires
+ehcvm_conso,Pâtes alimentaires,Don,,,regle_modep,1.00 -> Pâtes alimentaires
+ehcvm_conso,Pétrole lampant,Achat,103,Petrole,libelle_identique,1.00 -> Pétrole lampant
+ehcvm_conso,Radio simple/Radiocassette,Valeur usage BD,,,regle_modep,1.00 -> Radio simple/Radiocassette
+ehcvm_conso,Recharge telephone mobile,Achat,28,Tel. mobile orange,libelle_identique,1.00 -> Recharge telephone mobile
+ehcvm_conso,Rechaud (plaque) gaz/electrique,Valeur usage BD,,,regle_modep,1.00 -> Réchaud (plaque) à gaz ou électrique
+ehcvm_conso,Refrigerateur,Valeur usage BD,,,regle_modep,1.00 -> Réfrigérateur
+ehcvm_conso,Reparation appareils electro-menagers,Achat,115,Aut. dep. entret. vehicules,libelle_identique,"1.00 -> Réparation d'appareils électro-ménagers (fer à repasser, frigo, cuisinière, four, réchaud, climatiseur, ventilateur, chauffe-eau"
+ehcvm_conso,Reparation appareils electroniques,Achat,115,Aut. dep. entret. vehicules,libelle_identique,"1.00 -> Réparation d'appareils électroniques: radio, radio-cassettes, TV, camera, lecteur CD/DVD, ordinateur,"
+ehcvm_conso,Reparation de meubles,Achat,117,Rep/entret./modif. logement,libelle_identique,"1.00 -> Réparation de meubles (fauteuils, chaises, lits, armoires, etc.)"
+ehcvm_conso,Reparation/entretien vehicules,Achat,115,Aut. dep. entret. vehicules,relu,1.00 -> 
+ehcvm_conso,Repas de fetes,Achat,122,Fetes,relu,1.00 -> Alimentation fêtes
+ehcvm_conso,Repas hors menage,Achat,70,Repas hors domicile,libelle_proche,0.67 -> Collation hors ménage | Déjeuner hors menage | Dîner hors ménage
+ehcvm_conso,Repas hors menage,Don,,,regle_modep,0.67 -> Collation hors ménage | Déjeuner hors menage | Dîner hors ménage
+ehcvm_conso,"Revues, journaux, magazines",Achat,106,Loisirs,libelle_proche,"0.67 -> Revues, journal ou magazine mensuel etc"
+ehcvm_conso,Riz importé 1,Achat,52,Riz brise importe,relu,1.00 -> Riz importé brisé
+ehcvm_conso,Riz importé 1,Don,,,regle_modep,1.00 -> Riz importé brisé
+ehcvm_conso,Riz importé 2,Achat,51,Riz entier importe,relu,1.00 -> Riz importé entier
+ehcvm_conso,Riz importé 2,Don,,,regle_modep,1.00 -> Riz importé entier
+ehcvm_conso,Riz local type 1,Achat,53,Riz local (paddy),libelle_identique,1.00 -> Riz local brisé | Riz local entier
+ehcvm_conso,Riz local type 1,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Riz local brisé | Riz local entier
+ehcvm_conso,Riz local type 1,Don,,,regle_modep,1.00 -> Riz local brisé | Riz local entier
+ehcvm_conso,Riz local type 2,Achat,53,Riz local (paddy),libelle_identique,1.00 -> Riz local brisé | Riz local entier
+ehcvm_conso,Riz local type 2,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Riz local brisé | Riz local entier
+ehcvm_conso,Riz local type 2,Don,,,regle_modep,1.00 -> Riz local brisé | Riz local entier
+ehcvm_conso,Robot cuisine electrique,Valeur usage BD,,,regle_modep,1.00 -> Robot de cuisine électrique (Moulinex)
+ehcvm_conso,Salade (laitue),Achat,67,Autres legumes,libelle_identique,1.00 -> Salade (laitue)
+ehcvm_conso,Salade (laitue),Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Salade (laitue)
+ehcvm_conso,Salade (laitue),Don,,,regle_modep,1.00 -> Salade (laitue)
+ehcvm_conso,Salaire personnel maison,Achat,107,Domestique,libelle_identique,"1.00 -> Salaire du personnel de maison (gardien, boy, chauffeur, cuisinier, etc.)"
+ehcvm_conso,Salon (Fauteuils/table basse),Valeur usage BD,,,regle_modep,1.00 -> Salon (Fauteuils et table basse)
+ehcvm_conso,"Savon de menage, lessive, detergents",Achat,97,Savon/produits entretien,libelle_identique,"1.00 -> Savon de ménage, lessive en poudre, détergents (eau de javel, etc.)"
+ehcvm_conso,"Savon de toilette, shampoing",Achat,104,Hygiene/soin corporel,libelle_identique,"1.00 -> Savon de toilette, shampoing"
+ehcvm_conso,Sel,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Sel
+ehcvm_conso,Sel,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Sel
+ehcvm_conso,Sel,Don,,,regle_modep,1.00 ->  Sel
+ehcvm_conso,"Services hebergement: hotel, etc.",Achat,,,sans_equivalent_2021,"1.00 -> Services d'hébergement: chambres d'hôtel, etc"
+ehcvm_conso,"Serviettes hygieniques, couches jetables bebe, etc.",Achat,104,Hygiene/soin corporel,libelle_identique,"1.00 -> Serviettes hygiéniques, couches jetables pour bébé, etc"
+ehcvm_conso,Sorgho,Achat,47,Sorgho,libelle_identique,1.00 -> Sorgho
+ehcvm_conso,Sorgho,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Sorgho
+ehcvm_conso,Sorgho,Don,,,regle_modep,1.00 -> Sorgho
+ehcvm_conso,Soumbala,Achat,71,Aut. condiments,libelle_identique,1.00 ->  Soumbala (nététou)
+ehcvm_conso,Soumbala,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 ->  Soumbala (nététou)
+ehcvm_conso,Soumbala,Don,,,regle_modep,1.00 ->  Soumbala (nététou)
+ehcvm_conso,Sous-vetements femme,Achat,109,Vetements,libelle_identique,"1.00 -> Sous-vêtements femme (15 ans et plus): slip, jupon, tee shirt,soutien gorge, collant, etc"
+ehcvm_conso,Sous-vetements homme,Achat,109,Vetements,libelle_identique,"1.00 -> Sous-vêtements homme (15 ans et plus): slip, chaussettes, tee shirt et maillot de corps, etc"
+ehcvm_conso,Sucre,Achat,81,Sucre granule,relu,1.00 ->  Sucre poudre
+ehcvm_conso,Sucre,Autoconso,201,Autoc. prod. agric.,regle_autoconso,1.00 ->  Sucre poudre
+ehcvm_conso,Sucre,Don,,,regle_modep,1.00 ->  Sucre poudre
+ehcvm_conso,Table manger (table/chaises),Valeur usage BD,,,regle_modep,1.00 -> Table à manger (table + chaises)
+ehcvm_conso,Tablette,Valeur usage BD,,,regle_modep,1.00 -> Tablette
+ehcvm_conso,Tapis,Valeur usage BD,,,regle_modep,1.00 -> Tapis
+ehcvm_conso,"Taro, macabo",Achat,67,Autres legumes,libelle_identique,"1.00 ->  Taro, macabo"
+ehcvm_conso,"Taro, macabo",Autoconso,201,Autoc. prod. agric.,libelle_identique,"1.00 ->  Taro, macabo"
+ehcvm_conso,"Taro, macabo",Don,,,regle_modep,"1.00 ->  Taro, macabo"
+ehcvm_conso,Taxes habitation/voiries,Achat,123,Impots/amendes,libelle_identique,"1.00 -> Taxes d'habitation (immeubles bâties et non bâties), taxes de voiries"
+ehcvm_conso,Telephone fixe,Valeur usage BD,,,regle_modep,1.00 -> Téléphone fixe
+ehcvm_conso,Telephone portable,Valeur usage BD,,,regle_modep,1.00 -> Téléphone portable
+ehcvm_conso,Thé,Achat,84,The vert,libelle_identique,1.00 ->  Thé (Ataya)
+ehcvm_conso,Thé,Don,,,regle_modep,1.00 ->  Thé (Ataya)
+ehcvm_conso,"Ticket cinema, concert",Achat,106,Loisirs,libelle_identique,"1.00 -> Droit d'entrée (achat d'un ticket) pour cinéma, concert, pièce de théâtre, musée, expositions, etc"
+ehcvm_conso,Ticket manifestations sportives.,Achat,106,Loisirs,libelle_identique,1.00 -> Droit d'entrée (achat d'un ticket) à des manifestations sportives
+ehcvm_conso,Tissus habillement,Achat,110,Tissus,libelle_identique,"1.00 -> Tissus d'habillement: tissus pagne, tissu pagne du tisserand, tissu synthétique, etc"
+ehcvm_conso,Tomate fraîche,Achat,63,Petites tomates,libelle_identique,1.00 -> Tomate fraîche
+ehcvm_conso,Tomate fraîche,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Tomate fraîche
+ehcvm_conso,Tomate fraîche,Don,,,regle_modep,1.00 -> Tomate fraîche
+ehcvm_conso,Tomate séchée,Achat,61,Pate de tomate,libelle_identique,1.00 -> Tomate séchée
+ehcvm_conso,Tomate séchée,Autoconso,201,Autoc. prod. agric.,libelle_identique,1.00 -> Tomate séchée
+ehcvm_conso,Tomate séchée,Don,,,regle_modep,1.00 -> Tomate séchée
+ehcvm_conso,Tondeuse gazon/jardinage,Valeur usage BD,,,regle_modep,1.00 -> Tondeuse à gazon et autre article de jardinage
+ehcvm_conso,Transport en avion,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport en avion dans le pays et à l'étranger
+ehcvm_conso,Transport inter-urbain en train,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport inter-urbain en train dans le pays et à l'étranger
+ehcvm_conso,Transport urbain en bus,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport urbain en bus
+ehcvm_conso,Transport urbain en taxi,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport urbain en taxi
+ehcvm_conso,Transport urbain en train,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport urbain en train
+ehcvm_conso,Transport urbain/rural en moto-taxi,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport urbain/rural en moto-taxi
+ehcvm_conso,Transport urbain/rural par traction animale,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport urbain/rural par traction animale
+ehcvm_conso,Transport urbain/rural par voie fluviale,Achat,116,Frais de transport,libelle_identique,1.00 -> Transport urbain/rural par voie fluviale
+ehcvm_conso,"Ustensiles de cuisine: casserole, etc.",Achat,108,Petit equip. de maison,libelle_identique,"1.00 -> Ustensiles de cuisine: casserole, marmite, tamis local, réparation d'ustensiles de cuisine"
+ehcvm_conso,Vaccinations/prevention,Achat,36,Soins medic. men.,libelle_proche,0.50 -> Vaccinations
+ehcvm_conso,"Vaisselle: assiettes, couteau, etc.",Achat,108,Petit equip. de maison,libelle_identique,"1.00 -> Vaisselle: assiettes, couteau, fourchette, cuillère, gobelets, verres,"
+ehcvm_conso,Ventilateur sur pied,Valeur usage BD,,,regle_modep,1.00 -> Ventilateur sur pied
+ehcvm_conso,Vetements enfants (0-14 ans),Achat,109,Vetements,libelle_identique,"1.00 -> Vêtements enfants (0-14 ans): layette pour bébé, chemise, pantalon garçon, robe fillette, slip enfant, blouses, etc. (Pas inclure les uniformes scolaires)"
+ehcvm_conso,Vetements femmes (15 ans et plus),Achat,109,Vetements,libelle_identique,"1.00 -> Vêtements femmes (15 ans et plus): robe, jupe, pantalon, ensemble, etc"
+ehcvm_conso,Vetements hommes (15 ans et plus),Achat,109,Vetements,libelle_identique,"1.00 -> Vêtements hommes (15 ans et plus): chemise, pantalon, veste, ensemble, vêtements de travail, etc"
+ehcvm_conso,Viande de bœuf,Achat,75,Viande de boeuf,libelle_identique,1.00 -> Viande de bœuf
+ehcvm_conso,Viande de bœuf,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Viande de bœuf
+ehcvm_conso,Viande de bœuf,Don,,,regle_modep,1.00 -> Viande de bœuf
+ehcvm_conso,Viande de chameau,Achat,76,Autres viandes,libelle_identique,"1.00 -> Viande séchée (boeuf, mouton, chameau)"
+ehcvm_conso,Viande de chameau,Don,,,regle_modep,"1.00 -> Viande séchée (boeuf, mouton, chameau)"
+ehcvm_conso,Viande de chèvre,Achat,76,Autres viandes,libelle_identique,1.00 -> Viande de chèvre
+ehcvm_conso,Viande de chèvre,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Viande de chèvre
+ehcvm_conso,Viande de chèvre,Don,,,regle_modep,1.00 -> Viande de chèvre
+ehcvm_conso,Viande de mouton,Achat,77,Mouton sur pied,libelle_identique,1.00 -> Viande de mouton
+ehcvm_conso,Viande de mouton,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Viande de mouton
+ehcvm_conso,Viande de mouton,Don,,,regle_modep,1.00 -> Viande de mouton
+ehcvm_conso,Viande de porc,Achat,76,Autres viandes,libelle_identique,1.00 -> Viande de porc
+ehcvm_conso,Viande de porc,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Viande de porc
+ehcvm_conso,Viande de porc,Don,,,regle_modep,1.00 -> Viande de porc
+ehcvm_conso,Viande de poulet,Achat,79,Volaille,libelle_identique,1.00 -> Viande de poulet
+ehcvm_conso,Viande de poulet,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Viande de poulet
+ehcvm_conso,Viande de poulet,Don,,,regle_modep,1.00 -> Viande de poulet
+ehcvm_conso,Vignette automobile/moto,Achat,123,Impots/amendes,libelle_identique,1.00 -> Vignette automobile/ moto
+ehcvm_conso,Vinaigre /moutarde,Achat,71,Aut. condiments,libelle_proche,0.50 ->  Autres vinaigres |  Moutarde
+ehcvm_conso,Vinaigre /moutarde,Don,,,regle_modep,0.50 ->  Autres vinaigres |  Moutarde
+ehcvm_conso,Vins modernes,Achat,88,Boissons alcoolisees,libelle_identique,1.00 -> Vins modernes
+ehcvm_conso,Voiture personnelle,Valeur usage BD,,,regle_modep,1.00 -> Voiture personnelle
+ehcvm_conso,Whisky et autres liqueurs,Achat,88,Boissons alcoolisees,libelle_identique,1.00 -> Whisky et autres liqueurs
+ehcvm_conso,Œufs,Achat,,,sans_equivalent_2021,1.00 -> Œufs
+ehcvm_conso,Œufs,Autoconso,202,Autoc. prod. elev.,libelle_identique,1.00 -> Œufs
+ehcvm_conso,Œufs,Don,,,regle_modep,1.00 -> Œufs
+s12,Salon  (Fauteuils et table basse),,1055,salon,libelle_identique,1.00 -> Salon  (Fauteuils et table basse)
+s12,Table à manger  (table + chaises),,1006,table,libelle_identique,1.00 -> Table à manger  (table + chaises)
+s12,Lit,,1005,lit,libelle_identique,1.00 -> Lit
+s12,Matelas simple,,1003,matelas eponge,libelle_identique,1.00 -> Matelas simple
+s12,Armoires et autres meubles,,1008,armoire,libelle_identique,1.00 -> Armoires et autres meubles
+s12,Tapis,,1012,tapis,libelle_identique,1.00 -> Tapis
+s12,Fer à repasser électrique,,1023,fer electrique,libelle_identique,1.00 -> Fer à repasser électrique
+s12,Fer à repasser à charbon,,1023,fer electrique,libelle_identique,1.00 -> Fer à repasser à charbon
+s12,Cuisinière à gaz ou électrique,,1024,cuisiniere moderne,libelle_identique,1.00 -> Cuisinière à gaz ou électrique
+s12,Bonbonne de gaz,,1032,"bouteille gaz 2,7kg",libelle_identique,1.00 -> Bonbonne de gaz
+s12,Réchaud (plaque) à gaz ou électrique,,1024,cuisiniere moderne,libelle_identique,1.00 -> Réchaud (plaque) à gaz ou électrique
+s12,Four à micro-onde ou électrique,,1024,cuisiniere moderne,libelle_identique,1.00 -> Four à micro-onde ou électrique
+s12,Foyers améliorés,,1025,fourneau malgache,libelle_identique,1.00 -> Foyers améliorés
+s12,Robot de cuisine électrique (Moulinex),,1029,robot multi-usage,libelle_identique,1.00 -> Robot de cuisine électrique (Moulinex)
+s12,Mixeur/Presse-fruits non électrique,,1029,robot multi-usage,libelle_identique,1.00 -> Mixeur/Presse-fruits non électrique
+s12,Réfrigérateur,,1031,refrigerateur/Congel,libelle_identique,1.00 -> Réfrigérateur
+s12,Congélateur,,1031,refrigerateur/Congel,libelle_identique,1.00 -> Congélateur
+s12,Ventilateur sur pied,,1001,ventilateur,libelle_identique,1.00 -> Ventilateur sur pied
+s12,Radio simple/Radiocassette,,1015,Radio,libelle_identique,1.00 -> Radio simple/Radiocassette
+s12,Appareil TV,,1014,television,libelle_identique,1.00 -> Appareil TV
+s12,Magnétoscope/CD/DVD,,1020,lecteur multimedia,libelle_identique,1.00 -> Magnétoscope/CD/DVD
+s12,Antenne parabolique / décodeur,,1021,parabole,libelle_identique,1.00 -> Antenne parabolique / décodeur
+s12,"Lave-linge, sèche linge",,1027,machine a laver,libelle_identique,"1.00 -> Lave-linge, sèche linge"
+s12,Aspirateur,,108,Petit equip. de maison,libelle_identique,1.00 -> Aspirateur
+s12,Climatiseurs/splits,,1002,climatiseur,libelle_identique,1.00 -> Climatiseurs/Splits amovibles
+s12,Tondeuse à gazon et autre article de jardinage,,108,Petit equip. de maison,libelle_identique,1.00 -> Tondeuse à gazon et autre article de jardinage
+s12,Groupe électrogène,,1035,groupe electro.,libelle_identique,1.00 -> Groupe électrogène
+s12,Voiture personnelle,,1040,voiture,libelle_identique,1.00 -> Voiture personnelle
+s12,"Cyclomoteur/Vélomoteur, motocyclette",,1039,motocyclette,libelle_identique,"1.00 -> Cyclomoteur/Vélomoteur, motocyclette"
+s12,Bicyclette,,1038,bicyclette,libelle_identique,1.00 -> Bicyclette/Vélo de course
+s12,Appareil photo,,108,Petit equip. de maison,libelle_identique,1.00 -> Appareil photo
+s12,Camescope,,108,Petit equip. de maison,libelle_identique,1.00 -> Camescope
+s12,Chaîne Hi Fi,,1020,lecteur multimedia,libelle_identique,1.00 -> Chaîne Hi Fi
+s12,Téléphone fixe,,1017,telephone fixe,libelle_identique,1.00 -> Téléphone fixe
+s12,Téléphone portable,,1018,telephone portable,libelle_identique,1.00 -> Téléphone portable
+s12,Tablette,,1019,ordinateur,libelle_identique,1.00 -> Tablette
+s12,Ordinateur,,1019,ordinateur,libelle_identique,1.00 -> Ordinateur
+s12,Imprimante/Fax,,1019,ordinateur,libelle_identique,1.00 -> Imprimante/Fax
+s12,Caméra Vidéo,,108,Petit equip. de maison,libelle_identique,1.00 -> Caméra Vidéo
+s12,Pirogue et hors-bord (bateaux de plaisance),,1046,pirogue,libelle_identique,1.00 -> Pirogue et hors-bord (bateaux de plaisance)
+s12,Fusils de chasse,,108,Petit equip. de maison,libelle_identique,1.00 -> Fusils de chasse
+s12,Guitare,,108,Petit equip. de maison,libelle_identique,1.00 -> Guitare
+s12,Piano et autre appareil de musique,,108,Petit equip. de maison,libelle_identique,1.00 -> Piano et autre appareil de musique
+s12,Immeuble/Maison,,120,Const. logement/Terrain,libelle_identique,1.00 -> Immeuble/Maison
+s12,Terrain non bâti,,120,Const. logement/Terrain,libelle_identique,1.00 -> Terrain non bâti
