@@ -153,6 +153,11 @@ class ConfigPays:
     ``cadeau/taille`` dans ``rev_i_autres``). Journalisé (``dons_en_nature`` de :data:`JOURNAL_CORRECTIONS`).
     SEN et MLI 2021 : oui (décision du 25/12/2026 ; dons déjà exclus du fichier produits) ; CIV : non (les dons y
     restent des dépenses par produit, comme dans ``1d-gen-ceq-data.do``, garde inchangée)."""
+    pension_alimentaire_en_transfert_prive: bool = False
+    """Verse la pension alimentaire (``s05q07``/``s05q08`` : « en cas de divorce ou de séparation ») dans
+    ``rev_i_autres_transferts`` (transferts privés reçus) et non dans ``rev_i_pensions`` (pensions de sécurité
+    sociale : retraite, veuvage/orphelinat, invalidité). SEN 2021 : oui (Q329 a, décision de l'auteur du 29/12/2026,
+    instruction des désaccords E5) ; CIV et MLI : non (inchangés)."""
     modep_don: str = "Don"
     deflateur: str | None = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
@@ -269,6 +274,8 @@ SEN_2021 = dataclasses.replace(
     # rev_i_autres 61,41 → 519,70 Md pondérés (4 481 ménages ; 449,06 Md au niveau ménage, 458,29 après partage
     # par hhsize sur les membres du registre : 830 ménages où registre ≠ hhsize, comme l'autoconsommation).
     dons_en_nature_dans_revenus=True,
+    # 29/12 (Q329 a, décision de l'auteur) : pension alimentaire s05q08 = transfert privé, hors pensions.
+    pension_alimentaire_en_transfert_prive=True,
     codes={
         "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
                    "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
@@ -1127,14 +1134,19 @@ def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires
     out["cov_m_proprietaire"] = cov_m_proprietaire
     out["rev_i_salaires_formels"] = np.where(a_un_salaire, np.where(formel, salaire_total, 0.0), 0.0)
     out["rev_i_salaires_informels"] = np.where(a_un_salaire, np.where(~formel, salaire_total, 0.0), 0.0)
+    pension_alimentaire = montant("s05q07", "s05q08")
     out["rev_i_pensions"] = montant("s05q01", "s05q02") + montant("s05q03", "s05q04") \
-        + montant("s05q05", "s05q06") + montant("s05q07", "s05q08")
+        + montant("s05q05", "s05q06")
+    if not config.pension_alimentaire_en_transfert_prive:
+        out["rev_i_pensions"] = out["rev_i_pensions"] + pension_alimentaire
     out["rev_i_locatifs"] = montant("s05q09", "s05q10")
     out["rev_i_autres_revenus_capital"] = montant("s05q11", "s05q12")
     out["rev_i_autres"] = montant("s05q13", "s05q14")
     if config.dons_en_nature_dans_revenus:
         out["rev_i_autres"] = out["rev_i_autres"] + dons_en_nature(config, dossier, demo)
     out["rev_i_autres_transferts"] = transferts_prives_recus(config, dossier, demo, journal)[0]
+    if config.pension_alimentaire_en_transfert_prive:
+        out["rev_i_autres_transferts"] = out["rev_i_autres_transferts"] + pension_alimentaire
     out["rev_i_loyers_imputes"] = rev_i_loyers_imputes
     out["rev_i_autoconsommation"] = autoconsommation(config, dossier, demo)
     out["rev_i_independants_taxe"] = rev_i_independants_taxe
