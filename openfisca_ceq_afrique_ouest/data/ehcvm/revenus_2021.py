@@ -182,6 +182,11 @@ class ConfigPays:
     s15_col_duree_unite: str = "s15q10b"
     """Noms des colonnes s15 renumérotées par pays/millésime (2018 CIV : ``s15q03``/``s15q04``/``s15q05``/``s15q06a``/
     ``s15q06b``) ; renommées en interne aux noms canoniques 2021 (``s15q07``...) dès :func:`s15_beneficiaires`."""
+    numeros_membre_negatifs_manquants: bool = False
+    """Lit comme MANQUANT un numéro de membre négatif (valeur manquante de Survey Solutions ``-999999999``) dans
+    ``s01q23`` (père), ``s01q30`` (mère) et ``s10q15__0`` (propriétaire de l'entreprise). Sans cela, un parent
+    porte un numéro faux et un propriétaire inconnu est rattaché au chef (``proprietaire_hors_registre``). SEN 2018 :
+    oui (8 valeurs, aucune en SEN 2021, recette tbs-explorer ``ehcvm-2018.yaml``) ; autres : non (inchangés)."""
 
     def t(self, racine):
         return self.enquete.nom_table(racine)
@@ -453,6 +458,13 @@ def _journaliser_absence(config, volet, message):
 
 # --- Démographie, consommation, logement, autoconsommation --------------------------------------------------------
 
+def numero_membre(config, serie):
+    """Numéro de membre ; négatif (``-999999999``) mis à manquant si ``config.numeros_membre_negatifs_manquants``."""
+    if not config.numeros_membre_negatifs_manquants:
+        return serie
+    return serie.where(~(serie.astype("float64") < 0))
+
+
 def demographie(config, dossier):
     """Identifiants, poids, démographie et ménage, restreints au périmètre ``ehcvm_welfare``."""
     cle = ["grappe", "menage", "vague"]
@@ -492,8 +504,8 @@ def demographie(config, dossier):
     out["cov_i_statut_matrimonial"] = code("mstat")
     out["cov_i_cadre"] = code("csp")
 
-    out["cov_i_no_pere"] = base["s01q23"].where(base["s01q22"] == config.oui)
-    out["cov_i_no_mere"] = base["s01q30"].where(base["s01q29"] == config.oui)
+    out["cov_i_no_pere"] = numero_membre(config, base["s01q23"]).where(base["s01q22"] == config.oui)
+    out["cov_i_no_mere"] = numero_membre(config, base["s01q30"]).where(base["s01q29"] == config.oui)
     out["cov_i_classe_frequente"] = code("s02q16")
     out["cov_i_type_ecole"] = np.where(
         base["s02q09"].isna(), np.nan, np.where(base["s02q09"] == config.ecole_publique, 1.0, 0.0)
@@ -682,7 +694,7 @@ def independants(config, dossier, demo, journal=None):
     taxe = (b["s10q30"] == config.oui) | (b["s10q31"] == config.oui) | (z("s10q55") > 0)
 
     b = b.copy()
-    b["numind"] = b["s10q15__0"]
+    b["numind"] = numero_membre(config, b["s10q15__0"])
     b["net_taxe"] = np.where(taxe, net_annuel, 0.0)
     b["net_ntaxe"] = np.where(taxe, 0.0, net_annuel)
     avec_proprietaire = b.dropna(subset=["numind"]).copy()
@@ -739,7 +751,7 @@ def _entreprises_formelles(config, dossier, demo):
     b["ca"] = np.where(taxe, ((z("s10q46") + z("s10q48") + z("s10q50")) * nb_mois).clip(lower=0.0), 0.0)
     b["formelle"] = taxe.astype(bool)
     b["commerce"] = est_commerce(b["s10q17a"]).to_numpy()
-    b["numind"] = b["s10q15__0"]
+    b["numind"] = numero_membre(config, b["s10q15__0"])
     lignes = b.dropna(subset=["numind"]).copy()
     lignes["numind"] = lignes["numind"].astype("int64")
     rattacher = _rattacheur(config, demo, "chiffre_affaires")
@@ -1095,8 +1107,12 @@ def recours_soins_individus(config, dossier, demo):
 
 # --- Assemblage ---------------------------------------------------------------------------------------------------
 
-def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires=False):
+def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires=False, volets=None):
     """Tableau individuel ``TaxeIneq_inc_harm`` (39 colonnes :data:`~.socle.COLONNES_INC`).
+
+    ``volets`` (dict optionnel) remplace une fonction de volet par une autre de même signature, pour un millésime
+    dont le questionnaire diffère : clé ``"agricoles"`` (:func:`agricoles`). Sert au Sénégal 2018
+    (:func:`.revenus_2018.agricoles_regles_2021`) ; défaut : fonctions de ce module, inchangées.
 
     ``sante=True`` ajoute les colonnes facultatives :data:`COLONNES_SANTE` (recours aux soins publics, Q221) ;
     ``chiffre_affaires=True``, les colonnes :data:`COLONNE_CHIFFRE_AFFAIRES`
@@ -1151,7 +1167,7 @@ def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires
     out["rev_i_autoconsommation"] = autoconsommation(config, dossier, demo)
     out["rev_i_independants_taxe"] = rev_i_independants_taxe
     out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
-    out["rev_i_agricoles"] = agricoles(config, dossier, demo, journal)[0]
+    out["rev_i_agricoles"] = (volets or {}).get("agricoles", agricoles)(config, dossier, demo, journal)[0]
     out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
     colonnes = list(COLONNES_INC)
     if sante:
