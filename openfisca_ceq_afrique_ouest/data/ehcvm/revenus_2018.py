@@ -33,6 +33,10 @@ from .revenus_2021 import (
     CIV_2021,
     COLONNE_ACTIVITE_COMMERCIALE,
     COLONNE_CHIFFRE_AFFAIRES,
+    SEN_2021,
+    TablePeche,
+    _borne_agricole,
+    _marge,
     activite_commerciale_independants,
     autoconsommation,
     baremes_transferts_publics,
@@ -42,9 +46,11 @@ from .revenus_2021 import (
     imputer_transferts_publics,
     independants,
     logement,
+    numero_membre,
     s15_beneficiaires,
     transferts_prives_recus,
 )
+from .revenus_2021 import construire as _construire_2021
 from .revenus_2021 import elevage as _elevage_2021
 from .socle import (
     COLONNES_INC,
@@ -104,6 +110,80 @@ CIV_2018 = replace(
     # du dépôt CIV : code 9 "Soins gratuits..." en 2018 vs "Soins pour les enfants" en 2021, code 10 2018 = code 11
     # 2021 pour la moustiquaire).
     fichier_baremes="baremes_transferts_publics_civ_2018.csv",
+)
+
+
+# --- Configuration Sénégal 2018 (modalités lues dans la collection ehcvm_senegal_2018 le 29/12/2026, OUT-18) -----
+#
+# Le Sénégal 2018 suit les RÈGLES DU SÉNÉGAL 2021 (SEN_2021 : bornage agricole au ménage, lait transformé, achats
+# d'animaux hors charges, propriétaires hors registre au chef, dons en nature dans rev_i_autres, pension alimentaire
+# en transfert privé, Q334 a), transposées au questionnaire 2018 comme la recette tbs-explorer
+# ``docs/notes/reproduction/senegal/ehcvm-2018.yaml`` (bilan ``bilan-u4-2018.md``, choix confirmés par Q312 c) :
+# mêmes renommages que la CIV 2018 (``s01q00a``, ``s04_me``, ``s10_2_me``, ``s13a_2_me``, s15 renuméroté),
+# cultures dans ``s16c``, pêche restructurée (:func:`peche_regles_2021`), autoconsommation sans ``coicop``. Il NE
+# suit PAS le port CIV 2018 de ce module (:func:`construire` CIV : bornage au montant attribué, ventes de pêche ×
+# mois de saison, pension alimentaire dans les pensions).
+#
+# Différences de la collection 2018, vérifiées : hhid = grappe × 1000 + menage (100 % des 7 156 ménages ; la recette
+# relie le logement par grappe, menage, vague, ce qui revient au même) ; ``lien`` sans « Neveu/Nièce » ; ``csp`` «
+# Travailleur familial contribuant à une entreprise familiale » ; ``s02q16`` sans 7e année ; s15 : 10 programmes,
+# unité « Jours » ; numéros de membre ``-999999999`` (s01q23 : 3, s01q30 : 2, s10q15__0 : 2, s18q02__0 : 1) lus
+# comme manquants.
+
+SEN_2018_PECHE_CHARGES = (
+    TablePeche("s18_1_me", ("s18q10", "s18q11")),  # ouvriers, glace (pas de carburant ni d'entretien en 2018)
+    TablePeche("s18_2_me", ("s18q08",)),  # permis, une ligne par licence
+)
+SEN_2018_PECHE_VENTES = (
+    TablePeche("s18_3_me", ("s18q17",)),  # saison haute, « dans un mois » (pris tel quel, comme SEN 2021, #71)
+    TablePeche("s18_4_me", ("s18q23",)),  # saison basse, idem
+)
+SEN_2018_PECHE_PROPRIETAIRE = ("s18_1_me", "s18q02__0")
+"""Pas de propriétaire par vente en 2018 : premier pêcheur principal du ménage (proxy, comme la CIV 2018)."""
+
+SEN_2018 = replace(
+    SEN_2021,
+    enquete=EnqueteEhcvm("sen", 2018),
+    codes={
+        "region": SEN_2021.codes["region"],  # identique (vérifié)
+        "milieu": ("Urbain", "Rural"),
+        "sexe": ("Masculin", "Féminin"),
+        "lien": ("Chef de ménage", "Conjoint ( e )", "Fils, Fille", "Père, Mère", "Petit fils, petite fille",
+                 "Grand-parents", "Frère, sœur", "Autres Parents du CM/Conjoint",
+                 "Personne non apparentée au CM/Conjoint", "Domestique ou parent du domestique"),
+        "mstat": SEN_2021.codes["mstat"],  # identique (vérifié)
+        "csp": ("Cadre supérieur", "Cadre moyen/agent de maîtrise", "Ouvrier ou employé qualifié",
+                "Ouvrier ou employé non qualifié", "Manœuvre, aide ménagère", "Stagiaire ou Apprenti rénuméré",
+                "Stagiaire ou Apprenti non rénuméré",
+                "Travailleur familial contribuant à une entreprise familiale", "Travailleur pour compte propre",
+                "Patron"),
+        "s02q16": ("1ére année", "2ème année", "3ème année", "4ème année", "5ème année", "6ème année",
+                   "8ème année", "9ème année", "10ème année"),
+    },
+    facteur_hhid=1000,
+    coicop_autoconso=None,  # pas de coicop en 2018 ; toutes les lignes Autoconso sont alimentaires (bilan U4, choix 3)
+    colonne_membre="s01q00a",
+    racine_s04="s04_me",
+    racine_s10="s10_2_me",
+    racine_s13="s13a_2_me",
+    col_s13_beneficiaire="s13aq06", col_s13_montant="s13aq17a", col_s13_frequence="s13aq17b",
+    s15_beneficie="s15q02",
+    s15_col_individu="s15q03", s15_col_benef_prefix="s15q04", s15_col_receptions="s15q05",
+    s15_col_duree_valeur="s15q06a", s15_col_duree_unite="s15q06b",
+    s15_unite_jour="Jours",
+    # Codes 2021 pour un libellé identique ou équivalent ; « prise en charge des femmes enceintes », sans équivalent
+    # 2021 : code 18 (recette tbs-explorer, codes-ehcvm-sen-2018.yaml). Journal seulement : aucun barème SEN.
+    s15_libelles={
+        4: "Don de céréales", 5: "Don de farines", 6: "Don de moustiquaire",
+        7: "Don de nourriture pour les élèves", 8: "Nourriture contre travail",
+        13: "Soins gratuits pour les enfants", 15: "Supplément alimentaire", 16: "Transferts en cash",
+        17: "Travaux publics à haute intensité", 18: "Programme de prise en charge des femmes enceintes",
+    },
+    fichier_baremes=None,
+    peche_charges=SEN_2018_PECHE_CHARGES,
+    peche_ventes=SEN_2018_PECHE_VENTES,
+    numeros_membre_negatifs_manquants=True,
+    etablissements_sante_publics=(),  # pas de builder de recours aux soins en 2018
 )
 
 
@@ -192,6 +272,63 @@ def agricoles(config, dossier, demo, journal=None):
     return m_cultures + m_elevage + m_peche, n_avec, n_sans
 
 
+# --- Règles du Sénégal 2021 transposées à 2018 (SEN_2018) -------------------------------------------------------
+
+def cultures_regles_2021(config, dossier, demo, borne=None):
+    """Cultures 2018 (``s16c`` : vente ``s16cq17``, propriétaire ``s16cq18`` ; pas de vente des résidus) moins
+    charges ``s16bq09c`` du ménage, avec les options du pays (:func:`revenus_2021._marge` : rattachement hors
+    registre, résidu, bornage du ménage)."""
+    ids = ["grappe", "menage", "vague"]
+    c = table(dossier, config.t("s16c_me"), ids + ["s16cq17", "s16cq18"])
+    b = table(dossier, config.t("s16b_me"), ids + ["s16bq09c"])
+    vente = c["s16cq17"].astype("float64").fillna(0.0)
+    vente.index = pd.MultiIndex.from_frame(c[ids])
+    charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
+    return _marge(config, demo, "cultures", ids, [(vente, numero_membre(config, c["s16cq18"]).to_numpy())],
+                  charges_menage, borne)
+
+
+def peche_regles_2021(config, dossier, demo, borne=None):
+    """Pêche 2018 : charges ``peche_charges`` (sommées au ménage), ventes ``peche_ventes`` prises telles quelles
+    (« dans un mois », comme le Sénégal 2021 ; défaut commun signalé en #71), propriétaire = premier pêcheur
+    principal du ménage (:data:`SEN_2018_PECHE_PROPRIETAIRE`, une ligne par ménage dans ``s18_1``)."""
+    ids = ["grappe", "menage", "vague"]
+    charges_menage = None
+    for spec in config.peche_charges:
+        t = table(dossier, config.t(spec.racine), ids + list(spec.montants))
+        charges = sum(t[c].astype("float64").fillna(0.0) for c in spec.montants).groupby([t[c] for c in ids]).sum()
+        charges_menage = charges if charges_menage is None else charges_menage.add(charges, fill_value=0.0)
+    racine, colonne = SEN_2018_PECHE_PROPRIETAIRE
+    pecheurs = table(dossier, config.t(racine), ids + [colonne])
+    pecheurs[colonne] = numero_membre(config, pecheurs[colonne])
+    ventes_items = []
+    for spec in config.peche_ventes:
+        t = table(dossier, config.t(spec.racine), ids + list(spec.montants))
+        proprietaire = t[ids].merge(pecheurs, on=ids, how="left", validate="m:1")[colonne]
+        vente = sum(t[c].astype("float64").fillna(0.0) for c in spec.montants)
+        vente.index = pd.MultiIndex.from_frame(t[ids])
+        ventes_items.append((vente, proprietaire.to_numpy()))
+    return _marge(config, demo, "peche", ids, ventes_items, charges_menage, borne)
+
+
+def agricoles_regles_2021(config, dossier, demo, journal=None):
+    """Cultures (:func:`cultures_regles_2021`) + élevage (fonction 2021 telle quelle) + pêche
+    (:func:`peche_regles_2021`), chaque volet borné au ménage si ``config.bornage_agricole`` (règle SEN 2021)."""
+    millesime = config.enquete.millesime
+    m_cultures, n_avec, n_sans = cultures_regles_2021(
+        config, dossier, demo, _borne_agricole(config, dossier, f"cultures_{millesime}", journal))
+    m_elevage, _, _ = _elevage_2021(config, dossier, demo,
+                                    _borne_agricole(config, dossier, f"elevage_{millesime}", journal))
+    m_peche, _, _ = peche_regles_2021(config, dossier, demo,
+                                      _borne_agricole(config, dossier, f"peche_{millesime}", journal))
+    return m_cultures + m_elevage + m_peche, n_avec, n_sans
+
+
+PAYS_REGLES_2021 = frozenset({"sen"})
+"""Pays dont le millésime 2018 suit les règles 2021 du pays (:func:`revenus_2021.construire`), et non le port
+CIV 2018 de ce module."""
+
+
 def transferts_publics(config, dossier, demo):
     """``rev_i_transferts_publics`` 2018 : barèmes du pays × bénéficiaires déclarés de s15 (même fonction
     générique que 2021, voir :func:`revenus_2021.transferts_publics` — colonnes déjà renommées par
@@ -204,7 +341,13 @@ def construire(config, dossier=None, journal=None, chiffre_affaires=False):
     """Tableau individuel ``TaxeIneq_inc_harm`` 2018 (39 colonnes :data:`~.socle.COLONNES_INC`), même structure
     que :func:`revenus_2021.construire` ; ``chiffre_affaires=True`` ajoute ``cov_i_chiffre_affaires``
     (:func:`revenus_2021.chiffre_affaires_independants`, même section 10, #59) et ``cov_i_activite_commerciale``
-    (:func:`revenus_2021.activite_commerciale_independants`, Q271 a)."""
+    (:func:`revenus_2021.activite_commerciale_independants`, Q271 a).
+
+    Pays de :data:`PAYS_REGLES_2021` (Sénégal) : :func:`revenus_2021.construire` avec le volet agricole 2018
+    (:func:`agricoles_regles_2021`) ; le reste de cette fonction est le port CIV 2018, inchangé."""
+    if config.enquete.pays in PAYS_REGLES_2021:
+        return _construire_2021(config, dossier, journal, chiffre_affaires=chiffre_affaires,
+                                volets={"agricoles": agricoles_regles_2021})
     dossier = verifier(config.enquete) if dossier is None else dossier
     demo = demographie(config, dossier)
     cov_m_conso, cov_i_conso = consommation(config, dossier, demo)
@@ -255,4 +398,5 @@ def construire(config, dossier=None, journal=None, chiffre_affaires=False):
     return out[COLONNES_INC]
 
 
-__all__ = ["CIV_2018", "agricoles", "construire", "cultures", "elevage", "peche", "transferts_publics"]
+__all__ = ["CIV_2018", "SEN_2018", "agricoles", "agricoles_regles_2021", "construire", "cultures",
+           "cultures_regles_2021", "elevage", "peche", "peche_regles_2021", "transferts_publics"]
