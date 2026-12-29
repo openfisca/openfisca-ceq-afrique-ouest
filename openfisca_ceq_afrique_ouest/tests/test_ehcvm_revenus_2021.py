@@ -6,8 +6,13 @@ openfisca-cote-d-ivoire, worktree ``wt-civ-ehcvm-2018``, commit 0bcd775, PR #104
 volet ``inc`` : lignes, empreinte ``hash_pandas_object``, totaux pondérés par colonne (tolérance relative 1e-12),
 NaN. Le paquet ivoirien n'est pas importé (dépendance optionnelle, absente de l'environnement de ce dépôt).
 Un écart ici est un écart de portage : ne JAMAIS ajuster ces valeurs pour faire passer le test.
+
+Seule exception, voulue et documentée : issue #71 (ventes de pêche mensuelles annualisées par les mois de saison,
+``ConfigPays.peche_table_mois``), qui change ``rev_i_agricoles`` et l'empreinte ; la référence du dépôt ivoirien
+porte encore la règle antérieure (ventes d'un mois, charges sur 12 mois).
 """
 
+import dataclasses
 import math
 
 import numpy as np
@@ -18,7 +23,8 @@ from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2021 as r
 from openfisca_ceq_afrique_ouest.data.ehcvm.socle import COLONNES_INC
 
 GARDE_CIV_2021 = {
-    'inc_hash': 3329505910881841597,
+    # Issue #71 (pêche annualisée) : empreinte avant 3329505910881841597.
+    'inc_hash': 3180381624189328539,
     'inc_lignes': 64491,
     'inc_nan': {'cov_i_cadre': 38197,
                 'cov_i_categorie_CGU': 64491,
@@ -56,7 +62,8 @@ GARDE_CIV_2021 = {
                    'cov_m_taille': 185888166.2593422,
                    'cov_m_urbain_rural': 44322470.11405182,
                    'pond_i': 30747351649.872772,
-                   'rev_i_agricoles': 1352636962340.1238,
+                   # Issue #71 : pêche brute +10,01 -> +43,81 Md ; avant 1352636962340.1238.
+                   'rev_i_agricoles': 1386436767177.7778,
                    'rev_i_autoconsommation': 912029677553.6849,
                    'rev_i_autres': 48105175411.65161,
                    'rev_i_autres_revenus_capital': 55444388384.87244,
@@ -93,6 +100,39 @@ def test_peche_ventes_absentes_journalisee():
     montants, _, _ = r.peche(config, dossier=None, demo=demo)  # aucune lecture : volet omis avant
     assert montants.tolist() == [0.0]
     assert "peche" in r.JOURNAL_ABSENCES[("sen", 2021)]
+
+
+def test_peche_ventes_mensuelles_annualisees(tmp_path):
+    """Issue #71 : vente mensuelle de saison × nombre de mois « Oui » de la saison (18.06), charges sur 12 mois
+    inchangées ; ménage vendeur sans mois renseigné : vente nulle, journalisée (aucun mois inventé). Données
+    synthétiques (deux ménages d'un membre)."""
+    config = r.CIV_2021
+    ids = {"grappe": [1, 2], "menage": [1, 1], "vague": [1, 1]}
+
+    def ecrire(racine, **colonnes):
+        pd.DataFrame({**ids, **colonnes}).to_parquet(tmp_path / f"{config.t(racine)}.parquet")
+
+    def mois(oui):
+        return {k: [("Oui" if k <= oui else "Non"), None] for k in range(1, 13)}
+
+    ecrire("s18_1_me", **{f"s18q06_1__{k}": v for k, v in mois(3).items()},
+           **{f"s18q06_2__{k}": v for k, v in mois(2).items()})
+    ecrire("s18_2_me", s18q08=[20.0, 0.0])
+    ecrire("s18_3_me", s18q10=[100.0, 0.0], s18q11=[0.0, 0.0], s18q12=[0.0, 0.0], s18q13=[0.0, 0.0])
+    ecrire("s18_4_me", s18q19=[100.0, 40.0], s18q19a__0=[1.0, 1.0])
+    ecrire("s18_5_me", s18q25=[50.0, 0.0], s18q25a__0=[1.0, 1.0])
+    ecrire("ehcvm_welfare", hhweight=[2.0, 3.0])
+    demo = pd.DataFrame({**ids, "numind": [1, 1], "pond_i": [2.0, 3.0]})
+
+    montants, _, _ = r.peche(config, tmp_path, demo)
+    # ménage 1 : 3 × 100 + 2 × 50 − (20 + 100) = 280 ; ménage 2 : aucun mois renseigné -> vente 0
+    assert np.asarray(montants).tolist() == [280.0, 0.0]
+    assert r.JOURNAL_CORRECTIONS[("civ", 2021)]["peche_ventes_sans_mois"] == {
+        "lignes": 1, "montant": 40.0, "montant_pondere": 120.0}
+
+    # Règle antérieure (peche_table_mois=None) : 100 + 50 − 120 = 30 ; 40 pour le ménage 2.
+    avant, _, _ = r.peche(dataclasses.replace(config, peche_table_mois=None), tmp_path, demo)
+    assert np.asarray(avant).tolist() == [30.0, 40.0]
 
 
 def test_garde_civ_2021_par_le_generique():
