@@ -46,7 +46,10 @@ GARDE_SEN_2021 = {
     # rattachées au chef (ConfigPays.proprietaire_hors_registre) ; empreinte avant : 4696030790284877000.
     # 25/12/2026 (décision de l'utilisateur) : dons en nature dans rev_i_autres (ConfigPays.dons_en_nature_dans_revenus) ;
     # empreinte avant : 6295223624699097595.
-    "inc_hash": 2367020767654546053,
+    # 29/12/2026 (Q329 a, décision de l'auteur) : pension alimentaire s05q08 sortie de rev_i_pensions vers
+    # rev_i_autres_transferts (ConfigPays.pension_alimentaire_en_transfert_prive ; 19 individus, 3,75 Md pondérés) ;
+    # empreinte avant : 2367020767654546053 (retrouvée à l'identique en désactivant l'option).
+    "inc_hash": 6422082817470638304,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -87,10 +90,10 @@ GARDE_SEN_2021 = {
         # -32006287969.3841.
         "rev_i_agricoles": -29799357973.72729,
         "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 519704148508.0894,  # 25/12/2026 : + dons (avant 61411835712.15364)
-        "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 987011946226.2512,
+        "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 990762703248.4629,
         "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
         "rev_i_locatifs": 147477418781.551, "rev_i_loyers_imputes": 870854495070.0435,
-        "rev_i_pensions": 191841895103.08612, "rev_i_salaires_formels": 881234531412.0923,
+        "rev_i_pensions": 188091138080.87457, "rev_i_salaires_formels": 881234531412.0923,
         "rev_i_salaires_informels": 1208011018987.7698, "rev_i_transferts_publics": 0.0,
     },
 }
@@ -292,6 +295,21 @@ def test_sen_2021_dons_en_nature_dans_rev_i_autres():
     assert math.isclose(float((par_menage * poids.reindex(par_menage.index)).sum()), 449061619169.70154, rel_tol=1e-9)
     sans = dataclasses.replace(cfg, dons_en_nature_dans_revenus=False)
     assert r.dons_en_nature(sans, dossier, demo).sum() == dons.sum()  # le calcul ne dépend pas de l'option
+
+
+def test_sen_2021_pension_alimentaire_en_transfert_prive():
+    """29/12/2026 (Q329 a, décision de l'auteur) : la pension alimentaire (s05q08) est un transfert privé reçu,
+    versé à ``rev_i_autres_transferts`` et sorti de ``rev_i_pensions`` ; SEN seul (CIV, MLI inchangés). Le total
+    des deux colonnes est conservé."""
+    assert r.SEN_2021.pension_alimentaire_en_transfert_prive
+    assert not r.CIV_2021.pension_alimentaire_en_transfert_prive
+    assert not r.MLI_2021.pension_alimentaire_en_transfert_prive
+    avec = r.construire(r.SEN_2021)
+    sans = r.construire(dataclasses.replace(r.SEN_2021, pension_alimentaire_en_transfert_prive=False))
+    deplace = (sans["rev_i_pensions"] - avec["rev_i_pensions"]).astype("float64")
+    assert (deplace >= 0).all() and deplace.sum() > 0
+    assert ((avec["rev_i_autres_transferts"] - sans["rev_i_autres_transferts"]).astype("float64") - deplace
+            ).abs().max() == 0.0
 
 
 def test_option_aliments_total_periode_desactivee_partout():

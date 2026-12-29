@@ -26,8 +26,12 @@ REFERENCE = {
     # mouton → 76, meubles de salon → 1055, foyers améliorés s12 → 1026, parking et péage → 115) ; dépense
     # inchangée, lignes fusionnées par ménage × poste ; avant : 277829 lignes, empreinte 7150887511040520165,
     # prod_id 28869875.
-    "lignes": 277527, "hash": 7565430111019775620,
-    "totaux": {"bien_durable": 6243.0, "depense": 31062940958.129913, "prod_id": 28848032.0},
+    # Puis décisions de l'auteur Q324 a (rattachements « à vérifier »), Q325 a (poste le plus précis là où les
+    # taux de Produits_SEN.xlsx diffèrent, 10 cas), Q326 a (11 produits sans équivalent versés au poste voisin :
+    # dépense +158 974 983,70 non pondérée) ; après les 8 corrections seules : 277527 lignes, empreinte
+    # 7565430111019775620, depense 31062940958.129913, prod_id 28848032.
+    "lignes": 278975, "hash": 4398124237659236124,
+    "totaux": {"bien_durable": 6243.0, "depense": 31221915941.830894, "prod_id": 28788220.0},
 }
 COLONNES = ["hh_id", "prod_id", "depense", "bien_durable"]
 
