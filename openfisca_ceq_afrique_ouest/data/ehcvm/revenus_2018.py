@@ -172,14 +172,17 @@ SEN_2018 = replace(
     s15_col_duree_valeur="s15q06a", s15_col_duree_unite="s15q06b",
     s15_unite_jour="Jours",
     # Codes 2021 pour un libellé identique ou équivalent ; « prise en charge des femmes enceintes », sans équivalent
-    # 2021 : code 18 (recette tbs-explorer, codes-ehcvm-sen-2018.yaml). Journal seulement : aucun barème SEN.
+    # 2021 : code 18 (recette tbs-explorer, codes-ehcvm-sen-2018.yaml). Barème : code 16 seul imputé (PNBSF du
+    # papier AFD n° 338), voir baremes_transferts_publics_sen_2018.csv et :func:`transferts_publics_sen_2018`.
     s15_libelles={
         4: "Don de céréales", 5: "Don de farines", 6: "Don de moustiquaire",
         7: "Don de nourriture pour les élèves", 8: "Nourriture contre travail",
         13: "Soins gratuits pour les enfants", 15: "Supplément alimentaire", 16: "Transferts en cash",
         17: "Travaux publics à haute intensité", 18: "Programme de prise en charge des femmes enceintes",
     },
-    fichier_baremes=None,
+    fichier_baremes="baremes_transferts_publics_sen_2018.csv",
+    s15_regles={16: "receptions"},
+    s15_montant_plein=frozenset(),
     peche_charges=SEN_2018_PECHE_CHARGES,
     peche_ventes=SEN_2018_PECHE_VENTES,
     numeros_membre_negatifs_manquants=True,
@@ -337,6 +340,40 @@ def transferts_publics(config, dossier, demo):
                                       baremes_transferts_publics(config), demo)
 
 
+NIVEAUX_BOURSE_UNIVERSITAIRE = ("Supérieur", "Post-secondaire")
+"""Débuts de libellé ``s02q14`` (niveau suivi en 2017/18) retenus pour la bourse universitaire du papier AFD
+n° 338 (tableau 2) ; les bourses déclarées aux autres niveaux (64 élèves) sont journalisées, pas comptées."""
+
+
+def bourses_universitaires(config, dossier, demo):
+    """Bourse ou allocation déclarée sur 12 mois (``s02q28``) des étudiants du supérieur et du post-secondaire
+    (``s02q14``), au bénéficiaire. Le papier n° 338 attribue la bourse universitaire au hasard jusqu'aux effectifs
+    administratifs ; ici, montant déclaré (la source, publique ou privée, n'est pas demandée)."""
+    cle = ["grappe", "menage", "vague"]
+    s02 = table(dossier, config.t("s02_me"), cle + [config.colonne_membre, "s02q14", "s02q28"])
+    s02 = s02.rename(columns={config.colonne_membre: "numind"})
+    s02["numind"] = s02["numind"].astype(demo["numind"].dtype)
+    montant = s02["s02q28"].astype("float64").fillna(0.0)
+    niveau = s02["s02q14"].astype("object").astype("string").fillna("")
+    universitaire = niveau.str.startswith(NIVEAUX_BOURSE_UNIVERSITAIRE)
+    autres = int(((montant > 0) & ~universitaire).sum())
+    if autres:
+        LOG.info("bourses : %d bourses déclarées hors supérieur non comptées", autres)
+    s02["bourse"] = np.where(universitaire, montant, 0.0)
+    jointure = demo[cle + ["numind"]].merge(s02[cle + ["numind", "bourse"]], on=cle + ["numind"], how="left",
+                                            validate="1:1")
+    return jointure["bourse"].fillna(0.0).to_numpy()
+
+
+def transferts_publics_sen_2018(config, dossier, demo):
+    """``rev_i_transferts_publics`` Sénégal 2018 : les deux transferts monétaires directs du papier AFD n° 338
+    (tableau 2) qui ont une variable EHCVM : PNBSF (barème × réceptions déclarées en s15, code 16,
+    :func:`transferts_publics`) et bourse universitaire (:func:`bourses_universitaires`). CMU, cantines, soins
+    gratuits et césarienne sont des transferts en nature (revenu final), hors de ce tableau."""
+    pnbsf, s15 = transferts_publics(config, dossier, demo)
+    return pnbsf + bourses_universitaires(config, dossier, demo), s15
+
+
 def construire(config, dossier=None, journal=None, chiffre_affaires=False):
     """Tableau individuel ``TaxeIneq_inc_harm`` 2018 (39 colonnes :data:`~.socle.COLONNES_INC`), même structure
     que :func:`revenus_2021.construire` ; ``chiffre_affaires=True`` ajoute ``cov_i_chiffre_affaires``
@@ -347,7 +384,8 @@ def construire(config, dossier=None, journal=None, chiffre_affaires=False):
     (:func:`agricoles_regles_2021`) ; le reste de cette fonction est le port CIV 2018, inchangé."""
     if config.enquete.pays in PAYS_REGLES_2021:
         return _construire_2021(config, dossier, journal, chiffre_affaires=chiffre_affaires,
-                                volets={"agricoles": agricoles_regles_2021})
+                                volets={"agricoles": agricoles_regles_2021,
+                                        "transferts_publics": transferts_publics_sen_2018})
     dossier = verifier(config.enquete) if dossier is None else dossier
     demo = demographie(config, dossier)
     cov_m_conso, cov_i_conso = consommation(config, dossier, demo)
@@ -398,5 +436,6 @@ def construire(config, dossier=None, journal=None, chiffre_affaires=False):
     return out[COLONNES_INC]
 
 
-__all__ = ["CIV_2018", "SEN_2018", "agricoles", "agricoles_regles_2021", "construire", "cultures",
-           "cultures_regles_2021", "elevage", "peche", "peche_regles_2021", "transferts_publics"]
+__all__ = ["CIV_2018", "SEN_2018", "agricoles", "agricoles_regles_2021", "bourses_universitaires", "construire",
+           "cultures", "cultures_regles_2021", "elevage", "peche", "peche_regles_2021", "transferts_publics",
+           "transferts_publics_sen_2018"]

@@ -1154,8 +1154,9 @@ def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires
     """Tableau individuel ``TaxeIneq_inc_harm`` (39 colonnes :data:`~.socle.COLONNES_INC`).
 
     ``volets`` (dict optionnel) remplace une fonction de volet par une autre de même signature, pour un millésime
-    dont le questionnaire diffère : clé ``"agricoles"`` (:func:`agricoles`). Sert au Sénégal 2018
-    (:func:`.revenus_2018.agricoles_regles_2021`) ; défaut : fonctions de ce module, inchangées.
+    dont le questionnaire diffère : clés ``"agricoles"`` (:func:`agricoles`) et ``"transferts_publics"``
+    (:func:`transferts_publics`). Sert au Sénégal 2018 (:func:`.revenus_2018.agricoles_regles_2021`,
+    :func:`.revenus_2018.transferts_publics_sen_2018`) ; défaut : fonctions de ce module, inchangées.
 
     ``sante=True`` ajoute les colonnes facultatives :data:`COLONNES_SANTE` (recours aux soins publics, Q221) ;
     ``chiffre_affaires=True``, les colonnes :data:`COLONNE_CHIFFRE_AFFAIRES`
@@ -1211,7 +1212,8 @@ def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires
     out["rev_i_independants_taxe"] = rev_i_independants_taxe
     out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
     out["rev_i_agricoles"] = (volets or {}).get("agricoles", agricoles)(config, dossier, demo, journal)[0]
-    out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
+    out["rev_i_transferts_publics"] = (volets or {}).get("transferts_publics", transferts_publics)(
+        config, dossier, demo)[0]
     colonnes = list(COLONNES_INC)
     if sante:
         out[COLONNES_SANTE] = recours_soins_individus(config, dossier, demo)

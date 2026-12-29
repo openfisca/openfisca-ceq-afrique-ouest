@@ -54,8 +54,25 @@ def test_garde_sen_2018():
     assert (len(inc), inc["hh_id"].nunique()) == (66120, 7156)
     for colonne, attendu in TOTAUX_MD.items():
         assert (inc[colonne] * inc["pond_i"]).sum() / 1e9 == pytest.approx(attendu, abs=1e-3), colonne
-    assert inc["rev_i_transferts_publics"].isna().all()  # aucun barème SEN : bénéficiaires journalisés seulement
+    assert (inc["rev_i_transferts_publics"] * inc["pond_i"]).sum() / 1e9 == pytest.approx(37.307, abs=1e-3)
     assert journal["independants_2018"]["planchees"] == 40
-    assert r21.JOURNAL_S15[("sen", 2018)].set_index("code").loc[16, "menages"] == 1211
     prdt = p.construire_produits(p.SEN_2018_PRODUITS)
     assert len(prdt) == 273055
+
+
+def test_transferts_publics_sen_2018():
+    """PNBSF (s15 code 16, 25 000 FCFA × réceptions plafonnées à 4) et bourses universitaires (s02q28) : les
+    deux transferts monétaires du papier AFD n° 338 observables dans l'EHCVM 2018 (ajoutés après la garde de la
+    recette tbs-explorer, qui les laisse manquants)."""
+    if repertoire_collection(m.SEN_2018.enquete) is None:
+        pytest.skip("collection EHCVM Sénégal 2018 introuvable")
+    from openfisca_ceq_afrique_ouest.data.ehcvm.socle import verifier
+    dossier = verifier(m.SEN_2018.enquete)
+    demo = r21.demographie(m.SEN_2018, dossier)
+    pnbsf, s15 = m.transferts_publics(m.SEN_2018, dossier, demo)
+    assert len(s15) == 1211 and set(s15["code"]) == {16}
+    assert pnbsf.sum() == pytest.approx(s15["montant"].sum())  # tout est attribué
+    bourses = m.bourses_universitaires(m.SEN_2018, dossier, demo)
+    poids = demo["pond_i"].to_numpy()
+    assert (pnbsf * poids).sum() / 1e9 == pytest.approx(20.662, abs=1e-3)
+    assert (bourses * poids).sum() / 1e9 == pytest.approx(16.646, abs=1e-3)
