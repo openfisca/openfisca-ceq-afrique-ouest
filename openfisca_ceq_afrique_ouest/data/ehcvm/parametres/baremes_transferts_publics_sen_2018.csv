@@ -1,0 +1,11 @@
+code_s15,programme,traitement,montant_unitaire,unite,plafond_unites,attribution,effectif_admin_2018,unite_effectif_admin,source,preuve
+4,Don de céréales,exclu_bareme_non_etabli,,,,,,,"aucune ration ni valeur unitaire 2018 lue ; absent du papier AFD n° 338 (tableau 2)",non lu
+5,Don de farines de céréales,exclu_bareme_non_etabli,,,,,,,idem ligne 4,non lu
+6,Don de moustiquaire imprégnée,hors_revenu_en_nature,,,,,,,"transfert en nature (santé), hors TaxeIneq_inc_harm",
+7,Don de nourriture pour les élèves à l'école,hors_revenu_en_nature,,,,,,,"cantines : transfert en nature (éducation) ; le papier n° 338 l'impute en revenu final, hors revenu disponible",
+8,Nourriture contre travail,exclu_bareme_non_etabli,,,,,,,aucun barème 2018 lu ; absent du papier n° 338,non lu
+13,Soins gratuits pour les enfants de moins de 5 ans,hors_revenu_en_nature,,,,,,,"transfert en nature (santé), revenu final dans le papier n° 338",
+15,Supplément alimentaire pour les enfants malnutris,exclu_bareme_non_etabli,,,,,,,aucun barème ni valeur unitaire publiés ; absent du papier n° 338,non lu
+16,Transferts en cash du gouvernement / ONG,impute,25000,paiement,4,menage,300551,ménages,"PNBSF (Programme national de bourses de sécurité familiale) : 25 000 FCFA par trimestre, 100 000 FCFA par an et 300 551 bénéficiaires en 2019 (papier AFD n° 338, 2025 : hypothèses A1-A2 et tableau des paramètres du scénario A ; § 3 : « le montant nominal de transfert passe de 25 000 à 35 000 FCFA » en 2023). Libellé EHCVM « gouvernement / ONG » : tous les déclarants sont comptés au PNBSF (243 506 ménages pondérés)",rang 2 (étude publiée)
+17,Travaux publics à haute intensité de main-d'oeuvre,exclu_bareme_non_etabli,,,,,,,4 ménages déclarants ; aucun barème 2018 lu ; absent du papier n° 338,non lu
+18,Programme de prise en charge des femmes enceintes,hors_revenu_en_nature,,,,,,,"transfert en nature (santé : césarienne gratuite), revenu final dans le papier n° 338",
