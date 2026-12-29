@@ -68,3 +68,79 @@ crée les champs `peche_table_mois` et `TablePeche.mois` ; la porter sur 2018 ap
   consommable et le final.
 - Calage des effectifs du PNBSF (300 551) : non fait (le papier cale par région).
 - Pêche 2018 : après fusion de #72.
+
+## 5. Suite 2 (30/12/2026) : non-régression, revenu final, calage du PNBSF
+
+Branche `sn-2018-suite2`, empilée sur `sn-2018-suite` (PR #75). Rien n'est tranché pour Q347 : les deux définitions
+du revenu disponible sont montrées côte à côte.
+
+### 5.1 Non-régression
+
+`pytest` (sans `-n`) sur `test_ehcvm_revenus_2018.py` (garde CIV 2018 : lignes, 39 totaux, NaN, empreinte),
+`test_ehcvm_correspondance_civ.py`, `test_ehcvm_revenus_2018_sen.py`, `test_ehcvm_revenus_2021_sen.py`,
+`test_ehcvm_revenus_2021.py`, `test_ehcvm_produits_sen.py`, `test_ehcvm_production.py`, `test_ehcvm_socle.py` :
+**57 passés**, aucun sauté (40 s). La garde CIV 2018, non lancée pour #74, tient.
+
+### 5.2 Revenu final : ce que le papier publie, ce qui est ajouté
+
+| instrument (annexe 1 du papier) | méthode du papier (tableau 2) | paramètres publiés dans le papier | variable EHCVM 2018 | ici |
+|---|---|---|---|---|
+| éducation en nature (préscolaire à tertiaire) | coût moyen de la prestation (§ 5.3) | aucun coût unitaire | `s02q12`, `s02q14` (cycle), `s02q09` (public) | **variante** : coûts unitaires Sénégal du dépôt × élèves du public ; cycle tiré de `s02q14` |
+| santé en nature | idem | aucun | `s03q05`/`s03q07`, `s03q19`/`s03q20`/`s03q23` (mêmes questions qu'en 2021) | **variante** : méthode Q221 a / Q249 a, coût unitaire 2018 = GHED 2018 / recours EHCVM 2018 |
+| CMU, Plan Sésame, < 5 ans, césarienne | identification directe et imputation selon les règles du programme | effectifs 2019 seulement (CMU 23 123 ; CMU/EC 1 964 421), aucun montant | s15 code 13 « Soins gratuits pour les enfants », code 18 « femmes enceintes » ; CMU : non repérée | absent |
+| cantines scolaires | attribution aléatoire jusqu'aux effectifs régionaux | ni effectifs régionaux ni montant | s15 code 7 « Don de nourriture pour les élèves » | absent |
+| subventions électricité, eau | tarif du bloc moins coût de production, par kWh/m3 | ni seuils de blocs 2018, ni coût de production (annexe 3 : tarifs 2023 seulement) | dépenses d'électricité et d'eau (produits) | absent |
+| subvention carburant | prix de marché moins prix subventionné, par unité | aucun prix ; total 2018 des trois subventions 24,4 Md (graphique 14) | dépenses de carburant (produits) | absent |
+
+Seuls l'éducation et la santé ont, dans le dépôt, une méthode déjà décidée (coût unitaire) et une source chiffrée.
+Elles sont calculées dans `docs/notes/out18_revenu_final_sen_2018.py`, hors builder et hors scénario : le cycle
+d'enseignement (`cov_i_classe_frequente`) reste dans `production.A_DECIDER`, et le coût unitaire de santé du dépôt
+n'a pas d'année (une seule ligne par pays, GHED 2021).
+
+Chiffres (législation 2018, `revenus_depuis_depense=True`, fichier `--provisoire`) :
+- santé : 21,97 M consultations publiques pondérées (× 12, Q249 a), coût 1 552 FCFA ; 0,423 M hospitalisations,
+  coût 85 871 FCFA ; total 70,4 Md (= GHED 2018) ;
+- éducation : 512,6 Md, au-dessus de la dépense exécutée 2018 du fichier de coûts (436,2 Md) : les élèves du public
+  déclarés, pondérés, dépassent les effectifs administratifs du fichier (2,4 M) ; le coût du supérieur
+  (1 956 kFCFA) inclut probablement les bourses, déjà comptées en transfert monétaire.
+
+Gini par tête (%) :
+
+| concept | papier 338 | disponible = lignes produits | disponible = `dtot` | écart `dtot` − papier |
+|---|---|---|---|---|
+| marché + pensions | 39,2 | 41,70 | 39,76 | +0,6 |
+| marché net | 38,2 | 40,17 | 38,42 | +0,2 |
+| disponible | 38,0 | 40,05 | 38,34 | +0,3 |
+| consommable | 37,8 | 40,33 | 38,52 | +0,7 |
+| final, éducation seule | | 39,18 | 37,61 | |
+| final, santé seule | | 40,04 | 38,29 | |
+| final (éducation + santé) | 35,8 | 38,92 | 37,40 | +1,6 |
+
+Effets marginaux en nature (pdG, consommable − final) : santé 0,29 (produits) / 0,23 (`dtot`), papier 0,31 ;
+éducation 1,15 / 0,91, papier 1,74 ; ensemble 1,40 / 1,12, papier 2,05.
+
+Lecture : l'écart du final passe de +2,7 à +1,6 pt (variante `dtot`). Il reste : 0,7 pt hérité du consommable
+(subventions et accises absentes, douane incluse), et un effet de l'éducation plus faible de 0,6 à 0,8 pt
+(coûts unitaires et effectifs du dépôt, non ceux du papier ; CMU et gratuités absentes).
+
+### 5.3 Calage régional du PNBSF
+
+Non fait : la méthode du papier (probabilité d'être bénéficiaire, ménages de plus forte probabilité retenus jusqu'aux
+effectifs régionaux) n'est pas reproductible depuis le papier, qui ne publie ni les effectifs par région (seul le
+total, 300 551 bénéficiaires en 2019) ni les variables du modèle de probabilité. Un calage sur le seul total
+national, ou un modèle de probabilité choisi ici, serait un choix de méthode sans équivalent publié : non fait.
+
+### 5.4 Reports et lacunes
+
+- Éducation dans le builder : attend la décision sur `cov_i_classe_frequente` (cycle depuis `s02q14` en 2018 ;
+  le builder lit `s02q16`, l'année dans le cycle) ; alors seulement l'éducation en nature entre dans le scénario.
+- Santé dans le builder 2018 : activer `etablissements_sante_publics` (libellé 2018 « Autre public (y compris
+  maternité rurale) » en plus) et `sante=True` pour SEN 2018 ; préalable, un coût unitaire par année dans
+  `unit_cost_of_health_public_service_by_country.csv` (aujourd'hui une ligne par pays, 2021, appliquée à tout
+  millésime). Année GHED à retenir pour l'EHCVM 2018-19 : 2018 ici (législation 2018) ; 2019 donnerait
+  43 426,9 M (ambulatoire) et 39 013,2 M (hospitalisation).
+- Subventions, CMU, gratuités, cantines : aucun paramètre publié dans le papier ; à sourcer ailleurs (CRSE, SENELEC,
+  SDE, prix administrés 2018, DGPSN) avant toute imputation.
+- Coûts unitaires d'éducation : année et source du fichier du dépôt non datées ; le supérieur à vérifier (bourses).
+- `s02q09` (gestionnaire de l'école) porte en 2018 sur l'année scolaire 2016/17, pas 2017/18 : l'indicatrice
+  « public » de la variante (et du builder, `cov_i_type_ecole`) est décalée d'un an.
