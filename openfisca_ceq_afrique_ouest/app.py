@@ -405,6 +405,8 @@ _TEXTS = {
         "warning.data": ("Base harmonisée TaxeIneq {year}, sans calage : montants de l'enquête, en FCFA {year}. "
                          "Aucun oracle chiffré : les résultats sont des constats de mise au point."),
         "warning.demo_year": "Législation de {year} (cas types au 1er janvier {year}).",
+        "link.guide": "Guide de la législation (portail)",
+        "link.parameters": "Paramètres de la législation (explorateur)",
         "warning.demo": ("Démonstration sur cas types : aucune enquête n'est branchée (pas d'agrégats ni "
                          "d'indicateurs d'inégalité). Les impôts indirects (TVA, droits de douane) ne sont pas "
                          "imputés : la cascade s'arrête au revenu disponible."),
@@ -443,6 +445,8 @@ _TEXTS = {
         "warning.data": ("TaxeIneq harmonised data {year}, not calibrated: survey amounts, in {year} FCFA. "
                          "No numerical oracle: results are development findings."),
         "warning.demo_year": "{year} legislation (typical households on 1 January {year}).",
+        "link.guide": "Legislation guide (portal, in French)",
+        "link.parameters": "Legislation parameters (explorer)",
         "warning.demo": ("Demonstration on typical households: no survey is connected (no aggregates or "
                          "inequality indicators). Indirect taxes (VAT, customs duties) are not imputed: the "
                          "cascade stops at disposable income."),
@@ -469,6 +473,10 @@ _TEXTS = {
         "concept.final_income": "Final income",
     },
 }
+
+
+# Dossier du guide de la législation sur le portail (tax-benefit.org/<dossier>/fr/), par code du pays.
+GUIDES = {"sn": "senegal", "ml": "mali", "ci": "cote-divoire"}
 
 
 def _catalog(name_fr: str, name_en: str) -> Catalog:
@@ -617,6 +625,15 @@ class TaxeIneqCountry(Country):
 
     def conventions(self, options=None) -> tuple[ParameterConvention | ScaleTypeConvention, ...]:
         return self.replication_conventions if self.variant(options) == "taxeineq" else ()
+
+    def links(self, language=None) -> list[tuple[str, str]]:
+        """Pages du pays hors de l'app, sous « À propos » : guide de la législation du portail et explorateur des
+        paramètres (parameters.<code>.tax-benefit.org, en ligne depuis le 30/12/2026). Pays sans page connue : aucun."""
+        guide = GUIDES.get(self.code)
+        if guide is None:
+            return []
+        return [(self.label("link.guide", language), f"https://tax-benefit.org/{guide}/fr/"),
+                (self.label("link.parameters", language), f"https://parameters.{self.code}.tax-benefit.org/")]
 
     def warnings(self, options, language=None) -> list[str]:
         """Limites de la base et conventions de la variante, affichées par l'interface générique."""
