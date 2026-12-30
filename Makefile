@@ -28,6 +28,15 @@ format-style:
 	ruff format openfisca_ceq_afrique_ouest
 	ruff check --fix openfisca_ceq_afrique_ouest
 
-# Les tests nécessitent les données d'enquête locales (cf. documentation/).
+# Les tests sur données sont sautés sans les données d'enquête locales (cf. documentation/) ; la CI les saute.
 test:
 	pytest openfisca_ceq_afrique_ouest/tests
+
+# Garde de fusion (Q338 b, docs/donnees/regimes.md) : tests sur données des enquêtes au régime reproduction.
+# Calcul long : make reproduction PREFIXE="ppg-long --" sur le poste partagé.
+reproduction:
+	$(PREFIXE) pytest -rs -m reproduction openfisca_ceq_afrique_ouest/tests
+
+# Relevé ex post (hors critère de fusion) : une vague à la fois, relevé écrit hors du dépôt.
+ex-post:
+	$(PREFIXE) python -m openfisca_ceq_afrique_ouest.releve_ex_post --production

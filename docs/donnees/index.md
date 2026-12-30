@@ -8,6 +8,9 @@ un emplacement local déclaré via `openfisca-survey-manager`.
 
 Sans ces données, les tests d'intégration et les scénarios de simulation sont ignorés.
 
+Chaque enquête relève d'un régime, reproduction (garde de fusion) ou ex post (relevé périodique) :
+voir [Régimes d'enquête](regimes.md).
+
 Pour le détail des variables et des tables attendues par pays, voir
 [Description des tables d'entrée](description_donnees_input.md).
 
