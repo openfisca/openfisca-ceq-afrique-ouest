@@ -215,3 +215,38 @@ avant Q373 a, maintenant explicite). Report : TVA totale du scénario SEN 2018 c
 recalculée ici (fichiers `TaxeIneq_*_SEN_2018.dta` non reconstruits dans ce budget) ; l'écart ci-dessus,
 calculé sur les mêmes données EHCVM, s'additionnerait directement si la variante au taux normal était retenue.
 Tests : `openfisca_ceq_afrique_ouest/tests/test_tva_statuts_manquants.py`.
+
+## 8. Correctif numérotation des postes `_item_k` (openfisca-ceq 3.2.1, ceq-ao#78/#127, 30/12/2026)
+
+Le plancher `openfisca-ceq` passe à `>=3.2.1` (`pyproject.toml`) : `build_label_by_code_coicop` numérote
+désormais chaque poste `<code>_item_<k>` une seule fois, sur toutes les lignes de la nomenclature, avant le
+filtre et avec un tri stable, au lieu de trois numérotations séparées (données, variables, taux) sur des
+sous-ensembles différents et un tri non stable — un produit pouvait recevoir le poste, donc le taux de TVA,
+d'un autre (ceq-ao#78). Aucun nom de poste en dur à corriger dans ce dépôt : `tva_statuts_manquants.py`
+(Cérémonies `12.7.1_item_1`, Fêtes `12.7.1_item_2`, Q373 a) utilisait déjà la numérotation issue du correctif ;
+confirmé par la suite de tests ciblée (`test_tva_statuts_manquants`, `test_typical_households`,
+`test_indirect_tax_variables_generator`, `test_revenus_depuis_depense`) verte avec le cœur 3.2.1.
+
+Recalcul (même scénario, même données, cœur 3.2.1) :
+
+| | SEN 2018 (variante `dtot`, Q347 a) | SEN 2021 |
+|---|---|---|
+| TVA totale (Md FCFA) | 578,4 (contre 667,7 avant le correctif, § 2) | 796,9 (contre 906,6 avant, ceq-ao#78) |
+| droits de douane (Md FCFA) | 113,6 | 161,3 |
+| Gini disponible | 0,3853 (contre 0,3834 avant, § 2) | — |
+| Gini consommable | 0,3856 | — |
+| Gini final (`final_income`, sans variante éducation/santé en nature) | 0,3856 | 0,3825 |
+
+Le sens du correctif (TVA en baisse) est le même sur les deux vagues et cohérent avec ceq-ao#78 (SEN 2011,
+MLI 2011, CIV 2014). Le Gini final de SEN 2018 ci-dessus n'est **pas** directement comparable à la colonne
+« final (éducation + santé) » du § 5.2 (37,40, avant correctif) : cette dernière active la variante en nature
+(script `docs/notes/out18_simuler_sen_2018.py` sans l'option), non rejouée ici par manque de temps — à refaire
+pour une comparaison à méthode strictement égale (report). La variante Fêtes/Cérémonies au taux normal (§ 7)
+est recalculée sur les mêmes données SEN 2018 et SEN 2021 à la section précédente (84,3 et 105,6 Md,
+inchangée par ce correctif : elle ne dépend pas de la numérotation des autres postes).
+
+Reports : comparaison SEN 2011/MLI 2011/CIV 2014 pas rejouée ici (déjà dans ceq-ao#78) ; Gini final SEN 2018
+« après » à refaire avec la variante éducation + santé en nature pour comparer à 37,40 ; `rev_i_transferts_publics`
+et `household_id` absents du scénario direct (non bloquant, hors métriques demandées).
+
+Assisted-by: claude-sonnet-5-5
