@@ -249,4 +249,64 @@ Reports : comparaison SEN 2011/MLI 2011/CIV 2014 pas rejouée ici (déjà dans c
 « après » à refaire avec la variante éducation + santé en nature pour comparer à 37,40 ; `rev_i_transferts_publics`
 et `household_id` absents du scénario direct (non bloquant, hors métriques demandées).
 
+## 9. Gini final 2018 sous les deux codages du niveau scolaire (mail aux coauteurs TaxIneQ, question 5, 31/12/2026)
+
+Recalcul demandé avant le 02/01/2027 : Gini FINAL du Sénégal EHCVM 2018 (revenu final = consommable + éducation et
+santé en nature), cœur **openfisca-ceq 3.2.1** (correctif de la numérotation des postes, master d'openfisca-ceq-
+afrique-ouest après #82, confirmé par `importlib.metadata.version("openfisca-ceq") == "3.2.1"`), scénario `dtot`
+(Q347 a), sous les **deux codages** du niveau scolaire pour l'éducation en nature (§ 5.2) : rejeu de
+`docs/notes/out18_revenu_final_sen_2018.py` (qui donnait Gini final 37,40 avant le correctif) via un nouveau
+script, `docs/notes/out18_revenu_final_sen_2018_deux_codages.py`, qui calcule les deux variantes dans la même
+exécution (données, poids et santé en nature identiques). Rejoué deux fois (exécutions séparées) : chiffres
+identiques au 4e chiffre.
+
+- **s02q14** (`niveau suivi en 2017/18`) : lecture du script original, cycle lu dans le libellé (Maternelle,
+  Primaire, Secondaire 1/2, Supérieur, Post-secondaire).
+- **s02q16** (`année dans le cycle`) : rang dans la table de modalités du dépôt (`SEN_2018.codes["s02q16"]`),
+  mappé au cycle comme les autres pays EHCVM-adjacents (`env_2015`/`emop_2011` : rang 1→Maternelle, 2→Primaire,
+  3→Secondaire, ≥4→Supérieur) — c'est la lecture que le générique du dépôt utilise ailleurs pour
+  `cov_i_classe_frequente`, flagée `A_DECIDER` pour l'EHCVM (§ 5.4, `production.py`).
+
+**s02q16 n'est pas une mesure alternative plausible du niveau scolaire, vérifié sur la collection** : croisement
+s02q14 × s02q16 sur `s02_me_sen2018.dta` — 16 465 réponses non manquantes à s02q14, 16 602 à s02q16, posée à TOUS
+les cycles déclarés par s02q14 y compris Maternelle (432 personnes en « 1ère année ») et Supérieur (1 personne en
+« 10ème année »). s02q16 est l'année DANS le cycle que donne s02q14, pas une mesure indépendante du cycle. Le
+codage s02q16 ci-dessous reproduit mécaniquement ce que ferait le générique du dépôt s'il était appliqué tel quel
+à l'EHCVM (confusion que `A_DECIDER` signale) : les 5 personnes de rang ≥ 4 (8e/9e/10e année, sur 16 602) sont
+classées à tort « Supérieur » (coût unitaire le plus élevé, 1 956,3 kFCFA), et la plupart des cycles réels
+(Maternelle, Secondaire 2, Supérieur réel) sont reclassés par leur rang plutôt que par leur nature — d'où un total
+d'éducation en nature presque quadruplé (1 880,3 Md contre 512,6 Md) et un Gini final artificiellement abaissé.
+
+| | papier 338 | codage s02q14 | codage s02q16 |
+|---|---|---|---|
+| éducation en nature (Md FCFA) | | 512,6 | 1 880,3 |
+| santé en nature (Md FCFA, identique) | | 70,4 | 70,4 |
+| Gini final (éducation + santé) | 35,8 | **37,03** | **34,71** |
+| écart au papier (pt) | | +1,23 | −1,09 |
+
+Pour rappel (même exécution, concepts en amont du final, identiques sous les deux codages) : Gini disponible
+**38,34** (0,3834 ; 8 427,7 Md), Gini consommable **38,12** (0,3815 ; 7 716,9 Md), TVA 578,4 Md, douane 113,6 Md.
+
+**Correction du § 8** : la ligne « Gini disponible 0,3853 (…), Gini consommable 0,3856 » du § 8 ne se reproduit
+pas — deux exécutions indépendantes de ce recalcul (celle du script à deux codages et un contrôle direct,
+`disposable_income`/`consumable_income` seuls, sans toucher à l'éducation ni à la santé) donnent, de façon stable,
+Gini disponible 0,3834 et Gini consommable 0,3815 avec le cœur 3.2.1 — soit exactement la colonne « après, avec
+#127 » du § 6 (38,34 / 38,11), pas les chiffres du § 8. Le TVA (578,4 Md) et les droits de douane (113,6 Md) du
+§ 8, eux, se reproduisent à l'identique : seule la ligne des deux Gini semble erronée (vraisemblablement une
+interversion ou une faute de frappe lors de la rédaction du § 8) ; à corriger si un autre recalcul confirme.
+
+Lecture : le Gini final sous le codage s02q14 (37,03) est 0,37 pt plus bas que la valeur pré-correctif de la § 5.2
+(37,40 avant correctif, report explicite de la § 8 maintenant soldé) — cohérent avec la baisse du consommable sur
+le même intervalle (38,52 → 38,12, −0,40 pt). L'écart au papier (35,8) reste de +1,23 pt sous le codage s02q14
+(le seul plausible, § 5.2) ; le codage s02q16, non plausible pour les raisons ci-dessus, est montré uniquement
+comme mesure de sensibilité à la mauvaise lecture possible de la variable, pas comme candidat.
+
+Reports : harmoniser `out18_revenu_final_sen_2018.py` et la variante à deux codages (aujourd'hui deux scripts
+proches) si le codage s02q16 doit être creusé plus avant ; le report de la § 8 (comparer à méthode strictement
+égale) est maintenant soldé par ce recalcul (colonne s02q14).
+
+Machine : `ppg-long --check light` a refusé durablement (charge système ~16, sans rapport avec ce calcul) ; calcul
+lancé directement sous `nice -n 19 ionice -c3` (calcul léger, quelques secondes, < 1 Go, conforme à la consigne
+en cas de refus durable).
+
 Assisted-by: claude-sonnet-5-5
