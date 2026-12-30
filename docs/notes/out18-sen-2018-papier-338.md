@@ -51,14 +51,24 @@ Lecture :
 - PNBSF deux fois moins redistributif : montant total plus faible (20,7 contre 30,1 Md) et ménages déclarants au lieu
   de ménages prédits.
 
-## 3. Pêche 2018 (issue #71)
+## 3. Pêche 2018 (issue #71, portée après #72)
 
 Le questionnaire 2018 pose la même question qu'en 2021 (vente « dans un mois » par saison, bilan U4 tbs-explorer) et
 `s18_1_me` 2018 porte les mois de saison `s18q06_1__1..12` et `s18q06_2__1..12` : la correction de #72
-(vente × nombre de mois « Oui » de la saison) s'applique telle quelle. Non faite ici : #72 n'est pas fusionnée et
-crée les champs `peche_table_mois` et `TablePeche.mois` ; la porter sur 2018 après sa fusion (une ligne de config :
-`TablePeche("s18_3_me", ("s18q17",), mois="s18q06_1")`, `TablePeche("s18_4_me", ("s18q23",), mois="s18q06_2")`,
-`peche_table_mois="s18_1_me"`, et lever la garde `millesime >= 2021` pour le Sénégal).
+(vente × nombre de mois « Oui » de la saison) s'applique telle quelle. **Fait** (chantier OUT-18, après fusion de
+#72) : `SEN_2018_PECHE_VENTES` porte `mois="s18q06_1"`/`"s18q06_2"`, `SEN_2018.peche_table_mois="s18_1_me"`, et
+`peche_regles_2021` annualise les ventes comme `revenus_2021.peche` (même journal `peche_ventes_sans_mois`).
+
+Effet (pondéré par `pond_i`, Md FCFA, calcul léger comme #72, avant bornage du ménage) : pêche brute 145,7 → 801,3 ;
+`rev_i_agricoles` (après bornage `[−2, 10] × dtot`, cultures + élevage + pêche) 93,5 → 209,3.
+
+**Gini du disponible inchangé**, dans les deux colonnes du § 2/5.2 (lignes produits comme `dtot`) : sous
+`revenus_depuis_depense=True` (règle OUT-06, `revenus_depuis_depense.py`), `disposable_income` (et les trois concepts
+en amont, `market_income`/`market_income_plus_pensions`/`net_market_income`) sont reconstruits depuis la
+consommation (`consumption` ou `dtot`), pas depuis `rev_i_agricoles` : le changement de la pêche ne touche, par
+construction, ni le disponible ni son Gini (0,3834 en variante `dtot` avant et après, `docs/notes/out18_simuler_sen_2018.py`
+rejoué sur le fichier `revenus_harmonises_2018` reconstruit). Il change seulement `rev_i_agricoles`, hors de la
+chaîne CEQ du disponible dans ce régime.
 
 ## 4. Reports
 
@@ -67,7 +77,7 @@ crée les champs `peche_table_mois` et `TablePeche.mois` ; la porter sur 2018 ap
 - Subventions (électricité, carburant, eau), accises, santé et éducation en nature : absents, d'où l'écart sur le
   consommable et le final.
 - Calage des effectifs du PNBSF (300 551) : non fait (le papier cale par région).
-- Pêche 2018 : après fusion de #72.
+- Pêche 2018 : fait (§ 3, OUT-18 après #72).
 
 ## 5. Suite 2 (30/12/2026) : non-régression, revenu final, calage du PNBSF
 
