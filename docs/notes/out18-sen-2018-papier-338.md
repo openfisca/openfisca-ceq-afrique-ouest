@@ -154,3 +154,64 @@ national, ou un modèle de probabilité choisi ici, serait un choix de méthode 
 - Coûts unitaires d'éducation : année et source du fichier du dépôt non datées ; le supérieur à vérifier (bourses).
 - `s02q09` (gestionnaire de l'école) porte en 2018 sur l'année scolaire 2016/17, pas 2017/18 : l'indicatrice
   « public » de la variante (et du builder, `cov_i_type_ecole`) est décalée d'un an.
+
+## 6. Revenu disponible = `dtot` (décision Q347 a, 30/12/2026)
+
+Le scénario SEN 2018 (`revenus_depuis_depense=True`, données Sénégal EHCVM 2018) prend désormais comme revenu
+disponible l'agrégat `dtot` d'`ehcvm_welfare`, tel quel : variable d'entrée `consommation_agregat_enquete` (colonne
+`cov_m_conso` du fichier revenus, une valeur par ménage), table `AGREGAT_DISPONIBLE_PAR_ENQUETE` de
+`revenus_depuis_depense.py`. Les autres vagues (SEN 2021, MLI, CIV, ESPS/EMOP/ENV) gardent la somme des postes.
+Composition de `dtot` (Σ `depan` hors code 152, / `def_temp`, loyer imputé et valeur d'usage des durables compris) :
+docstring de `consommation_agregat_enquete`. Les impôts indirects restent calculés sur les postes du fichier produits.
+
+Avant / après (Gini par tête, %, législation 2018 ; « #127 » = numérotation des postes corrigée dans openfisca-ceq#127,
+non fusionnée, chiffres indicatifs) :
+
+| | papier 338 | avant (postes) | après (`dtot`) | après, avec #127 |
+|---|---|---|---|---|
+| revenu disponible total (Md) | | 7 152,2 | 8 427,7 | 8 427,7 |
+| somme des postes (Md) | | 7 152,2 | 7 152,2 | 7 266,6 |
+| TVA (Md) | | 667,7 | 667,7 | 578,4 |
+| marché + pensions | 39,2 | 41,70 | 39,76 | 39,76 |
+| disponible | 38,0 | 40,05 | 38,34 | 38,34 |
+| consommable | 37,8 | 40,33 | 38,52 | 38,11 |
+| final (éducation + santé, variante § 5.2) | 35,8 | 38,92 | 37,40 | 37,03 |
+
+L'après reproduit au centième la variante `dtot` de la § 5.2 (même décalage, désormais dans le scénario). Avec #127,
+le consommable passe sous le disponible, dans le sens du papier.
+
+Fêtes (prod 122, repas de fêtes, code 152) et Cérémonies (prod 121) n'ont pas de statut TVA dans `Produits_SEN.xlsx`.
+Le papier 338 dit seulement « imputation sur la base des taux légaux pour chaque produit, de la consommation déclarée »
+(tableau de méthode, § 2) ; le CEQ Handbook ne traite pas ces dépenses. Reco (non appliquée) : les déclarer
+`exonere` (hors champ), par cohérence avec `dtot` qui les exclut (rapport ANSD p. 19) et parce que ce sont surtout des
+achats alimentaires ; sensibilité au taux normal à publier à côté.
+
+## 7. Statut TVA de Fêtes et Cérémonies : exonération explicite + variante au taux normal (Q373 a, 30/12/2026)
+
+Décision de l'auteur (Q373 a) : les deux postes sans statut (§ 6) sont classés **exonérés**, de façon explicite
+et testée (statu quo rendu explicite ; avant, la ligne était silencieusement absente de la table des taux et
+aucune variable de TVA n'existait pour ces postes, effet déjà nul mais non documenté). Statut posé dans
+`openfisca_ceq_afrique_ouest.tva_statuts_manquants` (`SEN_STATUTS_TVA_MANQUANTS`, source et garde de
+non-régression), appliqué par `add_coicop_item_to_tax_benefit_system` du même module (remplace l'import direct
+d'openfisca-ceq dans `survey_scenario.py`). Statut de douane (non demandé par Q373 a) posé à `exonere` par
+cohérence (poste domestique, non importé) : report, à vérifier si pertinent.
+
+Variante de sensibilité au taux normal (18 %), calcul direct (dépense TTC pondérée de l'enquête × taux /
+(1 + taux), formule d'openfisca-ceq, pas de douane) : `docs/notes/out18_variante_tva_fetes_ceremonies.py`.
+
+| | Cérémonies (121) | Fêtes (122) | total |
+|---|---|---|---|
+| dépense TTC pondérée, SEN 2018 (Md FCFA) | 223,5 | 329,1 | 552,6 |
+| dépense TTC pondérée, SEN 2021 (Md FCFA) | 194,1 | 498,4 | 692,5 |
+
+| | TVA avec exonération (Q373 a) | TVA au taux normal (variante) | écart |
+|---|---|---|---|
+| SEN 2018 | 0,0 Md | 84,3 Md | +84,3 Md |
+| SEN 2021 | 0,0 Md | 105,6 Md | +105,6 Md |
+
+Lecture : l'écart (84 à 106 Md FCFA selon l'année) mesure la sensibilité du total TVA au statut de ces deux
+postes seuls ; il ne change rien aux chiffres publiés en § 6 (déjà calculés avec l'exonération, implicite
+avant Q373 a, maintenant explicite). Report : TVA totale du scénario SEN 2018 complet (§ 2, 667,7 Md) non
+recalculée ici (fichiers `TaxeIneq_*_SEN_2018.dta` non reconstruits dans ce budget) ; l'écart ci-dessus,
+calculé sur les mêmes données EHCVM, s'additionnerait directement si la variante au taux normal était retenue.
+Tests : `openfisca_ceq_afrique_ouest/tests/test_tva_statuts_manquants.py`.

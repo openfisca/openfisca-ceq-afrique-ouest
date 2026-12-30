@@ -1,7 +1,8 @@
 """OUT-18 suite 2 : revenu final SEN 2018, variantes exploratoires (éducation et santé en nature) contre le papier AFD
 n° 338, sous les deux définitions du revenu disponible de la question Q347 (lignes produits ou ``dtot``).
 
-Rien ici n'entre dans le builder ni dans le scénario : les deux transferts en nature sont calculés à part, depuis la
+Depuis Q347 a (30/12/2026), le scénario prend ``dtot`` comme revenu disponible ; la variante « lignes produits »
+est l'ancien régime. Rien d'autre ici n'entre dans le builder ni dans le scénario : les deux transferts en nature sont calculés à part, depuis la
 collection EHCVM 2018 (lecture seule), puis ajoutés au revenu consommable simulé.
 
 - Éducation : coût unitaire public par cycle de ``assets/unit_cost_of_education_public_service_by_country.csv``
@@ -88,11 +89,16 @@ s = sante.reindex(hid).fillna(0.0).to_numpy()
 print(f"éducation en nature {(e * w).sum() / 1e9:.1f} Md (papier, dépense 2018 : 436,2 Md) ; "
       f"santé en nature {(s * w).sum() / 1e9:.1f} Md")
 
-# Q347 : deux définitions du revenu disponible
-dtot = pd.read_stata(INC, columns=["hh_id", "cov_m_conso"]).drop_duplicates("hh_id").set_index("hh_id")["cov_m_conso"]
-dtot.index = dtot.index.astype("int64")
-delta_dtot = dtot.reindex(hid.astype("int64")).to_numpy() - v("consumption")
-variantes = {"lignes produits": 0.0, "dtot": delta_dtot}
+# Q347 : deux définitions du revenu disponible. Depuis Q347 a, le scénario prend ``dtot`` (scenario.agregat_disponible) ;
+# la variante « lignes produits » (ancien régime) décale chaque concept de (somme des postes - dtot).
+print(f"agrégat du scénario : {sc.agregat_disponible} ; disponible {(v('disposable_income') * w).sum() / 1e9:.1f} Md ; "
+      f"somme des postes {(v('consumption') * w).sum() / 1e9:.1f} Md ; TVA {(v('value_added_tax') * w).sum() / 1e9:.1f} Md")
+if sc.agregat_disponible == "dtot":
+    variantes = {"lignes produits": v("consumption") - v("disposable_income"), "dtot": 0.0}
+else:
+    dtot = pd.read_stata(INC, columns=["hh_id", "cov_m_conso"]).drop_duplicates("hh_id").set_index("hh_id")["cov_m_conso"]
+    dtot.index = dtot.index.astype("int64")
+    variantes = {"lignes produits": 0.0, "dtot": dtot.reindex(hid.astype("int64")).to_numpy() - v("consumption")}
 concepts = ["market_income_plus_pensions", "net_market_income", "disposable_income", "consumable_income"]
 papier = {"market_income_plus_pensions": 39.2, "net_market_income": 38.2, "disposable_income": 38.0,
           "consumable_income": 37.8, "final (éduc.)": None, "final (santé)": None, "final": 35.8}

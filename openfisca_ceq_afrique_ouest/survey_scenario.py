@@ -6,9 +6,6 @@ import pandas as pd
 from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
     build_label_by_code_coicop,
 )
-from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
-    add_coicop_item_to_tax_benefit_system,
-)
 from openfisca_core import periods
 from openfisca_core.model_api import YEAR, Variable, where
 from openfisca_policy.scenarios.abstract_scenario import AbstractSurveyScenario
@@ -35,6 +32,9 @@ from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
 from openfisca_ceq_afrique_ouest.replis import (
     STUDY_FALLBACKS,
     apply_conventional_fallbacks,
+)
+from openfisca_ceq_afrique_ouest.tva_statuts_manquants import (
+    add_coicop_item_to_tax_benefit_system,
 )
 
 log = logging.getLogger(__name__)
@@ -258,11 +258,13 @@ class CEQSurveyScenario(AbstractSurveyScenario):
         simulation.set_input(input_variable, period, result * initial_input_array)
 
 
-def build_ceq_data(country, year=None, survey_year=None):
+def build_ceq_data(country, year=None, survey_year=None, agregat_enquete=False):
     """Données CEQ de ``country`` : enquête ``survey_year`` (par défaut celle de
-    :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`), indépendante de ``year`` (année simulée)."""
+    :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`), indépendante de ``year`` (année simulée).
+
+    ``agregat_enquete`` : lit aussi l'agrégat de consommation de l'enquête (``consommation_agregat_enquete``)."""
     household_expenditures = load_expenditures(country, survey_year)
-    person, household_income = build_income_dataframes(country, survey_year)
+    person, household_income = build_income_dataframes(country, survey_year, agregat_enquete=agregat_enquete)
 
     households_missing_in_income = set(household_expenditures.hh_id).difference(
         set(household_income.hh_id)
@@ -519,6 +521,9 @@ def build_ceq_survey_scenario(
 
     ``revenus_depuis_depense`` : revenu disponible = consommation, revenus de marché reconstruits en ajoutant les
     impôts directs et les cotisations et en retranchant les transferts (voir :mod:`.revenus_depuis_depense`).
+    L'agrégat de consommation dépend de l'enquête des données : ``dtot`` du producteur pour le Sénégal EHCVM 2018
+    (Q347 a), somme des postes ailleurs (:data:`.revenus_depuis_depense.AGREGAT_DISPONIBLE_PAR_ENQUETE`) ; il est
+    rendu dans ``scenario.agregat_disponible``.
     """
     if data_country is None:
         data_country = legislation_country
@@ -532,12 +537,16 @@ def build_ceq_survey_scenario(
     )
     add_coicop_item_to_tax_benefit_system(tax_benefit_system, legislation_country)
     revenus_remplaces = ()
+    agregat = None
     if revenus_depuis_depense:
+        from openfisca_ceq_afrique_ouest.data import survey_year_of
         from openfisca_ceq_afrique_ouest.revenus_depuis_depense import (
+            agregat_disponible,
             appliquer_revenus_depuis_depense,
         )
 
-        revenus_remplaces = appliquer_revenus_depuis_depense(tax_benefit_system)
+        agregat = agregat_disponible(data_country, survey_year_of(data_country, survey_year))
+        revenus_remplaces = appliquer_revenus_depuis_depense(tax_benefit_system, agregat=agregat)
     if adjust_indirect_taxation:
         from openfisca_ceq.entities import Household
 
@@ -561,7 +570,7 @@ def build_ceq_survey_scenario(
 
         tax_benefit_system.update_variable(consumable_income)
 
-    data = build_ceq_data(data_country, year, survey_year=survey_year)
+    data = build_ceq_data(data_country, year, survey_year=survey_year, agregat_enquete=agregat == "dtot")
 
     scenario = CEQSurveyScenario(
         tax_benefit_system=tax_benefit_system,
@@ -573,6 +582,7 @@ def build_ceq_survey_scenario(
     scenario.data_country = data_country
     scenario.replis_appliques = tuple(replis_appliques)
     scenario.revenus_depuis_depense = revenus_remplaces
+    scenario.agregat_disponible = agregat
     if data_country != legislation_country:
         scenario.postes_ignores = postes_absents(tax_benefit_system, data_country)
         if scenario.postes_ignores:

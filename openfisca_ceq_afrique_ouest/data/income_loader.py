@@ -107,8 +107,12 @@ def joindre_chiffre_affaires_env_2015(income, country, year, parser=None):
     return income
 
 
-def build_income_dataframes(country, survey_year=None):
-    """Revenus harmonisés de l'enquête ``survey_year`` de ``country`` (par défaut : :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`)."""
+def build_income_dataframes(country, survey_year=None, agregat_enquete=False):
+    """Revenus harmonisés de l'enquête ``survey_year`` de ``country`` (par défaut : :data:`~openfisca_ceq_afrique_ouest.data.year_by_country`).
+
+    ``agregat_enquete`` : ajoute au ménage ``consommation_agregat_enquete``, la colonne ``cov_m_conso`` (agrégat de
+    consommation de l'enquête, ``dtot`` pour l'EHCVM ; répétée par membre, prise une fois par ménage, jamais sommée).
+    Voir :mod:`openfisca_ceq_afrique_ouest.revenus_depuis_depense` (Q347 a)."""
     year = survey_year_of(country, survey_year)
     income_data_path = config_parser.get(country, f"revenus_harmonises_{year}")
     model_variable_by_person_variable = {}
@@ -222,6 +226,18 @@ def build_income_dataframes(country, survey_year=None):
             dataframe = dataframe.reset_index()
 
         dataframe_by_entity[entity] = dataframe
+
+    if agregat_enquete:
+        hh_id = data_by_model_id_variable["household_id"]
+        assert "cov_m_conso" in income.columns, f"cov_m_conso absent du fichier revenus de {country} {year}"
+        par_menage = income.groupby(hh_id)["cov_m_conso"]
+        assert (par_menage.nunique(dropna=False) == 1).all(), "cov_m_conso non constant dans un ménage"
+        agregat = par_menage.first().astype("float64").rename("consommation_agregat_enquete")
+        assert agregat.notna().all(), f"{int(agregat.isna().sum())} ménages sans cov_m_conso"
+        household = dataframe_by_entity["household"]
+        dataframe_by_entity["household"] = household.merge(
+            agregat.reset_index(), on=hh_id, how="left", validate="1:1"
+        )
 
     log.info(
         "For country {}: {} persons and {} households".format(

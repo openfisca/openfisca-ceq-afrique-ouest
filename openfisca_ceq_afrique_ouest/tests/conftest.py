@@ -26,6 +26,7 @@ DATA_TEST_MODULES = [
     "test_indirect_tax_variables_generator.py",
     "test_input_data.py",
     "test_survey_scenario.py",
+    "test_tva_statuts_manquants.py",
 ]
 
 
