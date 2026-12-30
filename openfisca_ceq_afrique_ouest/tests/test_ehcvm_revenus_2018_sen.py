@@ -6,6 +6,10 @@ recette tbs-explorer ``docs/notes/reproduction/senegal/ehcvm-2018.yaml`` (revenu
 production les ramène aux libellés ou les écrit manquantes).
 """
 
+import dataclasses
+
+import numpy as np
+import pandas as pd
 import pytest
 
 from openfisca_ceq_afrique_ouest.data.ehcvm import produits as p
@@ -16,7 +20,8 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
 
 TOTAUX_MD = {  # totaux pondérés (pond_i), milliards de FCFA
     "rev_i_salaires_formels": 982.638, "rev_i_salaires_informels": 945.765,
-    "rev_i_independants_taxe": 356.184, "rev_i_independants_Ntaxe": 712.911, "rev_i_agricoles": 93.549,
+    "rev_i_independants_taxe": 356.184, "rev_i_independants_Ntaxe": 712.911,
+    "rev_i_agricoles": 209.321,  # avant #72 (SEN 2018, ventes de pêche non annualisées) : 93.549
     "rev_i_autres": 387.279, "rev_i_pensions": 131.831, "rev_i_locatifs": 75.860,
     "rev_i_autres_revenus_capital": 16.662, "rev_i_autres_transferts": 767.618,
     "rev_i_autoconsommation": 189.202, "rev_i_loyers_imputes": 806.385, "cov_i_conso": 8427.707,
@@ -76,3 +81,40 @@ def test_transferts_publics_sen_2018():
     poids = demo["pond_i"].to_numpy()
     assert (pnbsf * poids).sum() / 1e9 == pytest.approx(20.662, abs=1e-3)
     assert (bourses * poids).sum() / 1e9 == pytest.approx(16.646, abs=1e-3)
+
+
+def test_peche_sen_2018_ventes_mensuelles_annualisees(tmp_path):
+    """Issue #71, portée au Sénégal 2018 après #72 (docs/notes/out18-sen-2018-papier-338.md § 3) : vente
+    mensuelle de saison (``s18q17``/``s18q23``, sénégal 2018) × nombre de mois « Oui » de la saison (18.06,
+    ``s18_1_me``), charges sur 12 mois inchangées ; ménage vendeur sans mois renseigné : vente nulle, journalisée
+    (aucun mois inventé). Données synthétiques (deux ménages d'un membre, propriétaire = premier pêcheur
+    ``s18q02__0``)."""
+    config = m.SEN_2018
+    ids = {"grappe": [1, 2], "menage": [1, 1], "vague": [1, 1]}
+
+    def ecrire(racine, **colonnes):
+        pd.DataFrame({**ids, **colonnes}).to_parquet(tmp_path / f"{config.t(racine)}.parquet")
+
+    def mois(oui):
+        return {k: [("Oui" if k <= oui else "Non"), None] for k in range(1, 13)}
+
+    ecrire("s18_1_me", s18q10=[20.0, 0.0], s18q11=[0.0, 0.0], s18q02__0=[1.0, 1.0],
+           **{f"s18q06_1__{k}": v for k, v in mois(3).items()},
+           **{f"s18q06_2__{k}": v for k, v in mois(2).items()})
+    ecrire("s18_2_me", s18q08=[100.0, 0.0])
+    ecrire("s18_3_me", s18q17=[100.0, 40.0])
+    ecrire("s18_4_me", s18q23=[50.0, 0.0])
+    ecrire("ehcvm_welfare", hhweight=[2.0, 3.0])
+    demo = pd.DataFrame({**ids, "numind": [1, 1], "pond_i": [2.0, 3.0], "cov_i_lien_cm": [1.0, 1.0]})
+
+    r21.JOURNAL_CORRECTIONS.pop(("sen", 2018), None)
+    montants, n_avec, n_sans = m.peche_regles_2021(config, tmp_path, demo)
+    # ménage 1 : 3 × 100 + 2 × 50 − (20 + 100) = 280 ; ménage 2 : aucun mois renseigné -> vente nulle, charges 0
+    assert np.asarray(montants).tolist() == [280.0, 0.0]
+    assert n_avec == 1 and n_sans == 0
+    assert r21.JOURNAL_CORRECTIONS[("sen", 2018)]["peche_ventes_sans_mois"] == {
+        "lignes": 1, "montant": 40.0, "montant_pondere": 120.0}
+
+    # Règle antérieure à #71/#72 (peche_table_mois=None) : 100 + 50 − 120 = 30 ; 40 pour le ménage 2.
+    avant, _, _ = m.peche_regles_2021(dataclasses.replace(config, peche_table_mois=None), tmp_path, demo)
+    assert np.asarray(avant).tolist() == [30.0, 40.0]
