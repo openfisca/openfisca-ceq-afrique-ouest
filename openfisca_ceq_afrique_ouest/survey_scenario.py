@@ -6,9 +6,6 @@ import pandas as pd
 from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
     build_label_by_code_coicop,
 )
-from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
-    add_coicop_item_to_tax_benefit_system,
-)
 from openfisca_core import periods
 from openfisca_core.model_api import YEAR, Variable, where
 from openfisca_policy.scenarios.abstract_scenario import AbstractSurveyScenario
@@ -35,6 +32,9 @@ from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
 from openfisca_ceq_afrique_ouest.replis import (
     STUDY_FALLBACKS,
     apply_conventional_fallbacks,
+)
+from openfisca_ceq_afrique_ouest.tva_statuts_manquants import (
+    add_coicop_item_to_tax_benefit_system,
 )
 
 log = logging.getLogger(__name__)

@@ -175,3 +175,33 @@ Le papier 338 dit seulement « imputation sur la base des taux légaux pour chaq
 (tableau de méthode, § 2) ; le CEQ Handbook ne traite pas ces dépenses. Reco (non appliquée) : les déclarer
 `exonere` (hors champ), par cohérence avec `dtot` qui les exclut (rapport ANSD p. 19) et parce que ce sont surtout des
 achats alimentaires ; sensibilité au taux normal à publier à côté.
+
+## 7. Statut TVA de Fêtes et Cérémonies : exonération explicite + variante au taux normal (Q373 a, 30/12/2026)
+
+Décision de l'auteur (Q373 a) : les deux postes sans statut (§ 6) sont classés **exonérés**, de façon explicite
+et testée (statu quo rendu explicite ; avant, la ligne était silencieusement absente de la table des taux et
+aucune variable de TVA n'existait pour ces postes, effet déjà nul mais non documenté). Statut posé dans
+`openfisca_ceq_afrique_ouest.tva_statuts_manquants` (`SEN_STATUTS_TVA_MANQUANTS`, source et garde de
+non-régression), appliqué par `add_coicop_item_to_tax_benefit_system` du même module (remplace l'import direct
+d'openfisca-ceq dans `survey_scenario.py`). Statut de douane (non demandé par Q373 a) posé à `exonere` par
+cohérence (poste domestique, non importé) : report, à vérifier si pertinent.
+
+Variante de sensibilité au taux normal (18 %), calcul direct (dépense TTC pondérée de l'enquête × taux /
+(1 + taux), formule d'openfisca-ceq, pas de douane) : `docs/notes/out18_variante_tva_fetes_ceremonies.py`.
+
+| | Cérémonies (121) | Fêtes (122) | total |
+|---|---|---|---|
+| dépense TTC pondérée, SEN 2018 (Md FCFA) | 223,5 | 329,1 | 552,6 |
+| dépense TTC pondérée, SEN 2021 (Md FCFA) | 194,1 | 498,4 | 692,5 |
+
+| | TVA avec exonération (Q373 a) | TVA au taux normal (variante) | écart |
+|---|---|---|---|
+| SEN 2018 | 0,0 Md | 84,3 Md | +84,3 Md |
+| SEN 2021 | 0,0 Md | 105,6 Md | +105,6 Md |
+
+Lecture : l'écart (84 à 106 Md FCFA selon l'année) mesure la sensibilité du total TVA au statut de ces deux
+postes seuls ; il ne change rien aux chiffres publiés en § 6 (déjà calculés avec l'exonération, implicite
+avant Q373 a, maintenant explicite). Report : TVA totale du scénario SEN 2018 complet (§ 2, 667,7 Md) non
+recalculée ici (fichiers `TaxeIneq_*_SEN_2018.dta` non reconstruits dans ce budget) ; l'écart ci-dessus,
+calculé sur les mêmes données EHCVM, s'additionnerait directement si la variante au taux normal était retenue.
+Tests : `openfisca_ceq_afrique_ouest/tests/test_tva_statuts_manquants.py`.
