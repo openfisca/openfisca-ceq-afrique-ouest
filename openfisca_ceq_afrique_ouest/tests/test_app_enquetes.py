@@ -79,3 +79,11 @@ def test_empreinte_par_enquete_et_stable(senegal):
     assert country.data_fingerprint(country.default_options()) == reference
     assert set(country.data_files(2021)) == set(EHCVM)
     assert country.data_fingerprint(country.options_class(year=2021)) != reference
+
+
+def test_liens_guide_et_explorateur(senegal):
+    pays = senegal(BASE)
+    assert [u for _, u in pays.links("fr")] == ["https://tax-benefit.org/senegal/fr/",
+                                                "https://parameters.sn.tax-benefit.org/"]
+    assert pays.links("en")[1][0] == "Legislation parameters (explorer)"
+    assert set(app.GUIDES) == {"sn", "ml", "ci"}
