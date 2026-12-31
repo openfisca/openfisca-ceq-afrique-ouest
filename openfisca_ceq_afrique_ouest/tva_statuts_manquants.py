@@ -19,6 +19,7 @@ importé) pour que la ligne soit complète (sinon la table la rejette encore) ; 
 (report, non bloquant pour la décision de TVA).
 """
 
+import inspect
 from dataclasses import dataclass, replace
 
 import pandas as pd
@@ -115,8 +116,10 @@ def appliquer_statuts_tva_manquants(tax_rate_by_code_coicop: pd.DataFrame, statu
 
 def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country, statuts=None):
     """Recopie de ``openfisca_ceq...add_coicop_item_to_tax_benefit_system`` (mêmes appels, même ordre), avec
-    les statuts de TVA manquants posés avant la génération des variables de taxe. Sans statut manquant pour
-    ``country``, le résultat est identique à l'original. ``statuts`` : par défaut ceux de
+    les statuts de TVA manquants posés avant la génération des variables de taxe, et la douane assise sur la valeur
+    hors accise (``excise_rate_by_code_coicop`` passé au générateur des dépenses hors taxes, openfisca-ceq >= 3.3.0,
+    ceq#128). Sans statut manquant pour ``country`` et avec un cœur antérieur à 3.3.0, le résultat est identique à
+    l'original. ``statuts`` : par défaut ceux de
     :data:`STATUTS_TVA_MANQUANTS_PAR_PAYS` (rail de référence, ``exonere``) ; passer le résultat de
     :func:`statuts_avec_tva` pour la variante de sensibilité au taux normal (Q373 a)."""
     from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
@@ -156,18 +159,26 @@ def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country, statuts=N
         tax_rate_by_code_coicop = appliquer_statuts_tva_manquants(tax_rate_by_code_coicop, statuts)
     tax_name = "tva"
     null_rates = ["exonere"]
-    generate_depenses_ht_postes_variables(tax_benefit_system, tax_name, tax_rate_by_code_coicop, null_rates=null_rates)
+    # Surcharges par produit (Q252 b) : prioritaires sur la colonne de la nomenclature.
+    excise_rate_by_code_coicop = apply_excise_overrides(
+        country,
+        tax_rate_by_code_coicop,
+        excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop),
+        load_excise_overrides(country),
+    )
+    # Douane assise sur la valeur hors accise (openfisca-ceq >= 3.3.0, ceq#128 ; #61, lacune 5) : le cœur retire
+    # l'accise du poste avant la douane. Cœur plus ancien : comportement d'avant (douane sur un prix accise
+    # comprise).
+    if "excise_rate_by_code_coicop" in inspect.signature(generate_depenses_ht_postes_variables).parameters:
+        generate_depenses_ht_postes_variables(tax_benefit_system, tax_name, tax_rate_by_code_coicop,
+                                              null_rates=null_rates,
+                                              excise_rate_by_code_coicop=excise_rate_by_code_coicop)
+        tax_benefit_system.douane_hors_accise = True  # lu par typical_households.detail_columns
+    else:
+        generate_depenses_ht_postes_variables(tax_benefit_system, tax_name, tax_rate_by_code_coicop,
+                                              null_rates=null_rates)
     generate_fiscal_base_variables(tax_benefit_system, tax_name, tax_rate_by_code_coicop, null_rates)
     generate_tariff_base_variables(tax_benefit_system, "droits_douane", tax_rate_by_code_coicop, null_rates)
     generate_ad_valorem_tax_variables(tax_benefit_system, tax_name, tax_rate_by_code_coicop, null_rates)
     generate_tariff_variables(tax_benefit_system, "droits_douane", tax_rate_by_code_coicop, null_rates)
-    # Surcharges par produit (Q252 b) : prioritaires sur la colonne de la nomenclature.
-    generate_excise_variables(
-        tax_benefit_system,
-        apply_excise_overrides(
-            country,
-            tax_rate_by_code_coicop,
-            excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop),
-            load_excise_overrides(country),
-        ),
-    )
+    generate_excise_variables(tax_benefit_system, excise_rate_by_code_coicop)

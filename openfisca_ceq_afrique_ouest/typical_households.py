@@ -53,11 +53,17 @@ IMPUTED = {"vat": "value_added_tax", "customs": "customs_duties"}
 #: - droits de douane = ``depenses_ht_poste`` − ``depenses_ht_hd_poste`` (hors TVA et hors douane) :
 #:   ``depenses_ht = depenses_ht_hd × (1 + part importée × tarif)``, soit ``depenses_ht_hd_sd × tarif`` ;
 #:   ``droits_douane`` somme, par tarif non nul, ``tarif × Σ depenses_ht_hd_sd`` des postes du tarif.
+#:   Quand le cœur retire l'accise avant la douane (openfisca-ceq >= 3.3.0 avec ``excise_rate_by_code_coicop``,
+#:   attribut :data:`DOUANE_HORS_ACCISE` du système), ``depenses_ht = depenses_ht_hd × (1 + t) × (1 + s × d)`` :
+#:   l'écart contient aussi l'accise du poste (``droits_accises_poste``), que :func:`detail_columns` retire.
 POSTE_TAXES = {
     "vat": lambda value, slug: value(f"poste_{slug}") - value(f"depenses_ht_poste_{slug}"),
     "customs": lambda value, slug: value(f"depenses_ht_poste_{slug}") - value(f"depenses_ht_hd_poste_{slug}"),
 }
 POSTE_PREFIX = "depenses_ht_poste_"
+EXCISE_PREFIX = "droits_accises_poste_"
+#: Attribut posé sur le système socio-fiscal quand les dépenses hors douane retirent l'accise (openfisca-ceq#128).
+DOUANE_HORS_ACCISE = "douane_hors_accise"
 
 #: Divisions de la COICOP 1999 (premier chiffre du code du poste) : clé -> (libellé fr, libellé en). Douze, plus
 #: « 00 » (poste au code sans division connue), regroupées par marche.
@@ -321,11 +327,13 @@ def impute(table: dict, adults: int, children: int, male: bool, disposable, k: i
     return out
 
 
-def detail_columns(variables, value, aggregates: dict) -> dict:
+def detail_columns(variables, value, aggregates: dict, douane_hors_accise: bool = False) -> dict:
     """Colonnes de détail par division COICOP (``<marche>_<division>``) des marches de :data:`IMPUTED` dont les
     variables par poste existent (``variables`` : noms des variables du système ; ``value(nom)`` : montants par
     ménage). Une marche dont la somme des divisions s'écarte de ``aggregates[marche]`` (montant agrégé par ménage)
-    au-delà de :data:`DETAIL_RTOL` / :data:`DETAIL_ATOL` est laissée sans détail, avec un avertissement."""
+    au-delà de :data:`DETAIL_RTOL` / :data:`DETAIL_ATOL` est laissée sans détail, avec un avertissement.
+    ``douane_hors_accise`` : la douane d'un poste soumis à accise retire ``droits_accises_poste`` (voir
+    :data:`POSTE_TAXES`)."""
     slugs = sorted(name[len(POSTE_PREFIX):] for name in variables if name.startswith(POSTE_PREFIX))
     columns = {}
     for tax, aggregate in aggregates.items():
@@ -339,7 +347,10 @@ def detail_columns(variables, value, aggregates: dict) -> dict:
         groups = {}
         for slug in slugs:
             key = f"{tax}_{division(slug)}"
-            groups[key] = groups.get(key, 0.0) + np.asarray(POSTE_TAXES[tax](value, slug), dtype=float)
+            amount = np.asarray(POSTE_TAXES[tax](value, slug), dtype=float)
+            if tax == "customs" and douane_hors_accise and f"{EXCISE_PREFIX}{slug}" in variables:
+                amount = amount - np.asarray(value(f"{EXCISE_PREFIX}{slug}"), dtype=float)
+            groups[key] = groups.get(key, 0.0) + amount
         total = sum(groups.values())
         aggregate = np.asarray(aggregate, dtype=float)
         if not np.allclose(total, aggregate, rtol=DETAIL_RTOL, atol=DETAIL_ATOL):
@@ -374,8 +385,9 @@ def survey_table(simulation, period) -> dict:
         "disposable": value("disposable_income"),
         **{tax: value(variable) for tax, variable in IMPUTED.items()},
     }
-    table.update(detail_columns(simulation.tax_benefit_system.variables, value,
-                                {tax: table[tax] for tax in IMPUTED}))
+    system = simulation.tax_benefit_system
+    table.update(detail_columns(system.variables, value, {tax: table[tax] for tax in IMPUTED},
+                                douane_hors_accise=getattr(system, DOUANE_HORS_ACCISE, False)))
     return table
 
 

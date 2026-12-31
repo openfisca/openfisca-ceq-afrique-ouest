@@ -65,3 +65,39 @@ def test_tva_postes_fetes_ceremonies_generee():
     for suffixe in ("item_1", "item_2"):
         assert f"depenses_ht_poste_12_7_1_{suffixe}" in tbs.variables
         assert f"poste_12_7_1_{suffixe}" in tbs.variables
+
+
+def test_douane_hors_accise_chemin_enquete():
+    """Chemin enquête (#61, lacune 5 ; openfisca-ceq#128) : la douane est assise sur la valeur hors accise. Pour un
+    ménage qui consomme 1 000 F de chaque poste, la douane totale vaut, poste par poste,
+    ``depenses_ht − droits_accises_poste − depenses_ht_hd`` (identité lue par les cas types)."""
+    import inspect
+
+    from openfisca_ceq.tools.indirect_taxation.variables_generator import (
+        generate_depenses_ht_postes_variables,
+    )
+    from openfisca_core.simulation_builder import SimulationBuilder
+
+    from openfisca_ceq_afrique_ouest.ceq_framework import ceq
+    from openfisca_ceq_afrique_ouest.pays import country_tax_benefit_system_class
+
+    if "excise_rate_by_code_coicop" not in inspect.signature(generate_depenses_ht_postes_variables).parameters:
+        pytest.skip("openfisca-ceq < 3.3.0 : douane sur un prix accise comprise")
+    pytest.importorskip("openfisca_senegal")
+    tbs = ceq(country_tax_benefit_system_class("senegal")())
+    add_coicop_item_to_tax_benefit_system(tbs, "senegal")
+    assert tbs.douane_hors_accise
+    postes = sorted(name[len("depenses_ht_poste_"):] for name in tbs.variables if name.startswith("depenses_ht_poste_"))
+    accises = [slug for slug in postes if f"droits_accises_poste_{slug}" in tbs.variables]
+    assert accises, "aucun poste soumis à accise au Sénégal"
+    year = "2021"
+    situation = {"persons": {"a": {}}, "households": {"h": {
+        "personne_de_reference": ["a"], **{f"poste_{slug}": {year: 1000.0} for slug in postes}}}}
+    simulation = SimulationBuilder().build_from_entities(tbs, situation)
+
+    def value(name):
+        return float(simulation.calculate(name, year)[0])
+
+    par_poste = sum(value(f"depenses_ht_poste_{slug}") - value(f"depenses_ht_hd_poste_{slug}")
+                    - (value(f"droits_accises_poste_{slug}") if slug in accises else 0.0) for slug in postes)
+    assert value("droits_douane") == pytest.approx(par_poste, abs=0.01)  # variables en float32
