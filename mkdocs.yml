@@ -20,6 +20,7 @@ nav:
     - Description des tables d'entrée: donnees/description_donnees_input.md
     - Comparaison Stata / Python: donnees/comparaison-stata-python.md
     - Régimes d'enquête: donnees/regimes.md
+    - Registre des choix TaxIneQ: donnees/registre-choix-taxineq.md
   - Pipeline: pipeline.md
   - Notebooks: notebooks.md
   - Référence d'API: reference.md
