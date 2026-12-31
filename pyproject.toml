@@ -18,6 +18,7 @@ dependencies = [
     "openpyxl",
     "pandas",
     "python-slugify",
+    "PyYAML",  # registres des choix TaxIneQ (data/*/choix.yaml, cartes_taxineq)
     "scipy >=1.10.1,<2.0",
     "xlrd >=2.0.0",
 ]
@@ -71,7 +72,8 @@ include = ["openfisca_ceq_afrique_ouest*"]
 
 [tool.setuptools.package-data]
 openfisca_ceq_afrique_ouest = ["assets/*", "registre_enquetes.csv", "data/ehcvm/parametres/*.csv", "data/env_2015/parametres/*.csv",
-    "data/esps_2011/parametres/*.csv", "data/emop_2011/parametres/*.csv"]
+    "data/esps_2011/parametres/*.csv", "data/emop_2011/parametres/*.csv",
+    "data/*/choix.yaml", "data/*/LIGNAGE.md"]  # registres des choix TaxIneQ et lignages (cartes_taxineq)
 
 [tool.pytest.ini_options]
 # Régimes d'enquête (Q338 b, docs/donnees/regimes.md) : posés par tests/conftest.py d'après registre_enquetes.csv,

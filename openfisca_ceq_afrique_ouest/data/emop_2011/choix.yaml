@@ -1,0 +1,341 @@
+# Registre des choix de calcul de TaxIneQ (2020), emop_2011.
+# Schéma : tbs-explorer, tbs_explorer/registre_choix.py (clé « choix », validée par
+# « python -m tbs_explorer.registre_choix »). Clés « pieces_manquantes » et « cartes » : lues par
+# openfisca_ceq_afrique_ouest.data.cartes_taxineq (lots de relecture au format ppg-review-pack du socle).
+# Rédigé le 31/12/2026 par des sessions, à partir des do-files et des questionnaires : rien n'est établi, rien n'est envoyé.
+travail: "TaxIneQ (2020), EMOP 2011 Mali"
+enquete: emop_2011
+choix:
+  - id: mli_annualisation_revenu_mensuel
+    etape: "2b-gen-inc-data.do : revenus de l'activité principale et secondaire"
+    question: "Comment passer du revenu du dernier mois déclaré au revenu annuel ?"
+    colonnes: [rev_i_agricoles, rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_autres]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Le revenu annuel est douze fois le gain du dernier mois déclaré, pour l'emploi principal comme pour l'emploi secondaire ; un montant manquant vaut zéro avant imputation. Aucune correction de saisonnalité, y compris pour les actifs agricoles.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L299-L300, L384-L386"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [mli_revenu_agricole_brut]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 3 (EMOP_QUEST_passage 3_v14_vf.pdf, page 15 du PDF), W27 : « Dans votre travail principal, combien avez-vous gagné le dernier mois (ou à combien estimez-vous votre revenu mensuel) ? » ; W35 (page 17), même libellé pour le travail secondaire."
+
+  - id: mli_revenu_agricole_brut
+    etape: "2b-gen-inc-data.do : variable agri, secteur sect et rev_i_agricoles"
+    question: "Qui est actif agricole, et son revenu agricole est-il le gain déclaré, sans charges ni autoconsommation déduites ?"
+    colonnes: [rev_i_agricoles, rev_i_salaires_formels, rev_i_salaires_informels]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Est agricole toute personne dont l'entreprise relève des branches agriculture, élevage, sylviculture ou pêche, ou dont le métier est dans une liste de métiers agricoles ; le secteur agricole est affecté en dernier et l'emporte sur la catégorie socioprofessionnelle, si bien que les salariés agricoles sortent des salaires. Le revenu agricole est le gain mensuel déclaré annualisé, tel quel : ni charges d'exploitation déduites, ni production autoconsommée ajoutée (elle est comptée à part).",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L6-L7, L97-L103, L695"}
+      - {id: salaries_agricoles_en_salaires, nature: proposee,
+         texte: "Les salariés (catégories un à cinq de W16) des branches agricoles restent dans les salaires formels ou informels ; seuls les non-salariés agricoles ont un revenu agricole.",
+         source: "Questionnaire passage 3, W16 (page 13 du PDF)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [mli_annualisation_revenu_mensuel]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 3 (page 12 du PDF), W15 : « Quelle est l'activité principale de l'entreprise dans laquelle vous avez exercé votre emploi principal, ou quel type de produits fabrique-t-elle ? » ; W27 (page 15) demande un gain mensuel, pas un revenu net de charges."
+
+  - id: mli_loi_imputation_tranche
+    etape: "2b-gen-inc-data.do : tirage uniforme et tirage normal des revenus manquants"
+    question: "Quand le montant du revenu manque mais que la tranche est déclarée, quelle loi sert à l'imputer ?"
+    colonnes: [rev_i_agricoles, rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_autres]
+    raison: ecart_execution
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Un logarithme est tiré d'une normale par tranche, dont la moyenne et l'écart-type sont pris sur une variable elle-même tirée au hasard pour tous (logw27_n) et restreinte aux montants déclarés de la tranche : comme ce tirage est indépendant du montant déclaré, la tranche ne joue presque pas. Les montants manquants comptent dans la dernière tranche (convention de Stata). La réponse « ne veut pas dire, ne sait pas » est imputée sur la loi d'ensemble. Les tirages uniformes bornés par la tranche (w28_u, w36_u) sont calculés mais non utilisés. Même schéma pour l'emploi secondaire.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L314-L382 (principal), L401-L465 (secondaire)"}
+      - {id: tirage_dans_la_tranche, nature: proposee,
+         texte: "Tirer le revenu dans les bornes de la tranche déclarée (loi des montants déclarés de la tranche, ou uniforme comme w28_u) et laisser manquant le « ne sait pas ».",
+         source: "Questionnaire passage 3, W28 (page 15 du PDF) ; 2b-gen-inc-data.do:L318-L327 (tirage uniforme non utilisé) et L305-L311 (valeurs fixes par tranche, en commentaire)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Le tirage normal devait-il prendre la moyenne et l'écart-type des montants déclarés de chaque tranche (logw27) plutôt que ceux de la variable tirée logw27_n ?", carte: null}]
+    lie_a: [mli_tirages_graine]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 3 (page 15 du PDF), W28 : « Actuellement le salaire minimum mensuel est de 30 000 FCFA ; quel est le montant de votre rémunération mensuelle par rapport au salaire minimum ? », modalités de « Moins de 30 000 FCFA » à « Plus de 960 000 FCFA » et « 8 = Ne veut pas dire, ne sait pas » ; W36 (page 17) pour l'emploi secondaire."
+
+  - id: mli_tirages_graine
+    etape: "2b-gen-inc-data.do : set seed et rnormal"
+    question: "Les revenus imputés sont-ils les tirages du run Stata livré, ou de nouveaux tirages de même loi ?"
+    colonnes: [rev_i_agricoles, rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_autres]
+    raison: convention
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Tirages du générateur de Stata après set seed 150, dans l'ordre des observations du fichier ; le portage ne sait pas les refaire et reprend les revenus imputés du fichier livré TaxeIneq_inc_harm_MLI.dta (tirages_repris). C'est la seule cause du statut « conditional » des six colonnes : aucun fichier d'entrée ne manque.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L316, L338-L374, L422-L458 ; portage revenus.py (tirages_repris)"}
+      - {id: numpy_graine, nature: proposee,
+         texte: "Tirages de même loi par le générateur de numpy avec la même graine (réglage par défaut du portage) : sorties reproductibles hors Stata, mais différentes, individu par individu, du fichier livré.",
+         source: "portage openfisca_ceq_afrique_ouest/data/emop_2011/revenus.py (GRAINE, revenus_imputes) ; docs/donnees/comparaison-stata-python.md"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Avec quelle version de Stata et dans quel ordre de tri le fichier livré a-t-il été produit, et un journal (log) du run existe-t-il ?", carte: null}]
+    lie_a: [mli_loi_imputation_tranche]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire : sans objet (choix d'exécution). Le do-file ne fixe pas de version de Stata (aucun « version » dans 2b-gen-inc-data.do ni dans master.do), ce dont dépend la suite de rnormal."
+
+  - id: mli_salarie_formel_bulletin
+    etape: "2b-gen-inc-data.do : CSP, bulletin de paie, public, sal_pub, formel_2"
+    question: "Quel salarié est formel, et où classer apprentis et aides familiaux ?"
+    colonnes: [cov_i_secteur_formel_informel, cov_i_secteur_publique_prive, cov_i_secteur_activite, rev_i_salaires_formels, rev_i_salaires_informels]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Est formel le salarié (cadre à manœuvre) qui a un bulletin de paie et un salaire fixe ; public s'il travaille dans l'administration (branches et métiers listés), privé si son entreprise est publique, privée, associative ou un ménage. Apprentis, aides familiaux et toute personne payée en salaire fixe sont comptés comme salariés, donc informels faute de bulletin. Âge retenu de quinze à quatre-vingt-dix-huit ans.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L50-L51, L57, L69-L70, L76-L77, L86-L87, L97-L98"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 3 (page 14 du PDF), W26, posée « Pour salarié (1 à 5 à W16) » : « Avez-vous un bulletin de paie ? » ; W24 : « 1 = Salaire fixe (mois, quinzaine, semaine) » ; W16 (page 13) range « 8 = Apprenti » et « 9 = Aide familial » parmi les non-salariés."
+
+  - id: mli_independant_contribuable_nif
+    etape: "2b-gen-inc-data.do : cont_imp_upi_v2, rev_i_independants_taxe et _Ntaxe, cov_i_categorie_CGU"
+    question: "Quel indépendant est réputé payer l'impôt (et relever de la CGU) ?"
+    colonnes: [rev_i_independants_taxe, rev_i_independants_Ntaxe, cov_i_categorie_CGU]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Est contribuable l'indépendant dont l'entreprise a un numéro d'identifiant fiscal ; les autres immatriculations (registre de commerce, INPS, numéro statistique, NINA) ne comptent pas.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L124, L552-L554, L725-L730"}
+      - {id: une_immatriculation, nature: proposee,
+         texte: "Est contribuable l'indépendant dont l'entreprise a l'une quelconque des immatriculations de W18 (variante cont_imp_upi_v1 calculée par le do-file mais non utilisée).",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L122"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [mli_professions_liberales_bnc]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 3 (page 13 du PDF), W18 : « L'entreprise dans laquelle vous exercez votre emploi principal est-elle enregistrée ? », item « Numéro d'identifiant fiscal » ; W17 renvoie à W20 si l'entreprise est l'administration ou un ménage (« Si 1 ou 5, passez à W20 »), W18 y est donc vide."
+
+  - id: mli_professions_liberales_bnc
+    etape: "2b-gen-inc-data.do : variable bnc et secteur sect"
+    question: "Quels métiers sont des professions libérales (bénéfices non commerciaux), exclues des catégories de la CGU ?"
+    colonnes: [cov_i_categorie_CGU]
+    raison: droit
+    axe: L
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Liste fermée de métiers (architecte, urbaniste, médecins, dentiste, vétérinaire, avocat, nutritionniste, kinésithérapeute, masseuse, opticien, tradipraticien...) ; les ingénieurs sont retirés de la liste (ligne en commentaire). Ces indépendants forment le secteur BNC, sans catégorie CGU ; les autres indépendants sont répartis entre produits agroalimentaires, autres produits et services.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L26-L47, L99-L102, L552-L554"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "La liste des professions libérales a-t-elle été vérifiée dans le CGI du Mali, et pourquoi les ingénieurs en sont-ils retirés ?", carte: null}]
+    lie_a: [mli_independant_contribuable_nif]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Le do-file note lui-même « Question : regarder dans CGI du Mali si c'est nécessaire » (L26). Loi : non trouvée dans openfisca-mali (aucun paramètre CGU ni professions libérales). Questionnaire passage 3 (page 12 du PDF), W14 : « Quel est le nom du métier, de la profession, du poste, de la tâche que vous avez exercé la semaine dernière (ou habituellement) ? »."
+
+  - id: mli_cadre_categorie_socioprofessionnelle
+    etape: "2b-gen-inc-data.do : cov_i_cadre"
+    question: "Qui est cadre ?"
+    colonnes: [cov_i_cadre]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Est cadre la personne de catégorie « cadre supérieur, ingénieur » ou « cadre moyen, agent de maîtrise » ; toutes les autres catégories, non-salariés compris, sont non-cadres. La ligne suit l'instruction exit du do-file : le fichier livré vient d'une autre version du programme.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L777 (après exit en L766)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 3 (page 13 du PDF), W16 : « 1 = Cadre supérieur, ingénieur et assimilé », « 2 = Cadre moyen, agent de maîtrise »."
+
+  - id: mli_loyer_impute_mco
+    etape: "2a-gen-cons-data.do : calcul du loyer imputé ; 2b-gen-inc-data.do : rev_i_loyers_imputes"
+    question: "Quels ménages reçoivent un loyer imputé, et comment est-il estimé ?"
+    colonnes: [rev_i_loyers_imputes]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Régression par moindres carrés du logarithme du loyer mensuel des locataires sur le logement, la consommation par tête hors loyer, le milieu et la région ; la prédiction est passée à l'exponentielle sans correction de retransformation et multipliée par douze, pour les seuls propriétaires (avec ou sans titre). Zéro pour les locataires ; rien pour les logés par l'employeur, logés gratuitement ou autres. Le montant du ménage est divisé par sa taille.",
+         source: "02-prepare-data-mli/2a-gen-cons-data.do:L280-L282, L325-L349 ; 2b-gen-inc-data.do:L592-L603, L703"}
+      - {id: loges_gratuitement, nature: proposee,
+         texte: "Imputer aussi un loyer aux ménages logés par l'employeur ou gratuitement, qui ne paient pas de loyer.",
+         source: "Questionnaire passage 1, L12 (page 19 du PDF)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 1 (EMOP_QUEST_passage 1-2011_vf.pdf, page 19 du PDF), L12 « Statut d'occupation » : « 1 = Propriétaire avec titre », « 2 = Propriétaire sans titre », « 3 = Locataire », « 4 = Logé par l'employeur », « 5 = Logé gratuitement » ; L13 : « Si locataire (3), combien payez vous par mois ? »."
+
+  - id: mli_autoconsommation_periode
+    etape: "2a-gen-cons-data.do : annualisation des dépenses et base d'autoconsommation ; 2b-gen-inc-data.do : rev_i_autoconsommation"
+    question: "Sur quelle période l'autoconsommation est-elle comptée, et comment les relevés des passages sont-ils cumulés ?"
+    colonnes: [rev_i_autoconsommation]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Les montants des sept derniers jours sont multipliés par douze (un trimestre de douze semaines), ceux des trois derniers mois gardés tels quels ; l'autoconsommation retient ces seuls montants trimestriels (les biens annuels sont écartés) et les somme sur les passages présents dans le fichier. Le produit est étiqueté « Auto-consommation annuelle » ; il est divisé par la taille du ménage.",
+         source: "02-prepare-data-mli/2a-gen-cons-data.do:L26-L31, L35, L41-L61, L227, L400-L403 ; 2b-gen-inc-data.do:L605-L615, L701"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Le fichier des dépenses couvre-t-il les quatre passages, de sorte que la somme des montants trimestriels donne une année ?", carte: null}]
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 1 (page 22 du PDF), section C-a : « AU COURS DES 7 DERNIERS JOURS, COMBIEN LE MENAGE A-T-IL DEPENSE OU AUTOCONSOMME OU REÇU EN CADEAU » ; C-b (page 24) : « AU COURS DES 3 DERNIERS MOIS » ; C-c (page 26) : « AU COURS DES 12 DERNIERS MOIS ». La section consommation figure aussi aux passages 2, 3 et 4."
+
+  - id: mli_transferts_migrants_par_tete
+    etape: "2b-gen-inc-data.do : transferts de la migration et rev_i_autres_transferts ; cadeaux reçus dans rev_i_autres"
+    question: "Quels transferts reçus entrent dans le revenu, et comment sont-ils répartis entre les membres ?"
+    colonnes: [rev_i_autres_transferts, rev_i_autres]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Somme de tous les montants reçus de migrants, quelle que soit la provenance (autres localités du Mali comprises), sans filtre sur la question d'ouverture (ligne en commentaire), divisée par la taille du ménage. Les cadeaux reçus en nature (mode d'acquisition cadeau du module consommation) sont ajoutés par tête au revenu de l'emploi secondaire dans rev_i_autres.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L565-L580, L705 ; L617-L652, L707-L709"}
+      - {id: transferts_de_l_etranger, nature: proposee,
+         texte: "Ne retenir que les transferts venus de l'étranger, les transferts entre localités du Mali étant des transferts entre ménages résidents.",
+         source: "Questionnaire passage 2, MT5 (page 29 du PDF)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire passage 2 (EMOP1_QUEST_passage 2-2011_vf.pdf, page 28 du PDF), MT4 : « Votre ménage a-t-il reçu des transferts d'argent issus de migration au cours des 12 derniers mois ? » ; MT5 (page 29) : « Quel est le montant reçu selon les provenances (en FCFA) ? », de « Region 1, Kayes » et « Bamako » à « Reste du monde »."
+
+  - id: mli_valeurs_aberrantes_revenus
+    etape: "2b-gen-inc-data.do : section des valeurs aberrantes"
+    question: "Comment traiter les revenus extrêmes ?"
+    colonnes: [rev_i_agricoles, rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_autres, rev_i_autoconsommation, rev_i_loyers_imputes, rev_i_autres_transferts]
+    raison: convention
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Pour chaque colonne de revenu, sur les valeurs non nulles, toute valeur dont le logarithme s'écarte de la moyenne d'au moins quatre écarts-types, vers le haut comme vers le bas, est remplacée par la médiane des autres ; calcul non pondéré, par individu (montants par tête compris). La section suit l'instruction exit du do-file : le fichier livré vient d'une autre version du programme.",
+         source: "02-prepare-data-mli/2b-gen-inc-data.do:L787-L811 (après exit en L766)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire : non trouvé dans les questionnaires des passages un à quatre (règle de traitement sans texte de collecte en regard)."
+pieces_manquantes:
+  - id: mli_piece_version_2b
+    fichier: "2b-gen-inc-data.do, version qui a produit TaxeIneq_inc_harm_MLI.dta"
+    programme: "02-prepare-data-mli/2b-gen-inc-data.do:L766 (exit)"
+    colonnes: [cov_i_cadre, rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_agricoles, rev_i_autres]
+    reprise: "Le programme du dossier s'arrête sur exit (L766) ; la colonne cadre (L777) et la section des valeurs aberrantes (L787-L811), qui la suivent, sont lues dans cette version, sans preuve que ce soit celle du run livré."
+    question: "Cette version existe-t-elle encore ? (a. je peux la transmettre · b. il faut la demander à … · c. elle n'existe plus · d. je ne sais pas)"
+  - id: mli_piece_journal_stata
+    fichier: "journal (log) du run Stata et version de Stata utilisée"
+    programme: "02-prepare-data-mli/2b-gen-inc-data.do:L316 (set seed 150), L338-L374, L422-L458 (rnormal)"
+    colonnes: [rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_agricoles, rev_i_autres]
+    reprise: "Les revenus imputés par tirages aléatoires sont repris du fichier livré : sans la version de Stata ni l'ordre des observations du run, les tirages ne se refont pas (six colonnes « conditional »)."
+    question: "Ce journal existe-t-il encore ? (a. je peux le transmettre · b. il faut le demander à … · c. il n'existe plus · d. je ne sais pas)"
+cartes:
+  - ref: mli_piece_version_2b
+    title: {fr: "Une version du programme 2b", en: "A version of program 2b"}
+    yours:
+      fr: "Le programme 2b que nous avons s'arrête sur « exit » (ligne 766). La colonne cadre et le traitement des valeurs extrêmes viennent après : votre fichier final a donc été produit par une autre version."
+      en: "The program 2b we have stops at \"exit\" (line 766). The manager column and the treatment of extreme values come after it: your final file was therefore produced by another version."
+    question: {fr: "Cette version existe-t-elle encore ?", en: "Does that version still exist?"}
+  - ref: mli_piece_journal_stata
+    title: {fr: "Le journal du run Stata", en: "The log of the Stata run"}
+    yours:
+      fr: "Pour six colonnes, nous ne retrouvons votre fichier final qu'en reprenant ses revenus imputés : les tirages aléatoires (graine 150) dépendent de la version de Stata et de l'ordre des observations, que rien ne fixe dans le programme."
+      en: "For six columns we match your final file only by reusing its imputed incomes: the random draws (seed 150) depend on the Stata version and the order of observations, which the program does not fix."
+    question: {fr: "Ce journal, ou la version de Stata, existe-t-il encore ?", en: "Does this log, or the Stata version, still exist?"}
+  - ref: mli_annualisation_revenu_mensuel
+    title: {fr: "Revenu porté à l'année", en: "Income put on a yearly basis"}
+    yours:
+      fr: "Le revenu annuel est douze fois le gain du dernier mois déclaré (W27, W35), y compris pour les actifs agricoles, sans correction de saisonnalité."
+      en: "Yearly income is twelve times the earnings of the last month reported (W27, W35), farm workers included, with no seasonal adjustment."
+    text:
+      fr: "Questionnaire, W27 : « Dans votre travail principal, combien avez-vous gagné le dernier mois (ou à combien estimez-vous votre revenu mensuel) ? »"
+      en: "Questionnaire, W27: \"In your main job, how much did you earn last month (or what is your estimated monthly income)?\""
+  - ref: mli_revenu_agricole_brut
+    title: {fr: "Revenu agricole", en: "Farm income"}
+    yours:
+      fr: "Est agricole toute personne d'une branche ou d'un métier agricole ; ce classement l'emporte sur la catégorie, si bien que les salariés agricoles sortent des salaires. Le revenu agricole est le gain mensuel déclaré, porté à l'année, sans charges déduites."
+      en: "Anyone in a farming industry or occupation is classified as farming; this overrides the occupational category, so farm employees leave wages. Farm income is reported monthly earnings put on a yearly basis, with no costs deducted."
+    text:
+      fr: "Variante : les salariés (catégories 1 à 5 de W16) des branches agricoles restent dans les salaires ; seuls les non-salariés ont un revenu agricole."
+      en: "Variant: employees (categories 1 to 5 of W16) in farming industries stay in wages; only the non-employed have farm income."
+  - ref: mli_loi_imputation_tranche
+    title: {fr: "Revenu imputé par tranche", en: "Income imputed by bracket"}
+    yours:
+      fr: "Quand le montant manque, un revenu est tiré par tranche (W28) ; mais la moyenne et l'écart-type viennent d'une variable déjà tirée au hasard pour tous, si bien que la tranche déclarée ne joue presque pas. Les tirages bornés par la tranche sont calculés mais pas utilisés."
+      en: "When the amount is missing, an income is drawn by bracket (W28); but the mean and standard deviation come from a variable already drawn at random for everyone, so the reported bracket hardly matters. Draws bounded by the bracket are computed but not used."
+    text:
+      fr: "Questionnaire, W28 : montant de la rémunération mensuelle par rapport au salaire minimum, de « Moins de 30 000 FCFA » à « Plus de 960 000 FCFA ». Variante : tirer dans les bornes de la tranche."
+      en: "Questionnaire, W28: monthly pay relative to the minimum wage, from \"Less than 30,000 FCFA\" to \"More than 960,000 FCFA\". Variant: draw within the bracket bounds."
+  - ref: mli_salarie_formel_bulletin
+    title: {fr: "Qui est salarié formel ?", en: "Who is a formal employee?"}
+    yours:
+      fr: "Est formel le salarié qui a un bulletin de paie et un salaire fixe. Apprentis, aides familiaux et toute personne payée en salaire fixe sont comptés comme salariés, donc informels faute de bulletin."
+      en: "A formal employee has a payslip and a fixed wage. Apprentices, family helpers and anyone paid a fixed wage are counted as employees, hence informal for lack of a payslip."
+    text:
+      fr: "Questionnaire, W26 (posée aux salariés, catégories 1 à 5 de W16) : « Avez-vous un bulletin de paie ? » ; W16 range apprentis et aides familiaux parmi les non-salariés."
+      en: "Questionnaire, W26 (asked to employees, categories 1 to 5 of W16): \"Do you have a payslip?\"; W16 lists apprentices and family helpers among non-employees."
+  - ref: mli_independant_contribuable_nif
+    title: {fr: "Quel indépendant est contribuable ?", en: "Which self-employed person is a taxpayer?"}
+    yours:
+      fr: "Est contribuable l'indépendant dont l'entreprise a un numéro d'identifiant fiscal ; registre de commerce, INPS, numéro statistique et NINA ne comptent pas."
+      en: "A self-employed person is a taxpayer if the business has a tax identification number; trade register, INPS, statistical number and NINA do not count."
+    text:
+      fr: "Variante (calculée dans votre programme, non utilisée) : contribuable si l'entreprise a l'une quelconque des immatriculations de W18."
+      en: "Variant (computed in your program, not used): taxpayer if the business has any of the registrations of W18."
+  - ref: mli_professions_liberales_bnc
+    title: {fr: "Professions libérales", en: "Liberal professions"}
+    yours:
+      fr: "Une liste fermée de métiers (architecte, médecin, avocat, vétérinaire, opticien, tradipraticien…) forme les bénéfices non commerciaux, sans catégorie de CGU ; les ingénieurs en sont retirés. Votre programme note : « regarder dans CGI du Mali si c'est nécessaire »."
+      en: "A closed list of occupations (architect, physician, lawyer, veterinarian, optician, traditional healer…) forms non-commercial profits, with no CGU category; engineers are removed from it. Your program notes: \"check the Mali tax code whether this is needed\"."
+    question: {fr: "D'où vient cette liste, et pourquoi sans les ingénieurs ?", en: "Where does this list come from, and why without engineers?"}
+  - ref: mli_loyer_impute_mco
+    title: {fr: "Loyer imputé", en: "Imputed rent"}
+    yours:
+      fr: "Le loyer des propriétaires est prédit par une régression sur le loyer des locataires, passé à l'exponentielle sans correction de retransformation. Les logés par l'employeur ou gratuitement n'en reçoivent pas."
+      en: "Owners' rent is predicted by a regression on tenants' rent, exponentiated with no retransformation correction. People housed by their employer or for free receive none."
+    text:
+      fr: "Questionnaire, L12 : « 4 = Logé par l'employeur », « 5 = Logé gratuitement ». Variante : leur imputer aussi un loyer."
+      en: "Questionnaire, L12: \"4 = Housed by employer\", \"5 = Housed for free\". Variant: impute a rent to them too."
+  - ref: mli_transferts_migrants_par_tete
+    title: {fr: "Transferts de migrants", en: "Migrant remittances"}
+    yours:
+      fr: "Tous les montants reçus de migrants sont retenus, y compris ceux venus d'autres localités du Mali, puis divisés par la taille du ménage."
+      en: "All amounts received from migrants are kept, including those from other places in Mali, then divided by household size."
+    text:
+      fr: "Questionnaire, MT5 : « Quel est le montant reçu selon les provenances ? », de « Région 1, Kayes » à « Reste du monde ». Variante : seulement les transferts venus de l'étranger."
+      en: "Questionnaire, MT5: \"What amount was received by origin?\", from \"Region 1, Kayes\" to \"Rest of the world\". Variant: only transfers from abroad."

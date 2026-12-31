@@ -1,0 +1,367 @@
+# Registre des choix de calcul de TaxIneQ (2020), env_2015.
+# Schéma : tbs-explorer, tbs_explorer/registre_choix.py (clé « choix », validée par
+# « python -m tbs_explorer.registre_choix »). Clés « pieces_manquantes » et « cartes » : lues par
+# openfisca_ceq_afrique_ouest.data.cartes_taxineq (lots de relecture au format ppg-review-pack du socle).
+# Rédigé le 31/12/2026 par des sessions, à partir des do-files et des questionnaires : rien n'est établi, rien n'est envoyé.
+# Registre des choix de calcul TaxIneQ (2020) pour l'ENV 2015 de Côte d'Ivoire.
+# Do-files relus : ~/Dropbox/Projet_Micro_Sim/do/01-prepare-data-civ/1a à 1d (+ master.do).
+# Questionnaire disponible : seulement celui de l'enquête pilote ENV 2014 (atelier 1),
+# ~/data/cote_d_ivoire/env/2015/DOC-ihsn/ENV14_Survey_Form_Atelier1_VF_Sam(formatted_for_letter_size).pdf,
+# noté « Q-ENV14 » ; pages = pages du PDF. Le questionnaire 2015 lui-même n'est pas dans DOC-ihsn : quand
+# les libellés des fichiers 2015 (WB/, AFD/) diffèrent du pilote, ils sont cités en regard.
+travail: "TaxIneQ (2020), ENV 2015 Côte d'Ivoire"
+enquete: env_2015
+choix:
+  - id: civ_poids_menage
+    etape: "1a-gen-hh-data.do : pondérations ; 1d-gen-ceq-data.do : ponderation"
+    question: "Quel poids donner à chaque individu du fichier harmonisé ?"
+    colonnes: [pond_i]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Poids du ménage = moyenne des pondérations individuelles du ménage, arrondie à l'entier ; ce poids du ménage est donné à chacun de ses membres.",
+         source: "01-prepare-data-civ/1a-gen-hh-data.do:L149-L150 ; 01-prepare-data-civ/1d-gen-ceq-data.do:L138-L139"}
+      - {id: plan_de_sondage, nature: proposee,
+         texte: "Coefficient d'extrapolation du ménage tel que fourni (inverse de la probabilité d'inclusion), sans moyenne ni arrondi.",
+         source: "ENV15_Echantillonnage.pdf, p. 3"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Plan de sondage : DOC-ihsn/ENV15_Echantillonnage.pdf, p. 3 : « Le coefficient d'extrapolation (ou pondération) pour chaque ménage de l'échantillon est l'inverse de sa probabilité d'inclusion dans l'échantillon final »."
+
+  - id: civ_annualisation_revenus
+    etape: "1b-gen-inc-data.do : computing income components from the section F (section I du questionnaire)"
+    question: "Comment ramener à l'année un revenu déclaré par jour, semaine, mois, trimestre ou semestre ?"
+    colonnes: [rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe,
+               rev_i_agricoles, rev_i_autres, rev_i_pensions, rev_i_locatifs, rev_i_autres_revenus_capital,
+               rev_i_transferts_publics, rev_i_autres_transferts]
+    raison: ecart_execution
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Multiplicateurs par unité de temps : jour x253 (jours ouvrés), semaine x52,28, mois x12, trimestre x3, semestre x2, an x1. Le trimestre est multiplié par trois (présumé : par quatre).",
+         source: "01-prepare-data-civ/1b-gen-inc-data.do:L286-L293 ; master.do:L71-L72 (correct_nbrday 104, jours_ouvre 253)"}
+      - {id: a_la_lettre, nature: proposee,
+         texte: "Trimestre x4 (quatre trimestres par an), les autres multiplicateurs inchangés.",
+         source: "Q-ENV14 p. 38, section I, codes U. TPS"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Le multiplicateur x3 pour un montant trimestriel (code 4) est-il voulu, ou fallait-il x4 ?", carte: null}]
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Q-ENV14 p. 38, section I « RESSOURCES (PERSONNES DE 5 ANS ET PLUS) », unité de temps : « Jour 1, Semaine 2, Mois 3, Trimestre 4, Semestre 5, An 6 » ; mêmes codes dans les étiquettes de i1b à i12b de WB/Section I.dta (« trimestre » = 4)."
+
+  - id: civ_codes_non_reponse_revenus
+    etape: "1b-gen-inc-data.do : section I ; 1d-gen-ceq-data.do : ménages sans chef"
+    question: "Que faire d'un montant de revenu codé 999999, 99999999 ou 999999999 ?"
+    colonnes: [pers_id, hh_id, pond_i, rev_i_salaires_formels, rev_i_pensions, rev_i_transferts_publics]
+    raison: convention
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "La personne entière est retirée de la base dès qu'une rubrique de la section I porte l'un de ces codes ; ensuite, un ménage dont le chef a été retiré est retiré tout entier (cas jugés « very marginal » par le commentaire).",
+         source: "01-prepare-data-civ/1b-gen-inc-data.do:L281-L283 ; 01-prepare-data-civ/1d-gen-ceq-data.do:L40-L46"}
+      - {id: rubrique_manquante, nature: proposee,
+         texte: "Seule la rubrique codée est mise à manquant ; la personne et son ménage restent dans la base.",
+         source: "pratique statistique"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [civ_poids_menage]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "questionnaire : aucun code de non-réponse n'est imprimé pour les montants de la section I (Q-ENV14 p. 38-39, colonnes « A. MONTANT ») ; codes de non-réponse non trouvés dans DOC-ihsn."
+
+  - id: civ_valeurs_extremes_revenus
+    etape: "1b-gen-inc-data.do : dealing with outliers"
+    question: "Faut-il corriger les revenus individuels jugés extrêmes, et comment ?"
+    colonnes: [rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe,
+               rev_i_agricoles, rev_i_autres, rev_i_pensions, rev_i_locatifs, rev_i_transferts_publics,
+               rev_i_autres_transferts]
+    raison: bonne_pratique
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Écart au logarithme moyen (pondéré) compté en écarts-types ; au-delà de trois écarts-types et au-dessus de deux millions de FCFA par an, le montant est remplacé par la médiane de la rubrique ; un montant journalier à deux ou trois écarts-types au-dessus de deux millions est recalculé sur 104 jours au lieu de 253. Les revenus de la propriété (I.6) ne sont pas corrigés.",
+         source: "01-prepare-data-civ/1b-gen-inc-data.do:L302-L370 (L345-L346 : I.6 sans correction) ; master.do:L71"}
+      - {id: sans_correction, nature: proposee,
+         texte: "Montants déclarés conservés tels quels (annualisés seulement).",
+         source: "questionnaire : aucune consigne de plafonnement"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [civ_annualisation_revenus]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "questionnaire : non trouvé (aucune règle de correction des valeurs extrêmes dans Q-ENV14 ni dans ENV15_GUIDE METHODOLOGIQUE.pdf)."
+
+  - id: civ_secteur_formel
+    etape: "1a-gen-hh-data.do : primary activity (section Eb), secteur formel ; 1d-gen-ceq-data.do : classification des revenus"
+    question: "Qu'est-ce qu'un emploi principal formel ?"
+    colonnes: [cov_i_secteur_formel_informel, rev_i_salaires_formels, rev_i_salaires_informels, cov_i_secteur_activite]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Formel = fonctionnaire (catégories A à D) ou personne déclarée à une caisse de retraite (CNPS ou CGRAE) ; informel sinon. Les critères du régime fiscal de l'unité de production, du contrat de travail et du bureau formel sont écrits puis laissés en commentaire. Le revenu de l'emploi principal d'un formel devient le salaire formel.",
+         source: "01-prepare-data-civ/1a-gen-hh-data.do:L641-L655 ; 01-prepare-data-civ/1d-gen-ceq-data.do:L15-L16"}
+      - {id: regime_fiscal_ou_contrat, nature: proposee,
+         texte: "Formel si l'unité de production est au régime du réel ou si l'emploi est couvert par un contrat écrit ou un bulletin de paie (critères commentés dans le do-file).",
+         source: "01-prepare-data-civ/1a-gen-hh-data.do:L646-L652 (commentaires) ; Q-ENV14 p. 20, Eb.11 à Eb.15"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [civ_secteur_public_caisse]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Libellé de eb12c dans WB/Section EB.dta : « etes vous déclarés à la caisse de retraite (cnps/cgrae) » ; dans le pilote, Q-ENV14 p. 20, Eb.12 porte sur l'unité de production : « L'unité de production dans laquelle vous exercez votre emploi principal (ou que vous dirigez) est-elle enregistrée ? » (Eb.12.c « CNPS ») ; Eb.13 « Cette entreprise délivre-t-elle un bulletin de paie à [nom] ? »."
+
+  - id: civ_secteur_public_caisse
+    etape: "1a-gen-hh-data.do : primary activity (section Eb), secteur public / privé"
+    question: "Un fonctionnaire affilié à une caisse de retraite est-il classé dans le secteur public ?"
+    colonnes: [cov_i_secteur_publique_prive]
+    raison: ecart_execution
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Public = fonctionnaire (catégories A à D) ; puis toute personne déclarée à une caisse de retraite est mise en privé, fonctionnaires compris ; seuls les fonctionnaires non affiliés restent publics.",
+         source: "01-prepare-data-civ/1a-gen-hh-data.do:L643 et L649"}
+      - {id: fonctionnaire_public, nature: proposee,
+         texte: "Public = fonctionnaire quelle que soit sa caisse ; privé = salarié formel non fonctionnaire.",
+         source: "étiquettes de eb3b et eb12c, WB/Section EB.dta"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Mettre en privé les fonctionnaires affiliés à une caisse (la CGRAE est celle des agents de l'État) est-il voulu ?", carte: null}]
+    lie_a: [civ_secteur_formel]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Q-ENV14 p. 19, codes Eb.3 : « Fonctionnaire catégorie A 1 … Fonctionnaire catégorie D 4 » ; libellé de eb12c (WB/Section EB.dta) : « etes vous déclarés à la caisse de retraite (cnps/cgrae) »."
+
+  - id: civ_independants_regime_fiscal
+    etape: "1a-gen-hh-data.do : identifie independant (section F) ; 1d-gen-ceq-data.do : classification des revenus"
+    question: "Qui est un indépendant imposé, et quel revenu lui attribuer ?"
+    colonnes: [rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_salaires_informels, cov_i_secteur_activite]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Seules les activités non agricoles (section F) déclarant un des régimes 1 à 4 sont gardées ; les personnes ayant exactement deux activités sont retirées du fichier ; imposé = régime 1 à 4 hors emploi formel ; non imposé = travailleur à son propre compte (Eb.3 = 14) sans régime. Le revenu retenu est celui de l'emploi principal (section I), non le bénéfice de la section F. Un patron (Eb.3 = 15) sans régime devient salarié informel.",
+         source: "01-prepare-data-civ/1a-gen-hh-data.do:L504, L543-L544, L679-L681 ; 01-prepare-data-civ/1d-gen-ceq-data.do:L17-L18, L25"}
+      - {id: activite_et_benefice, nature: proposee,
+         texte: "Indépendant d'après le statut de l'emploi principal (Eb.3 = 14 ou 15) ; imposé si F.17 vaut 1 à 4 ; toutes les activités gardées ; revenu = bénéfice de la section F (F.15) annualisé.",
+         source: "Q-ENV14 p. 29, F.15 et F.17"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Pourquoi retirer les personnes déclarant exactement deux activités non agricoles ?", carte: null}]
+    lie_a: [civ_categorie_cgu]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Q-ENV14 p. 29, F.17 « A quel régime fiscal cette activité est-elle assujettie ? 1. Régime du réel normal 2. Régime du réel simplifié 3. Régime de l'impôt synthétique 4. Taxe forfaitaire des petits commerçants et artisans 5. Aucun de ces régimes 6. Ne Sait Pas » (mêmes codes dans AFD/actgenrevenu.dta)."
+
+  - id: civ_categorie_cgu
+    etape: "1a-gen-hh-data.do : identifie independant (section F), catégorie CGU"
+    question: "Dans quelle catégorie d'imposition forfaitaire classer l'activité d'un indépendant ?"
+    colonnes: [cov_i_categorie_CGU]
+    raison: droit
+    axe: L
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Trois catégories d'après le code d'activité de la section F : « service » si le libellé du code contient ce mot ; sinon catégorie A pour les codes 1112 à 15922 ; catégorie B pour six codes listés (2110, 2122, 10001, 13100, 13210, 14101).",
+         source: "01-prepare-data-civ/1a-gen-hh-data.do:L531-L534"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "D'où viennent la plage de codes et la liste de six codes, et quel barème ivoirien la catégorie « CGU » représente-t-elle ?", carte: null}]
+    lie_a: [civ_independants_regime_fiscal]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Loi : la « contribution globale unique » est l'impôt forfaitaire sénégalais ; en Côte d'Ivoire, l'impôt synthétique (CGI art. 75 à 80, barème art. 77 ; openfisca-cote-d-ivoire, variables/prelevements_obligatoires/impots_directs.py, impot_synthetique) dépend du chiffre d'affaires. Questionnaire : Q-ENV14 p. 28, F.3 (code métier ou activité) ; texte de la grille de codes non trouvé dans DOC-ihsn."
+
+  - id: civ_revenu_agricole
+    etape: "1a-gen-hh-data.do : occup98 ; 1b-gen-inc-data.do : agricultural income/costs ; 1d-gen-ceq-data.do : classification et correction des ménages sans revenu"
+    question: "Qu'est-ce que le revenu agricole d'une personne ?"
+    colonnes: [rev_i_agricoles, rev_i_autres, cov_i_secteur_activite]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Revenu de l'emploi principal (section I) des agriculteurs indépendants, métayers et manœuvres agricoles. La marge des cultures (ventes de la dernière saison moins semences et engrais, comptés deux fois les engrais et pas les pesticides) n'est ajoutée, par tête, qu'aux ménages sans aucun revenu ; les ventes d'élevage, de pêche, de miel et de chasse vont aux autres revenus. Aucune charge n'est déduite du revenu déclaré.",
+         source: "01-prepare-data-civ/1a-gen-hh-data.do:L590-L591 ; 01-prepare-data-civ/1b-gen-inc-data.do:L189-L219 (L208 : sum_h20b deux fois) ; 01-prepare-data-civ/1d-gen-ceq-data.do:L20-L23, L27, L176-L179"}
+      - {id: marge_pour_tous, nature: proposee,
+         texte: "Revenu agricole = marge des cultures (ventes et autoconsommation moins semences, engrais et pesticides) plus ventes d'élevage, pour tous les ménages agricoles.",
+         source: "Q-ENV14 p. 37, H.26 ; libellés de h20a, h20b, h20c (AFD/culture_suite.dta)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Le coût agricole somme deux fois les engrais (h20b) et omet les pesticides (h20c) : est-ce voulu ?", carte: null}]
+    lie_a: [civ_menages_sans_revenu]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Q-ENV14 p. 37, H.26 « Quel est le montant tiré de la vente de ce produit au cours de la dernière saison ? (En FCFA) » ; libellés AFD/culture_suite.dta : h20a « dépenses des sémences », h20b « dépenses des engrais », h20c « dépenses des pesticides » ; codes Eb.3 (WB/Section EB.dta) : 17 « agriculteur indépendant », 18 « métayer », 20 « manoeuvre agricole »."
+
+  - id: civ_loyer_impute
+    etape: "1c-gen-cons-data.do : logement (section O), loyer hédonique ; 1d-gen-ceq-data.do : loyers imputés"
+    question: "Quel loyer imputer, et à quels ménages ?"
+    colonnes: [rev_i_loyers_imputes]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Régression du logarithme du loyer déclaré sur les pièces, l'équipement, le type de logement, le milieu et la région ; l'exponentielle de la prédiction (sans correction de retransformation) remplace le loyer manquant ou nul des seuls propriétaires ; loyer mensuel x12, partagé également entre les membres. Les logés gratuitement et les logements subventionnés n'ont pas de loyer imputé.",
+         source: "01-prepare-data-civ/1c-gen-cons-data.do:L44, L49-L50, L239-L256, L1044-L1046 ; 01-prepare-data-civ/1d-gen-ceq-data.do:L48"}
+      - {id: tous_non_locataires, nature: proposee,
+         texte: "Loyer imputé à tous les ménages non locataires (propriétaires, logés par la famille, logements subventionnés), avec correction de retransformation.",
+         source: "Q-ENV14 p. 72, O.2 et O.3"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Q-ENV14 p. 72, O.2 « Statut d'occupation du logement : Propriétaire 1, Location-vente 2, Location simple 3, Sous-location 4, Logé par la famille 5, Lgt total. Sub 6, Lgt. Partiel. sub. 7 » ; O.3 « Loyer mensuel en FCFA (uniquement pour les locataires) » ; Profil de pauvreté 2015 (DOC-ihsn/CIV_Profile de Pauvrete 2015.pdf, p. 72) : « 17% sont locataires et 13,3% sont logés gratuitement »."
+
+  - id: civ_menages_sans_revenu
+    etape: "1d-gen-ceq-data.do : correction finale ad hoc 2"
+    question: "Quel revenu donner aux ménages dont la somme des revenus est nulle ?"
+    colonnes: [rev_i_autres_transferts, rev_i_agricoles]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Rubriques manquantes mises à zéro ; pour un ménage à revenu total nul, la marge agricole par tête est ajoutée au revenu agricole, puis (le total n'étant pas recalculé) la consommation du ménage par tête est versée à chaque membre comme autre transfert reçu.",
+         source: "01-prepare-data-civ/1d-gen-ceq-data.do:L152-L164, L173-L186"}
+      - {id: reponse_i13, nature: proposee,
+         texte: "Ressource des ménages sans revenu d'après la réponse à I.13 (mendicité, ménage, épargne, personne hors du ménage, institution) ; transfert seulement pour les réponses qui en sont.",
+         source: "Q-ENV14 p. 39, I.13"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [civ_revenu_agricole]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Q-ENV14 p. 39, I.13 « Comment faites-vous pour subvenir à vos besoins ? (si toutes les ressources sont nulles posez la question) », codes : « Mendie 1, Ménage 2, Epargne 3, personne hors du ménage 4, institution/ong 5, Autre 6 »."
+
+  - id: civ_autoconsommation
+    etape: "1b-gen-inc-data.do : auto consumption"
+    question: "Comment valoriser l'autoconsommation alimentaire et la répartir entre les membres ?"
+    colonnes: [rev_i_autoconsommation]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Valeur annuelle = jours par mois x mois x valeur au marché de la quantité, sommée sur les aliments ; valeurs par tête à deux écarts-types ou plus au-dessus de cent mille FCFA remplacées par la médiane (non pondérée) ; les dons alimentaires reçus sont laissés de côté ; montant du ménage partagé également entre ses membres.",
+         source: "01-prepare-data-civ/1b-gen-inc-data.do:L83-L133, L399-L401"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Q-ENV14 p. 56, section M « ALIMENTS ESSENTIELS » : M.9 « Avez-vous consommé du <nom de l'aliment> issu de votre parcelle ou de votre élevage au cours des 12 derniers mois ? », M.10 « Pendant combien de jours par mois l'avez-vous fait ? », M.13 « Combien coûterait sur le marché cette [quantité] ? » ; fichier d'entrée absent (voir pieces_manquantes)."
+
+pieces_manquantes:
+  - id: civ_piece_aliment_apuret
+    fichier: "AFD/aliment_apureT.dta"
+    programme: "01-prepare-data-civ/1b-gen-inc-data.do:83"
+    colonnes: [rev_i_autoconsommation, rev_i_agricoles, rev_i_autres_transferts]
+    reprise: "Autoconsommation du ménage et individuelle (rev_autocons_hh, rev_i_autocons) reprises de indinc2015.dta du run (data/micro/CIV/wip, option --alimentation-du-run) ; rev_i_agricoles et rev_i_autres_transferts en dépendent par le test des ménages à revenu total nul."
+    question: "Ce fichier existe-t-il encore ? (a. je peux le transmettre · b. il faut le demander à … · c. il n'existe plus · d. je ne sais pas)"
+  - id: civ_piece_section_m
+    fichier: "WB/Section M.dta"
+    programme: "01-prepare-data-civ/1c-gen-cons-data.do:764"
+    colonnes: [cov_m_conso, cov_m_conso_incl_equipement, cov_i_conso, rev_i_autres_transferts, depense]
+    reprise: "Dépenses alimentaires déjà corrigées reprises de all_consowide_hhdata.dta du run (data/micro/CIV/wip, option --alimentation-du-run) ; les totaux de consommation sont recalculés à partir d'elles. depense est la colonne du fichier TaxeIneq_prdt_CIV."
+    question: "Ce fichier existe-t-il encore ? (a. je peux le transmettre · b. il faut le demander à … · c. il n'existe plus · d. je ne sais pas)"
+cartes:
+  - ref: civ_piece_aliment_apuret
+    title: {fr: "Un fichier nous manque : l'alimentation apurée", en: "A file we are missing: cleaned food data"}
+    yours:
+      fr: "Votre programme 1b lit AFD/aliment_apureT.dta, que nous n'avons pas. Pour l'autoconsommation, et par ricochet pour le revenu agricole et les autres transferts, nous reprenons les valeurs de votre run."
+      en: "Your program 1b reads AFD/aliment_apureT.dta, which we do not have. For own consumption, and in turn for farm income and other transfers, we reuse the values of your run."
+    question: {fr: "Ce fichier existe-t-il encore ?", en: "Does this file still exist?"}
+  - ref: civ_piece_section_m
+    title: {fr: "Un fichier nous manque : la section M", en: "A file we are missing: section M"}
+    yours:
+      fr: "Votre programme 1c lit WB/Section M.dta (dépenses alimentaires), que nous n'avons pas. Les totaux de consommation sont recalculés à partir des dépenses corrigées reprises de votre run."
+      en: "Your program 1c reads WB/Section M.dta (food spending), which we do not have. Consumption totals are recomputed from the corrected spending reused from your run."
+    question: {fr: "Ce fichier existe-t-il encore ?", en: "Does this file still exist?"}
+  - ref: civ_annualisation_revenus
+    title: {fr: "Revenus déclarés par trimestre", en: "Incomes reported per quarter"}
+    yours:
+      fr: "Les montants sont portés à l'année selon l'unité de temps : jour × 253, semaine × 52,28, mois × 12, trimestre × 3, semestre × 2. Un montant trimestriel est donc multiplié par trois."
+      en: "Amounts are put on a yearly basis by time unit: day × 253, week × 52.28, month × 12, quarter × 3, half-year × 2. A quarterly amount is thus multiplied by three."
+    text:
+      fr: "Questionnaire, section I, unité de temps : « Jour 1, Semaine 2, Mois 3, Trimestre 4, Semestre 5, An 6 ». Variante : trimestre × 4."
+      en: "Questionnaire, section I, time unit: \"Day 1, Week 2, Month 3, Quarter 4, Half-year 5, Year 6\". Variant: quarter × 4."
+  - ref: civ_revenu_agricole
+    title: {fr: "Revenu agricole", en: "Farm income"}
+    yours:
+      fr: "Le revenu agricole est le revenu déclaré de l'emploi principal, sans charges déduites. La marge des cultures n'est ajoutée qu'aux ménages sans aucun revenu ; elle compte deux fois les engrais (h20b) et pas les pesticides (h20c)."
+      en: "Farm income is the reported income from the main job, with no costs deducted. The crop margin is added only for households with no income at all; it counts fertiliser (h20b) twice and pesticides (h20c) not at all."
+    text:
+      fr: "Questionnaire, H.26 : « Quel est le montant tiré de la vente de ce produit au cours de la dernière saison ? » Variante : marge des cultures (ventes moins semences, engrais et pesticides) pour tous les ménages agricoles."
+      en: "Questionnaire, H.26: \"How much was earned from selling this product in the last season?\" Variant: crop margin (sales minus seeds, fertiliser and pesticides) for all farming households."
+  - ref: civ_secteur_formel
+    title: {fr: "Qui est formel ?", en: "Who is formal?"}
+    yours:
+      fr: "Est formel le fonctionnaire (catégories A à D) ou la personne déclarée à une caisse de retraite (CNPS ou CGRAE). Les critères du régime fiscal de l'unité de production et du contrat écrit sont écrits puis laissés en commentaire."
+      en: "A civil servant (grades A to D) or a person registered with a pension fund (CNPS or CGRAE) is formal. Criteria based on the tax regime of the business and on a written contract are written and then commented out."
+    text:
+      fr: "Variante (présente en commentaire dans votre programme) : formel si l'unité de production est au régime du réel, ou si l'emploi est couvert par un contrat écrit ou un bulletin de paie."
+      en: "Variant (commented out in your program): formal if the business is under the real tax regime, or if the job has a written contract or a payslip."
+  - ref: civ_secteur_public_caisse
+    title: {fr: "Fonctionnaires affiliés à une caisse", en: "Civil servants with a pension fund"}
+    yours:
+      fr: "Le fonctionnaire est d'abord classé dans le public ; puis toute personne déclarée à une caisse de retraite est mise dans le privé, fonctionnaires compris. Seuls les fonctionnaires non affiliés restent dans le public."
+      en: "A civil servant is first classified as public; then anyone registered with a pension fund is moved to private, civil servants included. Only civil servants with no fund stay public."
+    text:
+      fr: "Questionnaire, Eb.3 : « Fonctionnaire catégorie A 1 … catégorie D 4 ». Variante : le fonctionnaire reste dans le public, quelle que soit sa caisse."
+      en: "Questionnaire, Eb.3: \"Civil servant grade A 1 … grade D 4\". Variant: a civil servant stays public, whatever the fund."
+  - ref: civ_independants_regime_fiscal
+    title: {fr: "Indépendants imposés", en: "Taxed self-employed"}
+    yours:
+      fr: "Un indépendant est imposé si son activité relève d'un des régimes 1 à 4. Les personnes ayant exactement deux activités sont retirées du fichier. Le revenu retenu est celui de l'emploi principal (section I), pas le bénéfice de la section F."
+      en: "A self-employed person is taxed if the activity falls under one of regimes 1 to 4. People with exactly two activities are removed from the file. Income is that of the main job (section I), not the profit of section F."
+    text:
+      fr: "Questionnaire, F.17 : « A quel régime fiscal cette activité est-elle assujettie ? » (réel normal, réel simplifié, impôt synthétique, taxe forfaitaire, aucun, ne sait pas)."
+      en: "Questionnaire, F.17: \"Which tax regime does this activity fall under?\" (standard real, simplified real, synthetic tax, flat tax, none, does not know)."
+  - ref: civ_categorie_cgu
+    title: {fr: "Catégories de l'impôt forfaitaire", en: "Categories of the flat-rate tax"}
+    yours:
+      fr: "Trois catégories, d'après le code d'activité : « service » si le libellé contient ce mot ; sinon catégorie A pour les codes 1112 à 15922 ; catégorie B pour six codes listés."
+      en: "Three categories, from the activity code: \"service\" if the label contains that word; otherwise category A for codes 1112 to 15922; category B for six listed codes."
+    text:
+      fr: "Code général des impôts, art. 75 à 80 : l'impôt synthétique dépend du chiffre d'affaires. La grille A, B, service reprend celle de la contribution globale unique du Sénégal."
+      en: "General tax code, art. 75 to 80: the synthetic tax depends on turnover. The A, B, service grid follows Senegal's single global contribution."
+    question: {fr: "D'où vient cette grille de codes ?", en: "Where does this code grid come from?"}
+  - ref: civ_loyer_impute
+    title: {fr: "Loyer imputé", en: "Imputed rent"}
+    yours:
+      fr: "Le loyer des propriétaires est prédit par une régression sur le loyer déclaré, passé à l'exponentielle sans correction de retransformation. Les ménages logés gratuitement ou en logement subventionné n'en reçoivent pas."
+      en: "Owners' rent is predicted by a regression on reported rent, exponentiated with no retransformation correction. Households housed for free or in subsidised housing receive none."
+    text:
+      fr: "Questionnaire, O.2 : « Propriétaire 1, … Logé par la famille 5, Lgt total. Sub 6 ». Variante : loyer imputé à tous les non-locataires."
+      en: "Questionnaire, O.2: \"Owner 1, … Housed by family 5, Fully subsidised 6\". Variant: rent imputed to all non-tenants."
+  - ref: civ_menages_sans_revenu
+    title: {fr: "Ménages sans revenu", en: "Households with no income"}
+    yours:
+      fr: "Pour un ménage dont le revenu total est nul, la consommation du ménage par tête est versée à chaque membre comme transfert reçu."
+      en: "For a household with zero total income, household consumption per person is paid to each member as a transfer received."
+    text:
+      fr: "Questionnaire, I.13 : « Comment faites-vous pour subvenir à vos besoins ? » (mendicité, ménage, épargne, personne hors du ménage, institution). Variante : transfert seulement pour les réponses qui en sont."
+      en: "Questionnaire, I.13: \"How do you meet your needs?\" (begging, household, savings, person outside the household, institution). Variant: a transfer only for answers that are transfers."

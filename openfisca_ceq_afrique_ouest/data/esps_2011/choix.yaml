@@ -1,0 +1,330 @@
+# Registre des choix de calcul de TaxIneQ (2020), esps_2011.
+# Schéma : tbs-explorer, tbs_explorer/registre_choix.py (clé « choix », validée par
+# « python -m tbs_explorer.registre_choix »). Clés « pieces_manquantes » et « cartes » : lues par
+# openfisca_ceq_afrique_ouest.data.cartes_taxineq (lots de relecture au format ppg-review-pack du socle).
+# Rédigé le 31/12/2026 par des sessions, à partir des do-files et des questionnaires : rien n'est établi, rien n'est envoyé.
+travail: "TaxIneQ (2020), ESPS 2011 Sénégal"
+enquete: esps_2011
+choix:
+  - id: sen_annualisation_revenu_activite
+    etape: "3b-gen-inc-data.do : revenu d'activité annuel"
+    question: "Le revenu mensuel habituel de l'emploi principal est-il porté à l'année sur douze mois, ou sur le nombre de mois travaillés déclaré ?"
+    colonnes: [rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_agricoles]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Le revenu mensuel déclaré (E11a) est multiplié par douze pour tous les actifs ; un montant manquant vaut zéro. Le nombre de mois consacrés à l'emploi principal (E8b) est chargé mais pas utilisé.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L108-L109 (E8b chargé L16, jamais lu ensuite)"}
+      - {id: mois_travailles, nature: proposee,
+         texte: "Revenu mensuel multiplié par le nombre de mois consacrés à l'emploi principal au cours des douze derniers mois (E8b).",
+         source: "Questionnaire_Individu_ESPS-2011.pdf, page 11, E8b"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 12, E11a : « DURANT LES 12 DERNIERS MOIS, COMBIEN [NOM] GAGNAIT-T-IL/ELLE HABITUELLEMENT PAR MOIS […] Y COMPRIS LES AVANTAGES EN ESPECES ET EN NATURE? » ; page 11, E8b : « AU COURS DES 12 DERNIERS MOIS, COMBIEN DE MOIS [NOM] A-T-IL/ELLE CONSACRE A SON EMPLOI PRINCIPAL? »"
+
+  - id: sen_revenu_agricole_declare_sans_charges
+    etape: "3b-gen-inc-data.do : revenu des actifs agricoles"
+    question: "Le revenu agricole est-il le revenu d'activité déclaré par les actifs agricoles, ou la valeur de la production vendue moins les charges d'exploitation relevées au niveau du ménage ?"
+    colonnes: [rev_i_agricoles, cov_i_secteur_activite, cov_i_secteur_calage]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Est actif agricole qui travaille dans les branches agriculture, élevage ou pêche (E20) ou exerce un métier agricole (E19) ; son revenu agricole est son revenu d'activité déclaré (E11a) annualisé, sans calcul ventes moins charges. La section agriculture du questionnaire ménage n'est pas lue.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L131 (actif agricole), L163 (secteur), L244-L245 (revenu)"}
+      - {id: ventes_moins_charges, nature: proposee,
+         texte: "Revenu agricole du ménage égal au montant des ventes de récoltes (JA20), d'élevage et de pêche, diminué des dépenses en intrants et charges d'exploitation (JA8b), rattaché au responsable de la parcelle (JA21).",
+         source: "Questionnaire_Ménage_ESPS-2011.pdf, pages 19-20, JA8, JA20, JA21"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [sen_independant_revenu_brut_sans_charges]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Ménage_ESPS-2011.pdf, page 19, JA8 : « A COMBIEN ESTIMEZ-VOUS LA VALEUR TOTALE DES DÉPENSES EN (TYPE) EN 2009/2010? » (semence, engrais, produit phytosanitaire…) ; page 20, JA20 : « QUEL EST LE MONTANT TOTAL DE LA VENTE? » ; questionnaire individu page 12, E11a (revenu mensuel habituel de l'emploi principal)"
+
+  - id: sen_formel_affiliation_securite_sociale
+    etape: "3b-gen-inc-data.do : salariés formels et informels"
+    question: "Qu'est-ce qu'un salarié formel : affilié à la sécurité sociale au sens strict, à toute couverture (mutuelle comprise), ou employé par une entreprise déclarée ?"
+    colonnes: [cov_i_secteur_formel_informel, rev_i_salaires_formels, rev_i_salaires_informels]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Un salarié (catégorie E12 de cadre à manœuvre, aide-familial, apprenti, ou payé en salaire E10) est formel s'il déclare une affiliation quelconque en E13, IPRES, CSS, FNR, mutuelle de santé ou « autres » ; sinon informel. La déclaration au NINEA et la comptabilité de l'entreprise (E18b) ne sont pas lues. Les indépendants sont tous informels.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L125 (salarié), L133 (« Tous les indépendants sont dans l'informel »), L138-L148 (formel)"}
+      - {id: securite_sociale_stricte, nature: proposee,
+         texte: "Formel si affilié à l'IPRES, à la CSS ou au FNR (variante présente en commentaire dans le do-file, L146), éventuellement complétée par la déclaration au NINEA (E18b).",
+         source: "3b-gen-inc-data.do:L146 (ligne commentée) ; questionnaire individu page 12, E13 ; page 13, E18b"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [sen_public_administration_seule]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 12, E13 : « POUR CET EMPLOI EST-CE QUE [NOM] EST AFFILIE(E) A UN SYSTEME DE SECURITE SOCIALE? » (IPRES, CSS, FNR, MUTUELLES DE SANTE, AUTRES, NE SAIT PAS) ; page 13, E18b : « L'ENTREPRISE DE [NOM] OU CELLE DE SON EMPLOYEUR EST-ELLE DECLAREE AU NINEA ET TIENT-T-ELLE UNE COMPTABILITE? »"
+
+  - id: sen_public_administration_seule
+    etape: "3b-gen-inc-data.do : salariés du public"
+    question: "Le salarié d'une entreprise publique est-il compté dans le secteur public ou dans le privé ?"
+    colonnes: [cov_i_secteur_publique_prive]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Est public le salarié formel de l'administration (E18a code administration), de la branche administration publique (E20) ou de certains métiers (E19) ; l'entreprise publique (E18a code suivant) est classée dans le privé.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L135-L139"}
+      - {id: entreprise_publique_publique, nature: proposee,
+         texte: "Administration et entreprise publique classées ensemble dans le secteur public, comme le renvoi commun du questionnaire (« Si 1 ou 2 ►►E19 »).",
+         source: "Questionnaire_Individu_ESPS-2011.pdf, page 13, E18a"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [sen_formel_affiliation_securite_sociale]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 13, E18a : « L'ENTREPRISE DANS LAQUELLE [NOM] EXERCE SON EMPLOI PRINCIPAL EST-ELLE UNE ? Administration… Entreprise publique… Si 1 ou 2 ►►E19 »"
+
+  - id: sen_independant_revenu_brut_sans_charges
+    etape: "3b-gen-inc-data.do : revenu des indépendants non agricoles"
+    question: "Le revenu imposable d'un indépendant est-il son revenu déclaré, ou ce revenu diminué des dépenses de l'entreprise relevées en E24 ?"
+    colonnes: [rev_i_independants_taxe, rev_i_independants_Ntaxe]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Le revenu de l'indépendant est son revenu mensuel déclaré (E11a) annualisé ; la déduction des charges est écrite puis neutralisée en commentaire (« /*-charges*/ »). Les dépenses E24 sont annualisées (un montant par jour compte cinq jours ouvrés par semaine) mais seule la ligne impôts et taxes sert, au classement taxé ou non.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L253 ; annualisation des charges L85-L92"}
+      - {id: net_des_charges, nature: proposee,
+         texte: "Revenu déclaré diminué des dépenses annualisées de l'entreprise E24a à E24h et E24j (hors impôts), si E11a est lu comme un chiffre d'affaires.",
+         source: "Questionnaire_Individu_ESPS-2011.pdf, page 14, E24"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Le revenu E11a des indépendants est-il lu comme un bénéfice (charges déjà déduites) ; pourquoi la déduction des charges E24 a-t-elle été mise en commentaire ?", carte: null}]
+    lie_a: [sen_revenu_agricole_declare_sans_charges, sen_cgu_impot_declare]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 14, section « EMPLOI- ACTIVITES NON AGRICOLES (INDEPENDANT) », E24 : « AU COURS DES 12 DERNIERS MOIS, QUELLES SONT LES DEPENSES DE VOTRE ENTREPRISE EN [TYPE]? » (main d'œuvre, électricité, téléphone, transport, eau, location de locaux, d'équipements, entretien, impôts et taxes, autres ; unité par jour, semaine, mois ou an)"
+
+  - id: sen_cgu_impot_declare
+    etape: "3b-gen-inc-data.do : indépendants taxés et catégorie de CGU"
+    question: "Qui est redevable de la CGU, et dans quel tarif : l'indépendant qui déclare un impôt payé, classé selon sa branche ?"
+    colonnes: [cov_i_categorie_CGU, rev_i_independants_taxe, rev_i_independants_Ntaxe]
+    raison: convention
+    axe: L
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Un indépendant est taxé s'il déclare une dépense positive en « impôt et taxes » (E24i), quel qu'en soit le montant ou la nature (patente, impôt sur le bénéfice). Le tarif de CGU suit la branche : commerce ou production agro-alimentaire (une seule branche E20) en tarif A, autres branches de production ou de commerce en tarif B, services au-delà ; les professions libérales (liste de métiers E19) sont hors CGU.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L73-L82 (professions libérales), L94-L95 (taxé), L159-L162 (branches), L477-L479 (catégorie), L495-L500 (revenus taxé et non taxé)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [sen_independant_revenu_brut_sans_charges]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 14, E24i : « Impôt et taxes (patente, impôts sur le bénéfice….) » ; loi n° 2006-17 du 30 juin 2006, art. 77 ter du CGI (trois tarifs : prestataires de services ; commerçants tarif A, produits alimentaires et ciment ; tarif B, autres produits), d'après openfisca-senegal, parameters/prelevements_obligatoires/impots_directs/cgu/montants/revendeurs_ciment_et_denrees_alimentaires.yaml"
+
+  - id: sen_inclassables_codes_secteur
+    etape: "3b-gen-inc-data.do : actifs sans catégorie socioprofessionnelle"
+    question: "Les actifs dont la catégorie socioprofessionnelle est inclassable ou manquante sont-ils des indépendants, et dans quel tarif de CGU ?"
+    colonnes: [cov_i_secteur_activite, cov_i_categorie_CGU, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe]
+    raison: ecart_execution
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Le commentaire annonce que les inclassables sont des indépendants, mais les codes attribués sont décalés d'un cran par rapport aux indépendants classés : la branche agro-alimentaire reçoit le code des salariés informels, les autres branches de production celui du tarif A, les services celui du tarif B. La condition d'âge est « plus de quinze ans » au lieu de « quinze ans et plus » ailleurs.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L177-L180 (comparer L159-L161)"}
+      - {id: codes_independants, nature: proposee,
+         texte: "Inclassables affectés aux codes des indépendants classés (tarif A, tarif B, services) selon leur branche, comme l'annonce le commentaire.",
+         source: "3b-gen-inc-data.do:L177 (commentaire « On considère que tous les inclassables sont des indépendants »)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Le décalage des codes des inclassables (salarié informel, tarif A, tarif B au lieu de tarif A, tarif B, services) est-il voulu ?", carte: null}]
+    lie_a: [sen_cgu_impot_declare]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 12, E12 : « QUELLE EST LA CATEGORIE SOCIOPROFESSIONNELLE DE [NOM] DANS SON EMPLOI PRINCIPAL? […] Employeur… Travailleur pour compte propre (indépendant)… Inclassable » ; le questionnaire ne dit pas comment classer un inclassable"
+
+  - id: sen_revenu_hors_emploi_source_principale
+    etape: "3b-gen-inc-data.do : revenus hors emploi et hors transferts"
+    question: "Le montant des revenus hors emploi est-il attribué tout entier à la source principale déclarée, et que faire des montants très élevés ?"
+    colonnes: [rev_i_pensions, rev_i_locatifs, rev_i_autres_revenus_capital, rev_i_autres, rev_i_transferts_publics]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Le montant annuel FR2a est versé en entier dans la catégorie de la source principale FR1 (retraite, invalidité, location de biens, actions, intérêts, autres). Les montants supérieurs à dix millions de FCFA sont remplacés par la moyenne ; la source est mise à « non concerné » pour les moins de dix ans. Le revenu « autre non monétaire » est compté avec les revenus monétaires.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L23 (moins de dix ans), L202-L204 (plafond), L207-L245 (ventilation)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: []
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 18, FR1 : « QUELLE EST LA PRINCIPALE SOURCE DE REVENUS HORS EMPLOI ET HORS TRANSFERT DE [NOM]? » ; FR2a : « A COMBIEN, [NOM] ESTIME-T-IL LE MONTANT DE CES REVENUS AU COURS DE CES 12 DERNIERS MOIS? »"
+
+  - id: sen_transferts_publics_composition
+    etape: "3b-gen-inc-data.do : transferts publics et privés reçus"
+    question: "Quels montants forment les transferts publics : aides des programmes sociaux, bourses, pension d'invalidité, transferts de l'État reçus par les individus ?"
+    colonnes: [rev_i_transferts_publics, rev_i_autres_transferts]
+    raison: ecart_execution
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Transferts publics = bourse individuelle (C12) + pension d'invalidité (FR1) + aides des programmes sociaux du ménage (P2, toutes lignes, éducation comprise). Le transfert reçu de l'État ou d'une collectivité du Sénégal (Ftr7, Ftr8) est calculé mais n'entre dans aucune colonne ; celui d'un État étranger va aux autres transferts. Le montant Ftr2 est attribué tout entier à l'expéditeur principal.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L266, L274-L283, L315-L320, L516, L672, L674"}
+      - {id: etat_senegal_inclus, nature: proposee,
+         texte: "Transferts de l'État ou des collectivités du Sénégal ajoutés aux transferts publics ; bourses comptées une seule fois (C12 ou ligne éducation de P2).",
+         source: "Questionnaire_Individu_ESPS-2011.pdf, page 17, Ftr7 ; Questionnaire_Ménage_ESPS-2011.pdf, page 29, P2"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "L'omission des transferts reçus de l'État sénégalais (transf_etat_int) est-elle voulue, par exemple pour éviter un double compte avec la section P ?", carte: null}]
+    lie_a: [sen_grandeurs_menage_par_tete]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 17, Ftr2 : « QUEL EST LE MONTANT TOTAL ANNUEL DE CES TRANSFERTS? », Ftr7 : « QUEL EST LE LIEN DE [NOM] AVEC L'EXPEDITEUR PRINCIPAL (HORS DU MENAGE)? […] 9.Etat/Collectivites locales » ; page 5, C12 : « QUEL EST LE MONTANT ANNUEL DE LA BOURSE OU DE L'AIDE? » ; Questionnaire_Ménage_ESPS-2011.pdf, page 29, section P, P2 (montant reçu par programme, dont « L'éducation (bourses, aides scolaires,…) »)"
+
+  - id: sen_grandeurs_menage_par_tete
+    etape: "3b-gen-inc-data.do : grandeurs du ménage réparties entre ses membres"
+    question: "Les montants relevés au niveau du ménage (autoconsommation, aides sociales, loyer imputé) sont-ils répartis également entre tous les membres ?"
+    colonnes: [rev_i_autoconsommation, rev_i_loyers_imputes, rev_i_transferts_publics]
+    raison: convention
+    axe: V
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "L'autoconsommation (somme des I8), les aides des programmes sociaux (somme des P2) et le loyer imputé (produit du fichier de consommation) sont divisés par la taille du ménage et attribués à chaque membre, enfants compris.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L516-L519, L643-L645, L666"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [sen_transferts_publics_composition]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Ménage_ESPS-2011.pdf, page 14, I8 : « QUELLE EST LA VALEUR DES PRODUITS QUE VOTRE MENAGE A AUTOCONSOMME AU COURS DES 12 DERNIERS MOIS ? » ; page 29, P2 : « QUEL EST LE MONTANT TOTAL REÇU PAR LES MEMBRES ÉLIGIBLES » ; le questionnaire ne prévoit pas de répartition entre membres"
+
+  - id: sen_valeurs_extremes_mediane
+    etape: "3b-gen-inc-data.do : section valeurs aberrantes"
+    question: "Comment traiter les revenus très éloignés de la distribution ?"
+    colonnes: [rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_agricoles, rev_i_locatifs, rev_i_pensions, rev_i_autres_revenus_capital, rev_i_autres, rev_i_autres_transferts, rev_i_transferts_publics, rev_i_autoconsommation, rev_i_loyers_imputes]
+    raison: convention
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Pour chaque colonne de revenu, sur les montants non nuls et sans pondération : un montant dont le logarithme s'écarte de la moyenne d'au moins quatre écarts-types est remplacé par la médiane des montants non écartés.",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L733-L755"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: a_trancher
+    attend: []
+    lie_a: [sen_corrections_ponctuelles]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "questionnaire : sans objet (traitement statistique) ; non trouvé dans Questionnaire_Individu_ESPS-2011.pdf ni Questionnaire_Ménage_ESPS-2011.pdf"
+
+  - id: sen_corrections_ponctuelles
+    etape: "3b-gen-inc-data.do : corrections de saisie"
+    question: "Quels montants déclarés sont corrigés à la main comme erreurs de saisie ?"
+    colonnes: [rev_i_salaires_formels, rev_i_salaires_informels, rev_i_independants_taxe, rev_i_independants_Ntaxe, rev_i_autres_transferts]
+    raison: convention
+    axe: I
+    versions:
+      - {id: taxineq, nature: reproduite, parametre: taxineq,
+         texte: "Le revenu mensuel de quatre personnes identifiées est divisé par dix ou par cent ; un transfert reçu est divisé par dix ; une dépense d'entreprise annualisée égale à un milliard est divisée par mille (« correction akim »).",
+         source: "03-prepare-data-sen/3b-gen-inc-data.do:L20 (transfert), L90 (dépenses), L102-L105 (revenus)"}
+    retenue: {reglages: {taxineq: taxineq}, par: null}
+    statut: attend_source
+    attend: [{a: source_origine, question: "Sur quelle base ces corrections individuelles ont-elles été décidées (contrôle de cohérence, retour au questionnaire papier) ?", carte: null}]
+    lie_a: [sen_valeurs_extremes_mediane]
+    reponses: []
+    essais: []
+    ecarts: []
+    source: "Questionnaire_Individu_ESPS-2011.pdf, page 12, E11a (montant en FCFA et tranche E11b, qui permettrait de contrôler l'ordre de grandeur) ; aucune règle de correction dans le questionnaire"
+pieces_manquantes: []
+cartes:
+  - ref: sen_annualisation_revenu_activite
+    title: {fr: "Revenu d'activité porté à l'année", en: "Earnings put on a yearly basis"}
+    yours:
+      fr: "Le revenu mensuel habituel de l'emploi principal (E11a) est multiplié par douze pour tous les actifs. Le nombre de mois consacrés à cet emploi (E8b) est chargé mais pas utilisé."
+      en: "Usual monthly earnings from the main job (E11a) are multiplied by twelve for every worker. The number of months spent in that job (E8b) is loaded but not used."
+    text:
+      fr: "Questionnaire, E8b : « Au cours des 12 derniers mois, combien de mois [NOM] a-t-il/elle consacré à son emploi principal ? » Variante : revenu mensuel × mois déclarés en E8b."
+      en: "Questionnaire, E8b: \"In the last 12 months, how many months did [NAME] spend in the main job?\" Variant: monthly earnings × months reported in E8b."
+  - ref: sen_revenu_agricole_declare_sans_charges
+    title: {fr: "Revenu agricole", en: "Farm income"}
+    yours:
+      fr: "Le revenu agricole est le revenu d'activité déclaré par les actifs agricoles (E11a), sans calcul « ventes moins charges ». La section agriculture du questionnaire ménage n'est pas lue."
+      en: "Farm income is the earnings reported by farm workers (E11a), with no \"sales minus costs\" computation. The farming section of the household questionnaire is not used."
+    text:
+      fr: "Questionnaire ménage : JA8 (valeur des dépenses en semences, engrais…), JA20 (« montant total de la vente »). Variante : ventes moins charges, rattachées au responsable de la parcelle."
+      en: "Household questionnaire: JA8 (value of spending on seeds, fertiliser…), JA20 (\"total amount of the sale\"). Variant: sales minus costs, assigned to the plot manager."
+  - ref: sen_formel_affiliation_securite_sociale
+    title: {fr: "Qui est salarié formel ?", en: "Who is a formal employee?"}
+    yours:
+      fr: "Un salarié est formel s'il déclare une affiliation quelconque en E13 : IPRES, CSS, FNR, mutuelle de santé ou « autres ». La déclaration au NINEA (E18b) n'est pas lue. Tous les indépendants sont informels."
+      en: "An employee is formal if any affiliation is reported in E13: IPRES, CSS, FNR, health mutual or \"other\". Registration with NINEA (E18b) is not used. All self-employed are informal."
+    text:
+      fr: "Variante (présente en commentaire dans votre programme) : formel si affilié à l'IPRES, à la CSS ou au FNR seulement, éventuellement avec la déclaration au NINEA."
+      en: "Variant (commented out in your program): formal only if affiliated with IPRES, CSS or FNR, possibly together with NINEA registration."
+  - ref: sen_public_administration_seule
+    title: {fr: "Entreprises publiques", en: "State-owned enterprises"}
+    yours:
+      fr: "Le secteur public compte les salariés formels de l'administration ; le salarié d'une entreprise publique est classé dans le privé."
+      en: "The public sector counts formal employees of the administration; an employee of a state-owned enterprise is classified as private."
+    text:
+      fr: "Questionnaire, E18a : administration et entreprise publique ont le même renvoi (« Si 1 ou 2 ►►E19 »). Variante : les deux dans le secteur public."
+      en: "Questionnaire, E18a: administration and state-owned enterprise share the same skip (\"If 1 or 2 ►►E19\"). Variant: both in the public sector."
+  - ref: sen_independant_revenu_brut_sans_charges
+    title: {fr: "Charges des indépendants", en: "Costs of the self-employed"}
+    yours:
+      fr: "Le revenu d'un indépendant est son revenu mensuel déclaré (E11a) porté à l'année. La déduction des dépenses de l'entreprise (E24) est écrite puis mise en commentaire ; seule la ligne « impôts et taxes » sert, pour dire s'il est imposé."
+      en: "A self-employed person's income is the reported monthly income (E11a) put on a yearly basis. The deduction of business costs (E24) is written and then commented out; only the \"taxes\" line is used, to tell whether the person is taxed."
+    text:
+      fr: "Variante : revenu déclaré moins les dépenses E24 hors impôts, si E11a est lu comme un chiffre d'affaires plutôt qu'un bénéfice."
+      en: "Variant: reported income minus E24 costs other than taxes, if E11a is read as turnover rather than profit."
+  - ref: sen_cgu_impot_declare
+    title: {fr: "Qui paie la CGU, et dans quel tarif", en: "Who pays the CGU, and at which rate"}
+    yours:
+      fr: "Un indépendant est imposé s'il déclare une dépense positive en « impôts et taxes » (E24i). Le tarif suit la branche : commerce ou agro-alimentaire en tarif A, autres productions ou commerces en tarif B, services au-delà ; les professions libérales sont hors CGU."
+      en: "A self-employed person is taxed if a positive \"taxes\" expense is reported (E24i). The rate follows the industry: trade or food processing at rate A, other production or trade at rate B, services beyond; liberal professions are outside the CGU."
+    text:
+      fr: "Loi n° 2006-17, art. 77 ter du CGI : trois tarifs (prestataires de services ; commerçants en tarif A, produits alimentaires et ciment ; tarif B, autres produits)."
+      en: "Law 2006-17, art. 77 ter of the tax code: three schedules (service providers; traders at rate A, food and cement; rate B, other goods)."
+  - ref: sen_inclassables_codes_secteur
+    title: {fr: "Actifs inclassables", en: "Workers with no occupational category"}
+    yours:
+      fr: "Le commentaire dit que les inclassables sont des indépendants, mais les codes attribués sont décalés d'un cran : agro-alimentaire en salarié informel, autres productions en tarif A, services en tarif B. L'âge est « plus de 15 ans » au lieu de « 15 ans et plus » ailleurs."
+      en: "The comment says unclassifiable workers are self-employed, but the codes assigned are shifted by one: food processing as informal employee, other production at rate A, services at rate B. Age is \"over 15\" instead of \"15 or over\" elsewhere."
+    text:
+      fr: "Variante : les codes des indépendants classés (tarif A, tarif B, services), comme l'annonce le commentaire."
+      en: "Variant: the codes of classified self-employed (rate A, rate B, services), as the comment announces."
+  - ref: sen_transferts_publics_composition
+    title: {fr: "Transferts reçus de l'État", en: "Transfers received from the State"}
+    yours:
+      fr: "Les transferts publics comptent bourses, pension d'invalidité et aides des programmes sociaux du ménage. Un transfert reçu de l'État ou d'une collectivité du Sénégal (Ftr7) est calculé mais n'entre dans aucune colonne ; celui d'un État étranger va aux autres transferts."
+      en: "Public transfers include grants, disability pensions and household social programme benefits. A transfer received from the Senegalese State or a local authority (Ftr7) is computed but enters no column; one from a foreign State goes to other transfers."
+    text:
+      fr: "Variante : ajouter ces transferts de l'État aux transferts publics, en comptant les bourses une seule fois (C12 ou section P)."
+      en: "Variant: add these State transfers to public transfers, counting grants only once (C12 or section P)."
+  - ref: sen_corrections_ponctuelles
+    title: {fr: "Corrections de saisie", en: "Data-entry corrections"}
+    yours:
+      fr: "Le revenu mensuel de quatre personnes est divisé par dix ou par cent ; un transfert reçu est divisé par dix ; une dépense d'entreprise d'un milliard est divisée par mille."
+      en: "Monthly income of four people is divided by ten or by a hundred; one transfer received is divided by ten; one business expense of one billion is divided by a thousand."
+    text:
+      fr: "Questionnaire, E11b : la tranche de revenu permet de contrôler l'ordre de grandeur de E11a. Sur quelle base ces corrections ont-elles été décidées ?"
+      en: "Questionnaire, E11b: the income bracket allows checking the order of magnitude of E11a. On what basis were these corrections decided?"
