@@ -25,6 +25,12 @@ tranchées (Q217 à Q221, Q249 à Q259, Q271, Q272, Q347, Q350, Q373). Fermées 
 | Douane assise sur un prix qui inclut l'accise | #61, lacune 5 | cœur : PR assignée à l'auteur |
 | Coûts santé pour les EHCVM 2018 et les enquêtes historiques | #62, point 5 | choix de l'année des coûts : question à l'auteur avant tout code |
 
+Avancement du 31/12 (suite) : PR assignées à l'auteur, CI verte, sans fusion : openfisca/openfisca-ceq#128
+(douane hors accise, 3.3.0), #85 (accises dans l'app, Q431 b : surcharges sur les deux rails), #86 (coût santé de
+l'année de l'enquête, Q429 a ; Côte d'Ivoire 2018 « à sourcer »). Calculs en attente des seuils de `ppg-long`
+(`/tmp/ceq-out06-ctl/run.sh`) : contrôles 2021 avec et sans #128, exports #57, Sénégal 2018 avec santé. Non
+commencés : openfisca-mali#98, openfisca-senegal#161. Lacune : marche accises des cas types (LAB-07).
+
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
 - Q0 à Q11 : accès 2011-2015, bornes par la consommation, élevage, indépendants, produits, transferts publics
