@@ -238,6 +238,7 @@ def add_consumption_items(system, country: str, overrides=(), excise_overrides=T
     if "excise_rate_by_code_coicop" in inspect.signature(generate_depenses_ht_postes_variables).parameters:
         generate_depenses_ht_postes_variables(system, "tva", tax_rate_by_code_coicop, null_rates=null_rates,
                                               excise_rate_by_code_coicop=excise_rate_by_code_coicop)
+        system.douane_hors_accise = True  # lu par typical_households.detail_columns (douane par poste)
     else:
         generate_depenses_ht_postes_variables(system, "tva", tax_rate_by_code_coicop, null_rates=null_rates)
     generate_fiscal_base_variables(system, "tva", tax_rate_by_code_coicop, null_rates)

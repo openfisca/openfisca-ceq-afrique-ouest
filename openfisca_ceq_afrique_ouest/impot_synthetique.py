@@ -24,8 +24,9 @@ Pays (:data:`BRANCHEMENT_BY_COUNTRY`) :
 
 Le branchement est conditionnel : sans la variable d'impôt dans le système socio-fiscal du pays, rien ne change.
 
-Classement CEQ : ``other_taxes`` (autres impôts directs), car ``personal_income_tax`` reste l'impôt sur les
-traitements et salaires (``impot_revenu``). ``direct_taxes`` les somme tous deux.
+Classement CEQ : ``other_taxes`` (autres impôts directs), car ``personal_income_tax`` reste l'impôt sur le revenu
+du ménage (``impot_revenu`` : au Mali, ITS, IRF et IRVM depuis openfisca-mali 3.4.0, Q432 b ; au Sénégal, impôt sur
+le revenu et contribution globale foncière depuis openfisca-senegal 0.30.0, Q433 a). ``direct_taxes`` les somme.
 
 Avertissements (docs/pipeline.md, section « Impôt synthétique ») :
 

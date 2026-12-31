@@ -112,6 +112,21 @@ def test_detail_columns():
     assert typical.detail_columns({"poste_1": 0}, value, {"vat": [0, 0]}) == {}  # sans variables par poste
 
 
+def test_detail_columns_douane_hors_accise():
+    """Accise retirée avant la douane (openfisca-ceq#128) : v = 100, part importée 0,5, tarif 0,2, accise 0,5.
+    HT hors douane = 100 ; HT = 100 × 1,5 × 1,1 = 165 ; accise = 165 × 0,5 / 1,5 = 55 ; douane = 10."""
+    amounts = {"poste_2_2": 165 * 1.18, "depenses_ht_poste_2_2": 165, "depenses_ht_hd_poste_2_2": 100,
+               "droits_accises_poste_2_2": 55}
+
+    def value(name):
+        return np.array([amounts[name]], dtype=float)
+
+    columns = typical.detail_columns(amounts, value, {"customs": [10]}, douane_hors_accise=True)
+    assert columns["customs_02"] == pytest.approx([10])
+    with pytest.warns(UserWarning, match="somme des divisions"):  # sans le drapeau : 65, écart signalé
+        assert typical.detail_columns(amounts, value, {"customs": [10]}) == {}
+
+
 def test_detail_columns_core_generator():
     """Identités de :data:`typical.POSTE_TAXES` sur le générateur d'openfisca-ceq et le système du Sénégal (sans
     enquête) : produit exonéré, produit non importé, tarif exonéré ; somme des divisions = TVA et droits de douane."""

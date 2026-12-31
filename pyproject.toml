@@ -10,7 +10,7 @@ readme = "README.md"
 license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.11"
 dependencies = [
-    "OpenFisca-CEQ >=3.2.1,<4",  # 3.2.1 : numérotation unique des postes _item_k, tri stable (ceq#127, ceq-ao#78)
+    "OpenFisca-CEQ >=3.3.0,<4",  # 3.3.0 : douane assise sur la valeur hors accise (ceq#128, #61 lacune 5) ; 3.2.1 : postes _item_k (ceq#127)
     "OpenFisca-Policy >=7.0.0,<8",  # 7.0 : scission de Survey-Manager (statshelpers, scenarios.abstract_scenario) ; apporte OpenFisca-Data-Manager
     "OpenFisca-Data-Manager >=7.6,<8",  # 7.6 : lignage (openfisca_data_manager.lineage : VariableGraph, variable, Lineage.check_steps, to_markdown)
     "OpenFisca-Core >=44.0.0,<45.0",
@@ -37,10 +37,10 @@ app = [
 # ScaleTypeConvention, openfisca_ceq_afrique_ouest.app). Cas types : SMIG et cas canoniques des paquets pays
 # (Sénégal >= 0.20, Mali >= 2.5, Côte d'Ivoire >= 1.8).
 senegal = [
-    "openfisca-senegal >=0.29.18",  # 0.29.16 et 0.29.18 : inversion du salaire et de la pension à partir de 2013 (EHCVM 2021)
+    "openfisca-senegal >=0.30.0",  # 0.30.0 : contribution globale foncière dans impot_revenu (senegal#169, Q433 a) ; 0.29.18 : inversion à partir de 2013
 ]
 mali = [
-    "openfisca-mali >=2.6",  # 2.6 : réduction de deux points (loi n°08-002), attendue par les tests de cas types
+    "openfisca-mali >=3.4.0",  # 3.4.0 : IRF et IRVM dans impot_revenu (mali#101, Q432 b) ; 3.3.0 : impôt synthétique ; 2.6 : réduction de deux points
 ]
 cote-d-ivoire = [
     "openfisca-cote-d-ivoire >=2.5.0",  # 2.5.0 : impot_petits_contribuables (impôt synthétique, TCE, TEE, IME ; #59)
