@@ -19,9 +19,10 @@ Limites (v0, mise au point) :
 
 - aucun calage (``inflate=False``) : les montants sont ceux de l'enquête, en FCFA 2011 ;
 - aucun seuil de pauvreté : le taux de pauvreté vaut ``nan`` ;
-- accises non calculées : ``excise_taxes`` n'a pas de formule dans openfisca-ceq et le générateur des
-  taxes par produit ne traite que la TVA et les droits de douane ; les impôts indirects sont donc la
-  TVA plus la douane (Sénégal 2011 : ``excise_taxes`` nul pour les 5 953 ménages, vérifié le 13/12/2026) ;
+- accises ad valorem par produit (décisions Q220 a, Q252 b ; #61), comme le générateur du cœur : taux de la
+  colonne d'accise de la nomenclature, et, sur le rail ``reference`` seulement, surcharges par produit du
+  cœur (``excise_overrides``). Accises spécifiques (produits pétroliers, alcools au volume) non calculées ;
+  Sénégal avant 2013 : 0 (taux à partir du CGI 2012) ;
 - deux rails (champ ``variant`` des options) : ``reference``, rail légal par défaut, applique les
   reclassements de :class:`ClassificationOverride` (Sénégal : repas hors domicile à 18 %) ;
   ``taxeineq`` reprend la nomenclature TaxeIneq telle quelle (repas hors domicile à 10 %) et les
@@ -169,24 +170,38 @@ def apply_classification_overrides(tax_rate_by_code_coicop, overrides):
     return table
 
 
-def add_consumption_items(system, country: str, overrides=()):
+def add_consumption_items(system, country: str, overrides=(), excise_overrides=True):
     """Postes de consommation et taxes indirectes par produit, comme
     ``openfisca_ceq...add_coicop_item_to_tax_benefit_system``, avec les reclassements du rail légal.
 
     Recopie de la fonction d'openfisca-ceq 2.2 (mêmes appels, même ordre) pour insérer les
     reclassements entre la lecture de la nomenclature et la génération des variables ; sans
     reclassement, le résultat est identique (testé sur le Sénégal 2011).
+
+    Accises (Q220 a, #61) : comme le cœur 3.2, colonne d'accise de la nomenclature, et surcharges par
+    produit (Q252 b) si ``excise_overrides`` ; ``droits_accises`` alimente ``excise_taxes``. Avec un
+    cœur qui retire l'accise avant la douane (``excise_rate_by_code_coicop``, openfisca-ceq#128), le
+    dictionnaire des accises lui est aussi passé.
     """
+    import inspect
+
     from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
         build_label_by_code_coicop,
         build_tax_rate_by_code_coicop,
     )
+    from openfisca_ceq.tools.indirect_taxation.excise_overrides import (
+        apply_excise_overrides,
+        load_excise_overrides,
+    )
     from openfisca_ceq.tools.indirect_taxation.tax_benefit_system_indirect_taxation_completion import (
+        excise_by_country,
+        excise_parameter_by_code_coicop,
         indirect_tax_by_country,
     )
     from openfisca_ceq.tools.indirect_taxation.variables_generator import (
         generate_ad_valorem_tax_variables,
         generate_depenses_ht_postes_variables,
+        generate_excise_variables,
         generate_fiscal_base_variables,
         generate_postes_variables,
         generate_tariff_base_variables,
@@ -207,16 +222,29 @@ def add_consumption_items(system, country: str, overrides=()):
     tax_variables = list(indirect_tax_by_country[country])
     if "droits_douane" in tax_variables and "part_importation" not in tax_variables:
         tax_variables.append("part_importation")
-    fillna = {"part_importation": 0} if "part_importation" in tax_variables else None
+    fillna = {"part_importation": 0} if "part_importation" in tax_variables else {}
+    if country in excise_by_country:
+        excise_column = excise_by_country[country][0]
+        tax_variables.append(excise_column)
+        fillna[excise_column] = "exonere"
     tax_rate_by_code_coicop = build_tax_rate_by_code_coicop(
-        country, tax_variables, fillna=fillna, filter_expression=filter_expression)
+        country, tax_variables, fillna=fillna or None, filter_expression=filter_expression)
     tax_rate_by_code_coicop = apply_classification_overrides(tax_rate_by_code_coicop, overrides)
+    excise_rate_by_code_coicop = excise_parameter_by_code_coicop(country, tax_rate_by_code_coicop)
+    if excise_overrides:
+        excise_rate_by_code_coicop = apply_excise_overrides(
+            country, tax_rate_by_code_coicop, excise_rate_by_code_coicop, load_excise_overrides(country))
     null_rates = ["exonere"]
-    generate_depenses_ht_postes_variables(system, "tva", tax_rate_by_code_coicop, null_rates=null_rates)
+    if "excise_rate_by_code_coicop" in inspect.signature(generate_depenses_ht_postes_variables).parameters:
+        generate_depenses_ht_postes_variables(system, "tva", tax_rate_by_code_coicop, null_rates=null_rates,
+                                              excise_rate_by_code_coicop=excise_rate_by_code_coicop)
+    else:
+        generate_depenses_ht_postes_variables(system, "tva", tax_rate_by_code_coicop, null_rates=null_rates)
     generate_fiscal_base_variables(system, "tva", tax_rate_by_code_coicop, null_rates)
     generate_tariff_base_variables(system, "droits_douane", tax_rate_by_code_coicop, null_rates)
     generate_ad_valorem_tax_variables(system, "tva", tax_rate_by_code_coicop, null_rates)
     generate_tariff_variables(system, "droits_douane", tax_rate_by_code_coicop, null_rates)
+    generate_excise_variables(system, excise_rate_by_code_coicop)
     return system
 
 
@@ -411,7 +439,7 @@ _TEXTS = {
                          "d'indicateurs d'inégalité). Les impôts indirects (TVA, droits de douane) ne sont pas "
                          "imputés : la cascade s'arrête au revenu disponible."),
         "warning.poverty": "Aucun seuil de pauvreté : le taux de pauvreté n'est pas calculé.",
-        "warning.excises": "Accises non calculées : les impôts indirects sont la TVA plus les droits de douane.",
+        "warning.excises": "Accises : taux ad valorem par produit seulement ; accises spécifiques (produits pétroliers, alcools au volume) non calculées.",
         "warning.behaviour": ("Dépenses TTC fixes : une réforme des impôts indirects ne change ni les prix ni les "
                               "quantités ; la réforme s'applique à partir de {year}."),
         "warning.override": "Rail légal : « {label} » classé en {legal} pour la {tax} (TaxeIneq : {expected}).",
@@ -451,7 +479,7 @@ _TEXTS = {
                          "inequality indicators). Indirect taxes (VAT, customs duties) are not imputed: the "
                          "cascade stops at disposable income."),
         "warning.poverty": "No poverty line: the poverty headcount is not computed.",
-        "warning.excises": "Excises not computed: indirect taxes are VAT plus customs duties.",
+        "warning.excises": "Excises: ad valorem rates by product only; specific excises (oil products, alcohol by volume) not computed.",
         "warning.behaviour": ("Fixed tax-inclusive spending: an indirect-tax reform changes neither prices nor "
                               "quantities; the reform applies from {year} on."),
         "warning.override": "Legal rail: “{label}” classified as {legal} for {tax} (TaxeIneq: {expected}).",
@@ -686,7 +714,8 @@ class TaxeIneqCountry(Country):
             # Sans microdonnées (POLICY_APP_MICRODATA=0) : ni postes de consommation ni nomenclature des produits,
             # dont les cas types de l'instance publique se passent (cascade arrêtée au revenu disponible).
             if microdata_enabled():
-                add_consumption_items(system, self.legislation_country, self.overrides(options))
+                add_consumption_items(system, self.legislation_country, self.overrides(options),
+                                      excise_overrides=variant == "reference")
             self._reference_systems[key] = system
         return self._reference_systems[key]
 
