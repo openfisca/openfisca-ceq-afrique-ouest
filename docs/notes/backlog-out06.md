@@ -2,6 +2,46 @@
 
 État au 26/12/2026. Fait dans cette session : la partie de l'issue #3 qui ne demande aucune décision.
 
+## Requalification du 31/12/2026 (ce qui reste)
+
+L'issue #3 est fermée depuis le 27/12. Ses reliquats sont dans #59, #61, #62 et dans deux issues des paquets pays.
+Le goulot « attend l'auteur : relire #72, openfisca-ceq#125/#126 » est périmé : tout est fusionné, et le découplage
+est tranché (Q338 b, Q339 a, Q340 b, Q341 b). Toutes les questions CEQ Afrique de l'Ouest de `decisions.yml` sont
+tranchées (Q217 à Q221, Q249 à Q259, Q271, Q272, Q347, Q350, Q373). Fermées le 31/12 : #71 (pêche, faite par #72 et
+#81) et #78 (postes `_item_k`, faite par openfisca-ceq#127, #82 et #83).
+
+### Faisable maintenant
+
+| Point | Source | Nature |
+|---|---|---|
+| Contrôle des accises au Mali et en Côte d'Ivoire 2021 | #61, lacune 6 | contrôle : `docs/notes/out06_controles_2021.py` |
+| Contrôle de la santé au Sénégal 2021 (≈ 89,2 Md, `hc1_gghed`) | #62, point 7 | contrôle : même script |
+| Dénominateur des coûts santé : `ehcvm_individu` ou champ `ehcvm_welfare` (écart à mesurer) | #62, point 4 | contrôle |
+| Exports `results.exports` à lancer sur les enquêtes locales | #57 | calcul |
+| App multipays : générateur limité à la TVA et à la douane, avertissement « Accises non calculées » | #61, lacune 4 | code de l'étude ; recoupe la « marche accises » de LAB-07 (`backlog-lab07.md`) |
+| Mali : imposer les revenus du capital et fonciers (législation sourcée) | openfisca/openfisca-mali#98 | paquet pays |
+| Sénégal : réintroduire la CGF | openfisca/openfisca-senegal#161 | paquet pays |
+| Sénégal : `abattement_forfaitaire` nul depuis 2013 (législation 2014 sur données CIV) | signalé à la session senegal | paquet pays |
+| Douane assise sur un prix qui inclut l'accise | #61, lacune 5 | cœur : PR assignée à l'auteur |
+| Coûts santé pour les EHCVM 2018 et les enquêtes historiques | #62, point 5 | choix de l'année des coûts : question à l'auteur avant tout code |
+
+### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
+
+- Q0 à Q11 : accès 2011-2015, bornes par la consommation, élevage, indépendants, produits, transferts publics
+  (s15), douane avant 2015.
+- Mali 2021 : revenu de marché inférieur à la consommation (lié aux bornes, Q1 et Q2).
+- ENV 2015 : nomenclature de `f3b_codentreprise` (commerce = 50000 à 52999) et classement fiscal des réparations.
+- Colonnes `A_DECIDER` des EHCVM (`cov_i_cadre`, `cov_i_categorie_CGU`, secteurs ; LAB-24, réunion du 07/01).
+
+### Attend une donnée
+
+- CIV 2014 : `AFD/aliment_apureT.dta` et la section M (demandés aux coauteurs).
+- Accises spécifiques (produits pétroliers, TIPP au Mali, RUTEL) : `taux_implicite.xlsx` introuvable, ou des quantités
+  (#61, lacune 2).
+- Sénégal avant 2013 : texte de la loi n° 2009-19 (taux d'accise de l'ESPS 2011 ; #61, lacune 3).
+- Coût ambulatoire du Mali (410 FCFA) : comptes de la santé du Mali pour recouper la GHED (#62, point 3).
+- `adherent_cga` : non observé dans les enquêtes, laissé à faux (borne haute ; PR #69).
+
 ## #59, impôt des petits contribuables CI (PR #69) : Q271 a et Q272 b appliquées le 29/12
 
 Reports :
@@ -9,8 +49,7 @@ Reports :
   commerce. Aucune documentation de l'enquête ne la confirme.
 - Les réparations (50200, 50420, 52500) sont classées en commerce, comme dans la modalité 6 de `s10q17a` de l'EHCVM.
   Leur classement fiscal reste à vérifier.
-- La clé `[env_2015] afd` n'est pas encore dans le `raw_data.ini` de la machine. Sans elle, l'impôt ENV 2015 vaut 0,
-  avec un avertissement.
+- La clé `[env_2015] afd` : configurée le 29/12 (`docs/pipeline.md`, `other_taxes` CIV 2014 = 18,76 Mds).
 - Effet du taux commerce : -6,1 % sur l'EHCVM 2021, contre -10 % attendu. L'IME ne distingue pas le commerce.
 
 ## Fait
