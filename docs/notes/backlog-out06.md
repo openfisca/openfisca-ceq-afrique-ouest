@@ -14,16 +14,13 @@ tranchées (Q217 à Q221, Q249 à Q259, Q271, Q272, Q347, Q350, Q373). Fermées 
 
 | Point | Source | Nature |
 |---|---|---|
-| Contrôle des accises au Mali et en Côte d'Ivoire 2021 | #61, lacune 6 | contrôle : `docs/notes/out06_controles_2021.py` |
-| Contrôle de la santé au Sénégal 2021 (≈ 89,2 Md, `hc1_gghed`) | #62, point 7 | contrôle : même script |
+| Parts du revenu qui reviennent au ménage (s17q12, s17q20, s10q22) | #91 | PR #92 (SEN 2021 et 2018), assignée à l'auteur ; questions Q-a à Q-d à roadmap |
+| Mêmes parts pour la CIV et le Mali (2018 et 2021) | #91, Q-d | après la réponse : mettre à jour la garde CIV #104 |
+| Nouvelle production SEN 2021 pour le lab protégé après #92 | #91 | production, puis relock par deploy |
+| Code du lab protégé au plancher df77823 (ceq 3.3.0, senegal 0.30.0) | deploy, Q-e (gel Q23) | décision de roadmap |
+| Mali : construire revenus fonciers et revenus de capitaux dans le builder EHCVM (IRF et IRVM valent 0) | mali#101 | builder |
 | Dénominateur des coûts santé : `ehcvm_individu` ou champ `ehcvm_welfare` (écart à mesurer) | #62, point 4 | contrôle |
-| Exports `results.exports` à lancer sur les enquêtes locales | #57 | calcul |
-| App multipays : générateur limité à la TVA et à la douane, avertissement « Accises non calculées » | #61, lacune 4 | code de l'étude ; recoupe la « marche accises » de LAB-07 (`backlog-lab07.md`) |
-| Mali : imposer les revenus du capital et fonciers (législation sourcée) | openfisca/openfisca-mali#98 | paquet pays |
-| Sénégal : réintroduire la CGF | openfisca/openfisca-senegal#161 | paquet pays |
 | Sénégal : `abattement_forfaitaire` nul depuis 2013 (législation 2014 sur données CIV) | signalé à la session senegal | paquet pays |
-| Douane assise sur un prix qui inclut l'accise | #61, lacune 5 | cœur : PR assignée à l'auteur |
-| Coûts santé pour les EHCVM 2018 et les enquêtes historiques | #62, point 5 | choix de l'année des coûts : question à l'auteur avant tout code |
 
 Avancement du 31/12 (suite) : PR assignées à l'auteur, CI verte, sans fusion : openfisca/openfisca-ceq#128
 (douane hors accise, 3.3.0), #85 (accises dans l'app, Q431 b : surcharges sur les deux rails), #86 (coût santé de
@@ -56,6 +53,18 @@ Lot de contrôle refait sur la branche de #89 (`/tmp/ceq-out06-ctl/run.sh`, `con
 pays), SEN et CIV 2018 ; agrégats avec les anciennes versions (ceq 3.2.1, mali 3.3.0, senegal 0.29.30) et les
 nouvelles ; exports #57. Toujours en attente des seuils de `ppg-long`. Chiffres à verser dans #89, #61, #62, #85
 et #86.
+
+Soir du 31/12 : lot de contrôle passé à 12:37 (jeux EHCVM produits depuis master df77823) ; #89 fusionnée. Chiffres
+versés dans #89, #85, #86, #61, #62, openfisca-ceq#128, openfisca-mali#101 et openfisca-senegal#169 (Md FCFA,
+pondérés) :
+- douane hors accise : SEN21 161,33 → 159,80 ; MLI21 34,30 → 34,08 ; CIV21 324,22 → 323,38 ; SEN18 113,64 → 112,50 ;
+  CIV18 250,01 → 249,27 ;
+- CGF : 14,26 (SEN21), 7,30 (SEN18) ; IRF et IRVM Mali : 0 (aucun revenu foncier ou de capital dans le jeu) ;
+- accises : SEN21 26,56 ; MLI21 7,54 ; CIV21 27,21 ; SEN18 18,79 ; CIV18 24,23 ;
+- santé : SEN21 89,34 ; SEN18 70,38 ; CIV18 155,62 ; exports #57 : les six sortent.
+Jeux : la production SEN 2021 de la machine et du lab protégé (f18aedf) précédait le correctif pêche #72.
+Régénérée (`~/.local/share/public-policy-labs/ehcvm/senegal-2021/20261231-2155_df77823`, `rev_i_agricoles`
+−29,80 → +73,26 Md), `raw_data.ini` repointé, lab redéployé par deploy à 22:05.
 
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
