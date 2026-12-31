@@ -31,6 +31,20 @@ l'année de l'enquête, Q429 a ; Côte d'Ivoire 2018 « à sourcer »). Calculs 
 (`/tmp/ceq-out06-ctl/run.sh`) : contrôles 2021 avec et sans #128, exports #57, Sénégal 2018 avec santé. Non
 commencés : openfisca-mali#98, openfisca-senegal#161. Lacune : marche accises des cas types (LAB-07).
 
+Avancement du 31/12 (fin de matinée) :
+- openfisca/openfisca-mali#101 (ferme #98, 3.4.0 ; assignée, CI verte) : IRF (15 et 10 % dès 1998, loi n° 99-011 ;
+  12 et 8 % dès 2012, date d'après la DGI) et IRVM (taux de 1999 : 10, 13, 9, 15 et 18 %), dans `impot_revenu`, donc
+  dans `personal_income_tax` de l'étude ; inversion brut = net / (1 − t). Taux appliqués à l'enquête : Q432 (reco b :
+  IRVM 10 %, IRF dur ; défaut de la PR : 18 % et dur). À suivre ici : la docstring de `impot_synthetique.py` dit
+  que `personal_income_tax` est le seul ITS, ce qui sera faux après fusion ; Mali 2018 et 2021, totaux à recalculer.
+- openfisca/openfisca-senegal#169 (ferme #161, 0.30.0 ; assignée, CI verte) : CGF sourcée sur les J.O. natifs
+  (2013 : 8 à 14 % de tout le revenu, plafond 3 M ; 2018 : 1 à 2 mois de loyer, plafond 30 M), dans `impot_revenu`.
+  La formule de la branche `ceq` était fausse (tarif traité en barème marginal). Qui la paie, et dans quelle
+  catégorie : Q433 (reco a). Régime du revenu net foncier au-delà du plafond : non modélisé.
+- #86 : ligne Côte d'Ivoire 2018 sourcée (GHED 2018 : 126,5 et 29,1 Md ; recours EHCVM 2018 : 33,80 M consultations
+  et 1,018 M hospitalisations ; 3 743 et 28 580 FCFA ; `docs/notes/q429_recours_civ_2018.py`).
+- Lot de contrôle : toujours refusé par les seuils de `ppg-long` (10,7 Gio disponibles, swap à 89 %).
+
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
 - Q0 à Q11 : accès 2011-2015, bornes par la consommation, élevage, indépendants, produits, transferts publics
