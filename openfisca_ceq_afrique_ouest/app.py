@@ -20,12 +20,12 @@ Limites (v0, mise au point) :
 - aucun calage (``inflate=False``) : les montants sont ceux de l'enquête, en FCFA 2011 ;
 - aucun seuil de pauvreté : le taux de pauvreté vaut ``nan`` ;
 - accises ad valorem par produit (décisions Q220 a, Q252 b ; #61), comme le générateur du cœur : taux de la
-  colonne d'accise de la nomenclature, et, sur le rail ``reference`` seulement, surcharges par produit du
-  cœur (``excise_overrides``). Accises spécifiques (produits pétroliers, alcools au volume) non calculées ;
+  colonne d'accise de la nomenclature, et surcharges par produit du cœur (``excise_overrides``) sur les deux
+  rails (décision Q431 b). Accises spécifiques (produits pétroliers, alcools au volume) non calculées ;
   Sénégal avant 2013 : 0 (taux à partir du CGI 2012) ;
 - deux rails (champ ``variant`` des options) : ``reference``, rail légal par défaut, applique les
   reclassements de :class:`ClassificationOverride` (Sénégal : repas hors domicile à 18 %) ;
-  ``taxeineq`` reprend la nomenclature TaxeIneq telle quelle (repas hors domicile à 10 %) et les
+  ``taxeineq`` reprend la nomenclature TaxeIneq + surcharges d'accises Q431 b (repas hors domicile à 10 %) et les
   conventions de paramètres de :class:`ParameterConvention` (Sénégal : plafond maladie de 250 000 FCFA
   en 2011, valeur de la branche ``ceq`` ; le droit, à partir d'openfisca-senegal 0.17, dit 60 000) et de
   :class:`ScaleTypeConvention` (Sénégal : barèmes forfaitaires de la CGU lus en montants cumulés comme la
@@ -152,7 +152,7 @@ class ClassificationOverride:
 
 # Variantes (champ ``variant`` des ``Options`` du moteur) : ``reference`` = rail légal (droit applicable,
 # avec les reclassements :class:`ClassificationOverride`) ; ``taxeineq`` = rail de réplication
-# (nomenclature TaxeIneq telle quelle).
+# (nomenclature TaxeIneq + surcharges d'accises Q431 b).
 VARIANTS = ("reference", "taxeineq")
 
 
@@ -714,8 +714,8 @@ class TaxeIneqCountry(Country):
             # Sans microdonnées (POLICY_APP_MICRODATA=0) : ni postes de consommation ni nomenclature des produits,
             # dont les cas types de l'instance publique se passent (cascade arrêtée au revenu disponible).
             if microdata_enabled():
-                add_consumption_items(system, self.legislation_country, self.overrides(options),
-                                      excise_overrides=variant == "reference")
+                # Surcharges d'accise sur les deux rails, taxeineq compris (Q431 b).
+                add_consumption_items(system, self.legislation_country, self.overrides(options))
             self._reference_systems[key] = system
         return self._reference_systems[key]
 

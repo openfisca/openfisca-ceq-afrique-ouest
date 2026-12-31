@@ -58,5 +58,6 @@ def test_accises_generees(nomenclature_factice, avec_surcharges):
     assert "droits_accises" in system.variables
     assert "droits_accises_poste_02_2_1" in system.variables
     assert "droits_accises_poste_01_1_1" not in system.variables
-    # Surcharges du cœur sur le rail « reference » seulement.
+    # Le paramètre excise_overrides=False reste possible ; l'app passe les surcharges sur les deux rails (Q431 b).
     assert surcharges == (["senegal"] if avec_surcharges else [])
+
