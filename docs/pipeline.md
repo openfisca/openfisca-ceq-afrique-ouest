@@ -107,8 +107,9 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   l'EHCVM N, une ligne par pays, catégorie et année (colonne `Year`). La formule prend la ligne de l'année
   simulée (l'année de l'enquête dans un calcul ex post) ; à défaut, la dernière année antérieure, avec un
   avertissement. Lignes présentes : 2021 pour les trois pays ; 2018 pour le Sénégal (34,1 et 36,3 Md FCFA, soit 1 552
-  FCFA par consultation et 85 871 FCFA par hospitalisation) ; Côte d'Ivoire 2018 « à sourcer » (santé à 0, avec
-  un avertissement, tant que GHED 2018 et les recours 2018 ne sont pas calculés) ; pas de builder Mali 2018 (Q341).
+  FCFA par consultation et 85 871 FCFA par hospitalisation) et la Côte d'Ivoire (126,5 et 29,1 Md FCFA ; 33,80 M
+  consultations publiques et 1,018 M hospitalisations, soit 3 743 et 28 580 FCFA ; recours calculés par
+  `docs/notes/q429_recours_civ_2018.py`) ; pas de builder Mali 2018 (Q341).
   **Enquêtes sans recours** : ni l'ESPS 2011, ni l'EMOP 2011, ni l'ENV 2015 harmonisées n'ont de variable de
   recours : la santé y vaut 0, quelle que soit l'année du coût.
 - **Impôt synthétique** (impôt des petits contribuables ; issue #59, décisions Q218 a et Q254 b ;

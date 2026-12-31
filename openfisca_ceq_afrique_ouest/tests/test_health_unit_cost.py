@@ -118,7 +118,8 @@ def test_couts_senegal_2018():
     couts = build_health_unit_cost_by_year_by_country()
     assert couts["senegal"][2018] == {"health_out_patient": pytest.approx(1552),
                                       "health_in_patient": pytest.approx(85871)}
-    assert couts["cote_d_ivoire"][2018] == {"health_out_patient": None, "health_in_patient": None}
+    assert couts["cote_d_ivoire"][2018] == {"health_out_patient": pytest.approx(3743),
+                                            "health_in_patient": pytest.approx(28580)}
 
 
 def test_formule_cout_par_annee():
