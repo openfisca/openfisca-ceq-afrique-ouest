@@ -153,3 +153,22 @@ def test_garde_civ_2021_par_le_generique():
     assert {c: int(n) for c, n in inc.isna().sum().items() if n} == ref["inc_nan"]
     assert _empreinte(inc) == ref["inc_hash"]
     assert set(journal) == {"independants_2021", "transferts_prives_2021"}
+
+
+def test_parts_du_menage_lecture_des_modalites():
+    """Issue #91 : ``s17q20`` lu par le nombre en tête (libellés 2018 et 2021), ``s10q22`` au centre de tranche
+    (« &amp; » de la collection accepté) ; part manquante : 100 %."""
+    s17q20 = pd.Series(["100%", "75% (3/4)", "66% (2/3)", "33% (1/3)", "0%", "25%", None], dtype="category")
+    assert r.part_en_pourcentage(s17q20).tolist() == [1.0, 0.75, 0.66, 0.33, 0.0, 0.25, 1.0]
+    s10q22 = pd.Series(["Moins de 25%", "Entre 25 &amp; 50%", "Entre 50 & 75%", "Plus de 75%", None],
+                       dtype="category")
+    assert r.part_par_tranche(s10q22).tolist() == [0.125, 0.375, 0.625, 0.875, 1.0]
+    with pytest.raises(ValueError):
+        r.part_par_tranche(pd.Series(["Environ 40%"]))
+
+
+def test_parts_du_menage_par_pays():
+    """Issue #91 : appliquées au Sénégal (2021, hérité par 2018) ; CIV et MLI inchangés (garde CIV #104)."""
+    assert r.SEN_2021.parts_du_menage
+    assert not r.CIV_2021.parts_du_menage
+    assert not r.MLI_2021.parts_du_menage

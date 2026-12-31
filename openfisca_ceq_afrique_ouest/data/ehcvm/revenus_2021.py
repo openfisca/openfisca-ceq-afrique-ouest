@@ -170,6 +170,14 @@ class ConfigPays:
     ``rev_i_autres_transferts`` (transferts privés reçus) et non dans ``rev_i_pensions`` (pensions de sécurité
     sociale : retraite, veuvage/orphelinat, invalidité). SEN 2021 : oui (Q329 a, décision de l'auteur du 29/12/2026,
     instruction des désaccords E5) ; CIV et MLI : non (inchangés)."""
+    parts_du_menage: bool = False
+    """Applique la part du revenu qui revient au ménage, demandée par le questionnaire (issue #91) : élevage, ventes
+    sur pied ``s17q13 − s17q14`` × ``s17q12`` / 100 et ventes de viande ``s17q21`` × ``s17q20`` (modalités « 75% »,
+    « 75% (3/4) »… lues par le nombre en tête) ; indépendants, bénéfice annuel × ``s10q22`` (4 tranches, centre de
+    tranche : 12,5, 37,5, 62,5 et 87,5 %), avant le bornage par la consommation. Part manquante : 100 %. Charges
+    d'élevage inchangées (agrégées au ménage). Journalisé (``part_menage_<volet>`` de :data:`JOURNAL_CORRECTIONS`).
+    ``False`` : règle CIV (garde inchangée). SEN 2021 et 2018 : oui (#91, mesure tbs-explorer du 31/12/2026) ;
+    CIV et MLI : non tant que la question à roadmap n'est pas tranchée."""
     modep_don: str = "Don"
     deflateur: str | None = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
@@ -285,6 +293,8 @@ SEN_2021 = dataclasses.replace(
     # achats d'animaux s17q09 sortis des charges (investissement en cheptel). Propre au SEN : CIV/MLI inchangés.
     elevage_lait_transforme=True,
     elevage_achats_animaux_en_charge=False,
+    # 31/12 (issue #91) : parts du revenu qui reviennent au ménage (s17q12, s17q20, s10q22) ; hérité par SEN 2018.
+    parts_du_menage=True,
     # 24/12 (décision A, analyse MLI) : propriétaires absents du registre rattachés au chef (journalisé). Effet SEN :
     # 0 ligne s10 (les 2 805 lignes s10b sans propriétaire sont vides : s10q15__0 NaN, marge nulle), 23 ventes
     # d'élevage (rev_i_agricoles −32,01 → −29,80 Md pondérés).
@@ -679,6 +689,46 @@ def _rattacheur(config, demo, volet):
     return rattacher
 
 
+# --- Part du revenu qui revient au ménage (issue #91) ------------------------------------------------------------
+
+def part_en_pourcentage(serie):
+    """Part (0 à 1) lue d'une modalité « 75% », « 75% (3/4) », « 0% » (``s17q20``) ; manquante ou illisible : 1."""
+    nombre = serie.astype("object").astype("string").str.extract(r"^\s*(\d+(?:[.,]\d+)?)\s*%", expand=False)
+    return (pd.to_numeric(nombre.str.replace(",", "."), errors="coerce") / 100.0).fillna(1.0).astype("float64")
+
+
+def part_par_tranche(serie):
+    """Part (0 à 1) au centre de la tranche de ``s10q22`` : « Moins de 25% » 0,125, « Entre 25 & 50% » 0,375,
+    « Entre 50 & 75% » 0,625, « Plus de 75% » 0,875 (« &amp; » de la collection accepté) ; manquante : 1."""
+    texte = serie.astype("object").astype("string").str.replace("&amp;", "&", regex=False).str.strip()
+    nombres = texte.str.extractall(r"(\d+)")[0].astype("float64").groupby(level=0).agg(list)
+    part = pd.Series(np.nan, index=serie.index, dtype="float64")
+    for i, valeurs in nombres.items():
+        libelle = texte.loc[i].lower()
+        if libelle.startswith("moins") and len(valeurs) == 1:
+            part.loc[i] = valeurs[0] / 200.0
+        elif libelle.startswith("plus") and len(valeurs) == 1:
+            part.loc[i] = (valeurs[0] + 100.0) / 200.0
+        elif libelle.startswith("entre") and len(valeurs) == 2:
+            part.loc[i] = (valeurs[0] + valeurs[1]) / 200.0
+        else:
+            raise ValueError(f"modalité de part par tranche inconnue : {serie.loc[i]!r}")
+    return part.fillna(1.0)
+
+
+def _journaliser_part(config, volet, avant, apres, poids):
+    """Journalise sous ``part_menage_<volet>`` les lignes dont la part retire un montant, et le montant retiré."""
+    retire = np.asarray(avant, dtype="float64") - np.asarray(apres, dtype="float64")
+    touche = retire != 0
+    _journaliser_correction(config, f"part_menage_{volet}", int(touche.sum()), float(retire[touche].sum()),
+                            float((retire * np.asarray(poids, dtype="float64"))[touche].sum()))
+
+
+def _poids_lignes(config, dossier, lignes, cle):
+    return lignes[cle].merge(table(dossier, config.t("ehcvm_welfare"), cle + ["hhweight"]), on=cle,
+                             how="left")["hhweight"].astype("float64").fillna(0.0).to_numpy()
+
+
 # --- Indépendants (s10) -------------------------------------------------------------------------------------------
 
 def independants(config, dossier, demo, journal=None):
@@ -687,7 +737,8 @@ def independants(config, dossier, demo, journal=None):
     cle = ["grappe", "menage", "vague"]
     b = table(dossier, config.t(config.racine_s10),
               cle + ["s10q15__0", "s10q46", "s10q47", "s10q48", "s10q49", "s10q50", "s10q51", "s10q52", "s10q53",
-                     "s10q54", "s10q55", "s10q56", "s10q58", "s10q59", "s10q30", "s10q31"])
+                     "s10q54", "s10q55", "s10q56", "s10q58", "s10q59", "s10q30", "s10q31"]
+              + (["s10q22"] if config.parts_du_menage else []))
     wel = table(dossier, config.t("ehcvm_welfare"), cle + ["dtot"])
 
     def z(colonne):
@@ -707,6 +758,11 @@ def independants(config, dossier, demo, journal=None):
     nb_mois = b["s10q59"].astype("float64")
     nb_mois = nb_mois.where(nb_mois.notna(), np.where(actif, 12.0, 0.0))
     net_annuel = revenu_mensuel * nb_mois - z("s10q55") - z("s10q56")
+    if config.parts_du_menage:
+        part = part_par_tranche(b["s10q22"])
+        avant = net_annuel
+        net_annuel = net_annuel * part.to_numpy()
+        _journaliser_part(config, "independants", avant, net_annuel, _poids_lignes(config, dossier, b, cle))
 
     dtot = b[cle].merge(wel, on=cle, how="left")["dtot"].astype("float64").to_numpy()
     net_annuel = borner_par_conso(net_annuel.to_numpy(), dtot, f"independants_{config.enquete.millesime}",
@@ -833,6 +889,8 @@ def elevage(config, dossier, demo, borne=None):
             "s17q50", "s17q51", "s17q54", "s17q55", "s17q57", "s17q59", "s17q61"]
     if config.elevage_lait_transforme:
         cols = cols + ["s17q40", "s17q41__0"]
+    if config.parts_du_menage:
+        cols = cols + ["s17q12", "s17q20"]
     if config.elevage_lait_seuil_annuel is not None:
         cols = cols + ["s17q31a"]
     if config.elevage_aliments_seuil is not None:
@@ -856,10 +914,20 @@ def elevage(config, dossier, demo, borne=None):
     if config.elevage_aliments_seuil is not None:
         aliments = _aliments_total_periode(config, dossier, s17, z, aliments, ids)
 
+    sur_pied = z("s17q13") - z("s17q14")
+    viande = z("s17q21")
+    if config.parts_du_menage:
+        poids_l = _poids_lignes(config, dossier, s17, ids)
+        avant = sur_pied + viande
+        part_sur_pied = s17["s17q12"].astype("float64").fillna(100.0) / 100.0
+        sur_pied = sur_pied * part_sur_pied
+        viande = viande * part_en_pourcentage(s17["s17q20"])
+        _journaliser_part(config, "elevage", avant, sur_pied + viande, poids_l)
+
     ventes_items = []
     for vente, owner in [
-        (z("s17q13") - z("s17q14"), s17["s17q15__0"]),
-        (z("s17q21"), s17["s17q22__0"]),
+        (sur_pied, s17["s17q15__0"]),
+        (viande, s17["s17q22__0"]),
         (z("s17q26"), s17["s17q27__0"]),
         (lait, s17["s17q36__0"]),
         (z("s17q46") * z("s17q43"), s17["s17q47__0"]),
