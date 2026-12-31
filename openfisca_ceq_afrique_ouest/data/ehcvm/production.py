@@ -3,10 +3,10 @@
 Usage : ``python -m openfisca_ceq_afrique_ouest.data.ehcvm produire --pays sen --millesime 2021 --sortie <dossier>
 [--provisoire] [--sans-sante] [--sans-chiffre-affaires]``
 
-Santé (Q221, issue #62) : pour les EHCVM 2021, la production ajoute par défaut les colonnes facultatives de recours
-aux soins publics (:data:`.revenus_2021.COLONNES_SANTE`), lues par ``income_loader`` pour imputer la santé par coût
-unitaire ; ``--sans-sante`` les omet (39 colonnes TaxeIneq seules). Les EHCVM 2018 n'ont pas de builder de recours :
-la fiche le dit (``colonnes_sante`` vide).
+Santé (Q221, issue #62 ; Q429 a pour 2018) : pour les EHCVM 2018 et 2021, la production ajoute par défaut les
+colonnes facultatives de recours aux soins publics (:data:`.revenus_2021.COLONNES_SANTE`), lues par ``income_loader``
+pour imputer la santé par coût unitaire de l'année de l'enquête ; ``--sans-sante`` les omet (39 colonnes TaxeIneq
+seules).
 
 Chiffre d'affaires (issue #59, Q254 b) : pour les EHCVM 2018 et 2021, la production ajoute par défaut la colonne
 facultative ``cov_i_chiffre_affaires`` (:func:`.revenus_2021.chiffre_affaires_independants`, section 10, entreprises
