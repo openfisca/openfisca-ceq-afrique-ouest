@@ -45,6 +45,18 @@ Avancement du 31/12 (fin de matinée) :
   et 1,018 M hospitalisations ; 3 743 et 28 580 FCFA ; `docs/notes/q429_recours_civ_2018.py`).
 - Lot de contrôle : toujours refusé par les seuils de `ppg-long` (10,7 Gio disponibles, swap à 89 %).
 
+Midi du 31/12 : #85, #86, openfisca-ceq#128, openfisca-mali#101 et openfisca-senegal#169 fusionnés ; Q432 b et Q433 a
+appliquées ; openfisca-senegal 0.30.0 publiée sur PyPI (release). PR #89 (assignée à l'auteur, CI verte) :
+- planchers openfisca-ceq 3.3.0, openfisca-mali 3.4.0, openfisca-senegal 0.30.0 ;
+- régression des cas types corrigée : avec le cœur 3.3.0, la douane par poste de l'app (HT − HT hors douane)
+  contenait l'accise ; `test_senegal_grid` échouait ; master l'aurait vu à sa prochaine CI (`uv.lock` non versionné) ;
+- chemin enquête : `excise_rate_by_code_coicop` passé au cœur, donc #128 s'applique enfin à l'étude (avant, seule
+  l'app l'appliquait).
+Lot de contrôle refait sur la branche de #89 (`/tmp/ceq-out06-ctl/run.sh`, `controles.py`) : production 2021 (trois
+pays), SEN et CIV 2018 ; agrégats avec les anciennes versions (ceq 3.2.1, mali 3.3.0, senegal 0.29.30) et les
+nouvelles ; exports #57. Toujours en attente des seuils de `ppg-long`. Chiffres à verser dans #89, #61, #62, #85
+et #86.
+
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
 - Q0 à Q11 : accès 2011-2015, bornes par la consommation, élevage, indépendants, produits, transferts publics
