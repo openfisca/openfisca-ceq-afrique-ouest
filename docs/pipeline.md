@@ -101,9 +101,17 @@ Hypothèses retenues faute de règle codée ou de donnée ; chacune renvoie à s
   × 12 (`CONSULTATIONS_PAR_AN_PAR_EPISODE_30_JOURS` ; décision Q249 a, 28/12 : pratique courante pour un rappel de
   30 jours) ;
   hospitalisations des 12 derniers mois (`s03q20`) si le lieu de la dernière (`s03q23`) est public. La production
-  (`python -m openfisca_ceq_afrique_ouest.data.ehcvm produire`) écrit ces colonnes par défaut pour les EHCVM 2021
-  (`--sans-sante` pour les omettre ; la fiche les nomme dans `colonnes_sante`). Ni l'ESPS 2011,
-  ni l'EMOP 2011, ni l'ENV 2015 harmonisées n'ont de variable de recours : la santé y vaut 0.
+  (`python -m openfisca_ceq_afrique_ouest.data.ehcvm produire`) écrit ces colonnes par défaut pour les EHCVM 2018
+  et 2021 (`--sans-sante` pour les omettre ; la fiche les nomme dans `colonnes_sante`).
+  **Année du coût (décision Q429 a, 31/12/2026)** : coût de l'année de l'enquête, dépense GHED N / recours de
+  l'EHCVM N, une ligne par pays, catégorie et année (colonne `Year`). La formule prend la ligne de l'année
+  simulée (l'année de l'enquête dans un calcul ex post) ; à défaut, la dernière année antérieure, avec un
+  avertissement. Lignes présentes : 2021 pour les trois pays ; 2018 pour le Sénégal (34,1 et 36,3 Md FCFA, soit 1 552
+  FCFA par consultation et 85 871 FCFA par hospitalisation) et la Côte d'Ivoire (126,5 et 29,1 Md FCFA ; 33,80 M
+  consultations publiques et 1,018 M hospitalisations, soit 3 743 et 28 580 FCFA ; recours calculés par
+  `docs/notes/q429_recours_civ_2018.py`) ; pas de builder Mali 2018 (Q341).
+  **Enquêtes sans recours** : ni l'ESPS 2011, ni l'EMOP 2011, ni l'ENV 2015 harmonisées n'ont de variable de
+  recours : la santé y vaut 0, quelle que soit l'année du coût.
 - **Impôt synthétique** (impôt des petits contribuables ; issue #59, décisions Q218 a et Q254 b ;
   `impot_synthetique.py`) : pour les seuls non-salariés que l'enquête dit formels (`revenu_non_salarie`), classé
   en `other_taxes` (autres impôts directs, compris dans `direct_taxes`). Mali seulement (openfisca-mali >= 3.3.0) ;

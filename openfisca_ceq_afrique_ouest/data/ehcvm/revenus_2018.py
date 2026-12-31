@@ -33,6 +33,7 @@ from .revenus_2021 import (
     CIV_2021,
     COLONNE_ACTIVITE_COMMERCIALE,
     COLONNE_CHIFFRE_AFFAIRES,
+    COLONNES_SANTE,
     SEN_2021,
     TablePeche,
     _borne_agricole,
@@ -49,6 +50,7 @@ from .revenus_2021 import (
     independants,
     logement,
     numero_membre,
+    recours_soins_individus,
     s15_beneficiaires,
     transferts_prives_recus,
 )
@@ -112,6 +114,11 @@ CIV_2018 = replace(
     # du dépôt CIV : code 9 "Soins gratuits..." en 2018 vs "Soins pour les enfants" en 2021, code 10 2018 = code 11
     # 2021 pour la moustiquaire).
     fichier_baremes="baremes_transferts_publics_civ_2018.csv",
+    # Recours aux soins publics (Q429 a) : modalités de s03q07 et s03q23 lues dans la collection 2018 le 31/12/2026
+    # (libellés différents de 2021 : espaces, casse).
+    etablissements_sante_publics=(
+        "chu", "CHR (y compris hôpital de police, militaire)", "Hôpital général", "Centre de santé urbain",
+        "Centre de santé rural / dispensaire rural", "Autre public"),
 )
 
 
@@ -192,7 +199,10 @@ SEN_2018 = replace(
     peche_ventes=SEN_2018_PECHE_VENTES,
     peche_table_mois="s18_1_me",  # mois de saison (18.06), issue #71/#72 : ventes annualisées (voir peche_regles_2021)
     numeros_membre_negatifs_manquants=True,
-    etablissements_sante_publics=(),  # pas de builder de recours aux soins en 2018
+    # Recours aux soins publics (Q429 a) : modalités de s03q07 et s03q23 lues dans la collection 2018 le 31/12/2026.
+    etablissements_sante_publics=(
+        "Hôpital national", "Hôpital régional (y compris hôpital de police, militaire)", "Centre de santé",
+        "Poste de santé", "Case de santé", "Autre public (y compris maternité rurale)"),
 )
 
 
@@ -399,16 +409,17 @@ def transferts_publics_sen_2018(config, dossier, demo):
     return pnbsf + bourses_universitaires(config, dossier, demo), s15
 
 
-def construire(config, dossier=None, journal=None, chiffre_affaires=False):
+def construire(config, dossier=None, journal=None, chiffre_affaires=False, sante=False):
     """Tableau individuel ``TaxeIneq_inc_harm`` 2018 (39 colonnes :data:`~.socle.COLONNES_INC`), même structure
     que :func:`revenus_2021.construire` ; ``chiffre_affaires=True`` ajoute ``cov_i_chiffre_affaires``
     (:func:`revenus_2021.chiffre_affaires_independants`, même section 10, #59) et ``cov_i_activite_commerciale``
-    (:func:`revenus_2021.activite_commerciale_independants`, Q271 a).
+    (:func:`revenus_2021.activite_commerciale_independants`, Q271 a) ; ``sante=True`` ajoute les colonnes
+    :data:`~.revenus_2021.COLONNES_SANTE` (recours aux soins publics, mêmes questions s03 qu'en 2021, Q429 a).
 
     Pays de :data:`PAYS_REGLES_2021` (Sénégal) : :func:`revenus_2021.construire` avec le volet agricole 2018
     (:func:`agricoles_regles_2021`) ; le reste de cette fonction est le port CIV 2018, inchangé."""
     if config.enquete.pays in PAYS_REGLES_2021:
-        return _construire_2021(config, dossier, journal, chiffre_affaires=chiffre_affaires,
+        return _construire_2021(config, dossier, journal, chiffre_affaires=chiffre_affaires, sante=sante,
                                 volets={"agricoles": agricoles_regles_2021,
                                         "transferts_publics": transferts_publics_sen_2018})
     dossier = verifier(config.enquete) if dossier is None else dossier
@@ -454,11 +465,15 @@ def construire(config, dossier=None, journal=None, chiffre_affaires=False):
     out["rev_i_independants_Ntaxe"] = rev_i_independants_Ntaxe
     out["rev_i_agricoles"] = agricoles(config, dossier, demo, journal)[0]
     out["rev_i_transferts_publics"] = transferts_publics(config, dossier, demo)[0]
+    colonnes = list(COLONNES_INC)
+    if sante:
+        out[COLONNES_SANTE] = recours_soins_individus(config, dossier, demo).to_numpy()
+        colonnes += COLONNES_SANTE
     if chiffre_affaires:
         out[COLONNE_CHIFFRE_AFFAIRES] = chiffre_affaires_independants(config, dossier, demo)
         out[COLONNE_ACTIVITE_COMMERCIALE] = activite_commerciale_independants(config, dossier, demo)
-        return out[COLONNES_INC + [COLONNE_CHIFFRE_AFFAIRES, COLONNE_ACTIVITE_COMMERCIALE]]
-    return out[COLONNES_INC]
+        colonnes += [COLONNE_CHIFFRE_AFFAIRES, COLONNE_ACTIVITE_COMMERCIALE]
+    return out[colonnes]
 
 
 __all__ = ["CIV_2018", "SEN_2018", "agricoles", "agricoles_regles_2021", "bourses_universitaires", "construire",

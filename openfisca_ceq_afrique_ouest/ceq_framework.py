@@ -25,7 +25,8 @@ from openfisca_ceq_afrique_ouest.data.education_unit_cost import (
     build_unit_cost_by_category_by_country,
 )
 from openfisca_ceq_afrique_ouest.data.health_unit_cost import (
-    build_health_unit_cost_by_category_by_country,
+    build_health_unit_cost_by_year_by_country,
+    unit_cost_for_year,
 )
 from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     multi_country_custom_ceq_variables,
@@ -37,7 +38,7 @@ log = logging.getLogger(__name__)
 
 
 unit_cost_by_category_by_country = build_unit_cost_by_category_by_country()
-health_unit_cost_by_variable_by_country = build_health_unit_cost_by_category_by_country()
+health_unit_cost_by_year_by_country = build_health_unit_cost_by_year_by_country()
 
 MALI_PART_INFORMEL_NON_SALARIE = 1.0
 
@@ -273,8 +274,47 @@ def add_health_unit_cost(tax_benefit_system, unit_cost_by_variable):
     Même méthode que l'éducation : chaque recours d'un membre du ménage à un établissement public vaut le coût
     unitaire de la catégorie. Une catégorie sans coût sourcé (``None``) garde sa valeur par défaut (0) : rien
     n'est inventé, un avertissement le signale.
+
+    ``unit_cost_by_variable`` : ``{variable: coût}``, ou ``{année: {variable: coût}}`` (décision Q429 a, coût de
+    l'année de l'enquête). Dans le second cas, la formule prend le coût de l'année de la période simulée, qui est
+    l'année de l'enquête dans un calcul ex post (``year == survey_year``) ; à défaut, la dernière année antérieure
+    (:func:`.health_unit_cost.unit_cost_for_year`).
     """
+    if unit_cost_by_variable and all(isinstance(key, int) for key in unit_cost_by_variable):
+        by_year = unit_cost_by_variable
+    else:
+        by_year = None
     for variable_name, recours in RECOURS_BY_HEALTH_VARIABLE.items():
+        if by_year is not None:
+            costs_by_year = {year: costs.get(variable_name) for year, costs in by_year.items()}
+            if all(cost is None for cost in costs_by_year.values()):
+                log.warning(
+                    "Coût unitaire de %s à sourcer pour %s : transfert de santé laissé à 0",
+                    variable_name, tax_benefit_system.legislation_country,
+                )
+                continue
+
+            def year_formula_creator(costs_by_year, recours, variable_name=variable_name):
+                def formula(household, period):
+                    cost = unit_cost_for_year(
+                        {year: {variable_name: cost} for year, cost in costs_by_year.items()}, period.start.year,
+                    ).get(variable_name)
+                    if cost is None:
+                        log.warning("Coût unitaire de %s à sourcer en %s : 0", variable_name, period.start.year)
+                        return household.empty_array()
+                    return household.sum(household.members(recours, period)) * cost
+
+                return formula
+
+            core_variable = tax_benefit_system.variables[variable_name]
+            tax_benefit_system.update_variable(type(variable_name, (Variable,), {
+                "value_type": float,
+                "entity": core_variable.entity,
+                "definition_period": YEAR,
+                "label": core_variable.label,
+                "formula": year_formula_creator(costs_by_year, recours),
+            }))
+            continue
         cost = unit_cost_by_variable.get(variable_name)
         if cost is None:
             log.warning(
@@ -334,7 +374,7 @@ class ceq(Reform):
             self, unit_cost_by_category_by_country[self.legislation_country]
         )
         add_health_unit_cost(
-            self, health_unit_cost_by_variable_by_country.get(self.legislation_country, {})
+            self, health_unit_cost_by_year_by_country.get(self.legislation_country, {})
         )
         # Impôt synthétique (issue #59) : branché si le pays le porte (Mali, openfisca-mali >= 3.3.0).
         add_impot_synthetique(self, self.legislation_country)

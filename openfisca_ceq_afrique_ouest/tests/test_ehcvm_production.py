@@ -70,7 +70,7 @@ def test_colonnes_a_decider_et_revenus_vides():
         prod.produire("sen", 2021, "/nulle/part", provisoire=False)
 
 
-def test_sante_par_defaut_en_2021_et_sans_sante():
+def test_sante_par_defaut_et_sans_sante():
     class Builder:
         def __init__(self, avec_sante):
             self.appels = []
@@ -87,9 +87,10 @@ def test_sante_par_defaut_en_2021_et_sans_sante():
     assert prod.construire_revenus(b21, None, sante=False)[1] == [] and b21.appels[-1] == {"chiffre_affaires": True}
     assert prod.construire_revenus(b21, None, sante=False, chiffre_affaires=False)[1] == []
     assert b21.appels[-1] == {}
-    b18 = Builder(avec_sante=False)  # pas de builder de recours en 2018
-    assert prod.construire_revenus(b18, None)[1] == [] and b18.appels == [{"chiffre_affaires": True}]
-    assert not hasattr(r18, "COLONNES_SANTE")
+    b_sans = Builder(avec_sante=False)  # module sans builder de recours
+    assert prod.construire_revenus(b_sans, None)[1] == [] and b_sans.appels == [{"chiffre_affaires": True}]
+    # Recours 2018 codés (Q429 a) : même liste de colonnes qu'en 2021.
+    assert r18.COLONNES_SANTE == r21.COLONNES_SANTE
 
 
 def test_ligne_de_commande_sante(monkeypatch):
