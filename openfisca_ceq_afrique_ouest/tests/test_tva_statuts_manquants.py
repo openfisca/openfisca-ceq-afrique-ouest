@@ -73,7 +73,9 @@ def test_douane_hors_accise_chemin_enquete():
     ``depenses_ht − droits_accises_poste − depenses_ht_hd`` (identité lue par les cas types)."""
     import inspect
 
-    from openfisca_ceq.tools.indirect_taxation.variables_generator import generate_depenses_ht_postes_variables
+    from openfisca_ceq.tools.indirect_taxation.variables_generator import (
+        generate_depenses_ht_postes_variables,
+    )
     from openfisca_core.simulation_builder import SimulationBuilder
 
     from openfisca_ceq_afrique_ouest.ceq_framework import ceq
