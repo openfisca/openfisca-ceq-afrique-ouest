@@ -179,6 +179,13 @@ SEN_2018 = replace(
     racine_s10="s10_2_me",
     racine_s13="s13a_2_me",
     col_s13_beneficiaire="s13aq06", col_s13_montant="s13aq17a", col_s13_frequence="s13aq17b",
+    # #96 : composantes ajoutées au SEN 2021, non vérifiées sur le questionnaire 2018 (module s04 unique, s10_2_me) :
+    # règle antérieure gardée ici, extension à décider.
+    independants_salaires_verses=False,
+    independants_frais_administratifs=False,
+    salaires_nourriture=False,
+    emploi_secondaire=False,
+    cultures_main_oeuvre=False,
     s15_beneficie="s15q02",
     s15_col_individu="s15q03", s15_col_benef_prefix="s15q04", s15_col_receptions="s15q05",
     s15_col_duree_valeur="s15q06a", s15_col_duree_unite="s15q06b",

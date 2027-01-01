@@ -16,6 +16,7 @@ Tous les tests sont SAUTÉS si la collection ``ehcvm_senegal_2021`` est introuva
 import dataclasses
 import math
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -54,7 +55,9 @@ GARDE_SEN_2021 = {
     # Fusion des deux (#72 sur master après #74) : empreinte avec pêche annualisée ET pension déplacée (seul
     # changement : les totaux ci-dessus restent inchangés, l'empreinte recalculée après fusion) : 2742728014577244454.
     # Issue #91 (ConfigPays.parts_du_menage) : empreinte avant : 2742728014577244454.
-    "inc_hash": 6054209824340177527,
+    # Issue #96 (composantes du questionnaire non lues : s10q62d, s10q57, s04q49, section 4C, s16aq39c/41c/43c) :
+    # empreinte avant : 6054209824340177527.
+    "inc_hash": 8158831232596841263,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -99,13 +102,20 @@ GARDE_SEN_2021 = {
         # 100 %) : rev_i_agricoles +73,26 → +43,70 Md ; indépendants taxés 698,87 → 659,41 et non taxés
         # 1 618,06 → 1 576,35 Md (−110,74 Md au total, mesure tbs-explorer reproduite). Anciennes valeurs :
         # 73264977672.57437, 1618063883434.1003, 698870598384.3735.
-        "rev_i_agricoles": 43697684645.91709,
-        "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 519704148508.0894,  # 25/12/2026 : + dons (avant 61411835712.15364)
+        # Issue #96 (main-d'œuvre non familiale des parcelles s16aq39c/41c/43c en charges de cultures, 19,99 Md
+        # pondérés) : +43,70 → +24,78 Md. Ancienne valeur : 43697684645.91709.
+        "rev_i_agricoles": 24777752672.815502,
+        "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 574794117310.0435,  # 25/12/2026 : + dons (avant 61411835712.15364) ; #96 : + emploi secondaire 55,09 Md (avant 519704148508.0894)
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 990762703248.4629,
-        "rev_i_independants_Ntaxe": 1576350351245.579, "rev_i_independants_taxe": 659414172237.0911,
+        # Issue #96 (salaires versés s10q62d, 308,63 Md bruts pondérés, et frais administratifs s10q57, 6,01 Md,
+        # déduits avant part du ménage et bornage) : non taxés 1 576,35 → 1 415,72, taxés 659,41 → 564,50 Md.
+        # Anciennes valeurs : 1576350351245.579, 659414172237.0911.
+        "rev_i_independants_Ntaxe": 1415717168182.0813, "rev_i_independants_taxe": 564502356643.7816,
         "rev_i_locatifs": 147477418781.551, "rev_i_loyers_imputes": 870854495070.0435,
-        "rev_i_pensions": 188091138080.87457, "rev_i_salaires_formels": 881234531412.0923,
-        "rev_i_salaires_informels": 1208011018987.7698, "rev_i_transferts_publics": 0.0,
+        "rev_i_pensions": 188091138080.87457, "rev_i_salaires_formels": 889833200882.3633,
+        "rev_i_salaires_informels": 1254128224469.2183,
+        # Issue #96 (nourriture de l'emploi principal s04q49, 54,72 Md) : formels 881,23 → 889,83, informels
+        # 1 208,01 → 1 254,13 Md. Anciennes valeurs : 881234531412.0923, 1208011018987.7698. "rev_i_transferts_publics": 0.0,
     },
 }
 
@@ -251,7 +261,9 @@ def test_sen_2021_agricoles_anomalie_signalee():
     # Issue #71 (pêche annualisée) : −37,29 → +66,27 Md. Ancienne valeur : -37288074428.58186.
     # Issue #91 (parts du ménage : élevage brut −91,96 → −125,69 Md, charges inchangées) : +66,27 → +32,54 Md.
     # Ancienne valeur : 66269249025.1846.
-    assert math.isclose(total_cultures + total_elevage + total_peche, 32539873269.913696, rel_tol=1e-9)
+    # Issue #96 (main-d'œuvre non familiale des parcelles en charges de cultures) : +32,54 → +13,62 Md. Ancienne
+    # valeur : 32539873269.913696.
+    assert math.isclose(total_cultures + total_elevage + total_peche, 13619941296.812119, rel_tol=1e-9)
 
 
 def _elevage_brut(config):
@@ -353,3 +365,56 @@ def test_sen_2021_option_aliments_total_periode_sensible():
     # #91 (parts du ménage, charges inchangées) : ~+0,40 → ~−33,33 Md.
     assert math.isclose(avec, -33.334e9, abs_tol=5e6)
     assert math.isclose(avec - sans, entree["montant_pondere"], rel_tol=5e-3)
+
+
+OPTIONS_96 = ("independants_salaires_verses", "independants_frais_administratifs", "salaires_nourriture",
+              "emploi_secondaire", "cultures_main_oeuvre")
+
+
+def test_sen_2021_composantes_96():
+    """Issue #96 (matrice de couverture tbs-explorer) : composantes du questionnaire lues pour le SEN 2021 seul,
+    montants bruts pondérés égaux à la mesure tbs-explorer (308,6 ; 6,0 ; 55,1 ; 20,0 Md). Nourriture : 54,7 Md
+    sur les seuls salariés (``s04q43`` renseigné), contre 61,4 Md sur toutes les lignes. Emploi secondaire = la
+    variable ``salaire_sec`` d'``ehcvm_individu``."""
+    from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2018
+    assert all(getattr(r.SEN_2021, o) for o in OPTIONS_96)
+    for cfg in (r.CIV_2021, r.MLI_2021, revenus_2018.SEN_2018, revenus_2018.CIV_2018):
+        assert not any(getattr(cfg, o) for o in OPTIONS_96), cfg.enquete
+    cfg = r.SEN_2021
+    dossier = verifier(cfg.enquete)
+    r.JOURNAL_CORRECTIONS.pop(("sen", 2021), None)
+    demo = r.demographie(cfg, dossier)
+    secondaire = r.emploi_secondaire(cfg, dossier, demo)
+    r.independants(cfg, dossier, demo, {})
+    r.cultures(cfg, dossier, demo)
+    journal = r.JOURNAL_CORRECTIONS[("sen", 2021)]
+    attendu = {"salaires_verses_independants": (750, 308629776898.3029),
+               "frais_administratifs_independants": (251, 6005280598.87339),
+               "salaires_nourriture": (492, 54715874951.71934),
+               "emploi_secondaire": (255, 55089968801.95396),
+               "cultures_main_oeuvre": (1037, 19985365722.13627)}
+    for nom, (lignes, pondere) in attendu.items():
+        assert journal[nom]["lignes"] == lignes, nom
+        assert math.isclose(journal[nom]["montant_pondere"], pondere, rel_tol=1e-9), nom
+    ind = table(dossier, cfg.t("ehcvm_individu"), ["grappe", "menage", "vague", "numind", "salaire_sec"])
+    m = demo[["grappe", "menage", "vague", "numind"]].merge(ind, how="left", validate="1:1")
+    publie = m["salaire_sec"].fillna(0.0).to_numpy()
+    # Égal là où l'EHCVM publie un salaire secondaire (249 individus) ; 6 lignes de plus ici, que ``salaire_sec``
+    # laisse vides (travailleurs familiaux contribuants, qui déclarent pourtant un montant en 4.58).
+    assert int((publie > 0).sum()) == 249 and int((secondaire > 0).sum()) == 255
+    assert np.allclose(secondaire[publie > 0], publie[publie > 0])
+
+
+def test_sen_2021_residents_option_96():
+    """Issue #96 : ``hhsize`` = nombre de résidents ; les 1 253 non-résidents de 830 ménages font dépasser Σ
+    ``cov_i_conso`` de Σ ``dtot`` (10 082,7 contre 9 853,6 Md). L'option ``individus_residents`` (inactive, question
+    à l'auteur) rétablit l'égalité."""
+    assert not r.SEN_2021.individus_residents
+    cfg = dataclasses.replace(r.SEN_2021, individus_residents=True)
+    dossier = verifier(cfg.enquete)
+    demo = r.demographie(cfg, dossier)
+    assert len(demo) == GARDE_SEN_2021["inc_lignes"] - 1253
+    _, cov_i_conso = r.consommation(cfg, dossier, demo)
+    wel = table(dossier, cfg.t("ehcvm_welfare"), ["hhweight", "dtot"])
+    assert math.isclose(float((cov_i_conso * demo["pond_i"]).sum()),
+                        float((wel["dtot"].astype("float64") * wel["hhweight"]).sum()), rel_tol=1e-9)
