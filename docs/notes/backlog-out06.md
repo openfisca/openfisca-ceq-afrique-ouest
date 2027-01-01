@@ -112,6 +112,15 @@ Reste à décider :
   +36,5 Md au taux normal).
 - Autres constats du pilote : `s02q16` au Mali (LAB-24) ; salaires versés au Mali, 602 Md (Q484, extension de #96).
 
+Côte d'Ivoire 2021 (pilote, tbs-explorer#35) :
+- C17, issue #108 : un ménage (poids 4 661) porte 58 % de `rev_i_autres` (6 M FCFA en `s05q14`, cohérents avec sa
+  consommation). Question à roadmap : garder et signaler (reco a), étendre le bornage à `s05`, ou plafonner au p99.
+- `Produits_CIV.xlsx` : 256 produits sur 501 sans code COICOP (9,9 % de la dépense). Sans effet sur la simulation (TVA
+  lue dans la colonne `tva`) ; fausse les contrôles alimentaires C18 à C20. À compléter avec l'accord de l'auteur
+  (fichier du Dropbox).
+- Taille des ménages : `hhsize` inférieur au nombre de membres sur 322 ménages (commentaire sur #96) ; à traiter
+  avec Q483 (non-résidents).
+
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
 - Q0 à Q11 : accès 2011-2015, bornes par la consommation, élevage, indépendants, produits, transferts publics
