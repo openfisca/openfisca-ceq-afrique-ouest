@@ -5,8 +5,11 @@ import configparser
 import pandas as pd
 import pytest
 
-from openfisca_ceq_afrique_ouest.data import income_targets
-from openfisca_ceq_afrique_ouest.survey_scenario import build_ceq_survey_scenario
+try:  # la nomenclature d'openfisca-ceq lit la section [ceq] de raw_data.ini dès l'import (absente en CI)
+    from openfisca_ceq_afrique_ouest.data import income_targets
+    from openfisca_ceq_afrique_ouest.survey_scenario import build_ceq_survey_scenario
+except configparser.Error as erreur:
+    pytest.skip(f"configuration [ceq] absente : {erreur}", allow_module_level=True)
 
 
 @pytest.fixture
