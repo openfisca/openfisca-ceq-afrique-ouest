@@ -14,6 +14,9 @@ pays des données), ``--annee`` l'année de la législation et ``--annee-enquete
   ``moyennes_par_decile.csv``, ``incidence_par_decile.csv`` (impôts et transferts rapportés au revenu de
   marché plus pensions, par décile de ce revenu par habitant) ;
 - ``moyennes_par_decile.png``, ``incidence_par_decile.png`` si matplotlib est installé (extra ``exports``) ;
+- ``coefficients_passage.csv`` : par instrument, recette publiée de l'année, recette simulée et coefficient de
+  passage (publiée / simulée), avec source et date (issue #102, Q494 a : affiché, jamais appliqué ; vide et signalé
+  dans ``parametres.json`` sans recette publiée de l'année de l'enquête) ;
 - ``parametres.json`` : arguments, date, version du paquet, replis appliqués, postes ignorés.
 """
 
@@ -125,8 +128,12 @@ def graphes(tables, dossier):
     return chemins
 
 
-def exporter(survey_scenario, dossier, variables=None, stata=False, avec_graphes=True, parametres=None):
-    """Écrit bases, tableaux, graphes et ``parametres.json`` dans ``dossier`` (créé) ; renvoie les chemins."""
+def exporter(survey_scenario, dossier, variables=None, stata=False, avec_graphes=True, parametres=None,
+             recettes=None):
+    """Écrit bases, tableaux, graphes et ``parametres.json`` dans ``dossier`` (créé) ; renvoie les chemins.
+
+    ``recettes`` (liste de :func:`~openfisca_ceq_afrique_ouest.contrat_donnees.recettes_publiees`) : si elle est
+    donnée, même vide, ``coefficients_passage.csv`` est écrit aussi."""
     dossier = Path(dossier)
     dossier.mkdir(parents=True, exist_ok=True)
     chemins = exporter_bases(survey_scenario, dossier, variables=variables, stata=stata)
@@ -138,6 +145,17 @@ def exporter(survey_scenario, dossier, variables=None, stata=False, avec_graphes
     if avec_graphes:
         chemins.extend(graphes(tables, dossier))
     metadonnees = dict(parametres or {})
+    if recettes is not None:
+        from openfisca_ceq_afrique_ouest.results.coefficients_passage import (
+            coefficients_de_passage,
+        )
+
+        passage = coefficients_de_passage(survey_scenario, recettes)
+        chemin = dossier / "coefficients_passage.csv"
+        passage.to_csv(chemin, index=False)
+        chemins.append(chemin)
+        metadonnees["coefficients_passage"] = (
+            f"{len(passage)} instruments" if len(passage) else "aucune recette publiée pour l'année de l'enquête")
     metadonnees.update(
         date=datetime.datetime.now().isoformat(timespec="seconds"),
         version=_version(),
@@ -179,8 +197,9 @@ def analyser_arguments(argv=None):
     return arguments
 
 
-def main(argv=None, build_scenario=None):
-    """Point d'entrée ; ``build_scenario`` (tests) remplace ``build_ceq_survey_scenario``."""
+def main(argv=None, build_scenario=None, lire_recettes=None):
+    """Point d'entrée ; ``build_scenario`` et ``lire_recettes`` (tests) remplacent ``build_ceq_survey_scenario`` et
+    :func:`~openfisca_ceq_afrique_ouest.contrat_donnees.recettes_publiees`."""
     logging.basicConfig(level=logging.INFO)
     arguments = analyser_arguments(argv)
     if build_scenario is None:
@@ -195,6 +214,13 @@ def main(argv=None, build_scenario=None):
         survey_year=arguments.annee_enquete,
         revenus_depuis_depense=arguments.revenus_depuis_depense,
     )
+    if lire_recettes is None:
+        from openfisca_ceq_afrique_ouest.contrat_donnees import (
+            recettes_publiees as lire_recettes,
+        )
+    from openfisca_ceq_afrique_ouest.data import survey_year_of
+
+    recettes = lire_recettes(arguments.pays, survey_year_of(arguments.pays, arguments.annee_enquete))
     dossier = Path(arguments.sortie) / nom_dossier(arguments.legislation, arguments.pays, arguments.annee)
     parametres = dict(vars(arguments).items())
     chemins = exporter(
@@ -204,6 +230,7 @@ def main(argv=None, build_scenario=None):
         stata=arguments.stata,
         avec_graphes=not arguments.sans_graphes,
         parametres=parametres,
+        recettes=recettes,
     )
     for chemin in chemins:
         print(chemin)
