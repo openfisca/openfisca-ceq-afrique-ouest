@@ -62,6 +62,12 @@ class ConfigProduits:
     """Dons reçus (``modep`` = :data:`MODEP_DON`) exclus du fichier produits (``prod_id`` vide dans la
     correspondance) : le retrait est journalisé sous le motif ``don_exclu`` et non plus ``sans_equivalent``
     (25/12/2026). SEN et MLI ; la CIV verse les dons aux postes « don » de l'ENV 2015."""
+    fichier_rattachement: str | None = None
+    """Fichier ``(source, codpr, modep) -> prod_id`` de ``parametres/`` qui complète la correspondance : il donne un
+    poste aux lignes qu'elle laisse sans ``prod_id`` (#105, Mali 2021 : aliments hors des 20 postes et restauration,
+    ``rattachement_ehcvm2021_mli.csv``, écrit par ``docs/notes/i105_rattachement.py``). ``None`` : inactif (défaut,
+    choix de méthode soumis à l'auteur). Une ligne du fichier qui n'est pas vide dans la correspondance arrête le
+    calcul."""
 
     def t(self, racine):
         return self.enquete.nom_table(racine)
@@ -110,7 +116,11 @@ MLI_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("mli", 2021),
 et biens non alimentaires, 51-82 équipement, 83 loyer imputé, 101-120 les 20 SEULS produits alimentaires de
 l'oracle, 200 autoconsommation). Choix propres au Mali, tirés du do-file de l'oracle : autoconsommation -> 200,
 loyer imputé -> 83, dons reçus EXCLUS (l'oracle les met à part), aliments hors des 20 postes sans équivalent.
-``s12_possede`` vérifié sur la collection (``s12q02`` : 'Oui'/'Non')."""
+``s12_possede`` vérifié sur la collection (``s12q02`` : 'Oui'/'Non').
+
+#105 : ces aliments (708,9 Md pondérés) et la restauration (379,8 Md) manquent à l'assiette de la TVA. L'option
+``fichier_rattachement="rattachement_ehcvm2021_mli.csv"`` les verse aux postes de l'oracle de même classe COICOP
+(restauration : poste 36) ; inactive tant que l'auteur n'a pas tranché (mesure : ``docs/notes/i105_mesure.py``)."""
 
 
 def correspondance(config):
@@ -120,6 +130,20 @@ def correspondance(config):
     c = pd.read_csv(DOSSIER_PARAMETRES / config.fichier_correspondance,
                     dtype={"codpr": "string", "modep": "string"}, keep_default_na=False, na_values={"prod_id": [""]})
     c["modep"] = c["modep"].replace("", pd.NA)
+    if config.fichier_rattachement is None:
+        return c
+    r = pd.read_csv(DOSSIER_PARAMETRES / config.fichier_rattachement,
+                    dtype={"codpr": "string", "modep": "string"}, keep_default_na=False)
+    r["modep"] = r["modep"].replace("", pd.NA)
+    cle = ["source", "codpr", "modep"]
+    m = c.reset_index().merge(r[[*cle, "prod_id"]], on=cle, how="inner", suffixes=("", "_rattache"),
+                              validate="1:1")
+    if len(m) != len(r):
+        raise ValueError(f"{config.fichier_rattachement} : {len(r) - len(m)} lignes absentes de la correspondance")
+    if m["prod_id"].notna().any():
+        raise ValueError(f"{config.fichier_rattachement} : lignes déjà pourvues d'un prod_id dans la correspondance : "
+                         f"{m.loc[m['prod_id'].notna(), 'codpr'].tolist()}")
+    c.loc[m["index"], "prod_id"] = m["prod_id_rattache"].astype(float).to_numpy()
     return c
 
 
