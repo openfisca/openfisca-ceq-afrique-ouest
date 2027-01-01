@@ -66,6 +66,27 @@ Jeux : la production SEN 2021 de la machine et du lab protégé (f18aedf) préc�
 Régénérée (`~/.local/share/public-policy-labs/ehcvm/senegal-2021/20261231-2155_df77823`, `rev_i_agricoles`
 −29,80 → +73,26 Md), `raw_data.ini` repointé, lab redéployé par deploy à 22:05.
 
+1er janvier 2027 : PR en attente de l'auteur, empilées et à fusionner dans cet ordre.
+- #92 : parts du ménage au SEN (Q474 a à Q476 a, conformes).
+- #95 : parts du ménage étendues à la CIV et au Mali (Q477 a). Effets : CIV21 −98,87, MLI21 −52,52, CIV18 −21,21 Md.
+- #97 : ferme #96, composantes du questionnaire non lues au SEN 2021. Ce sont des oublis des builders, pas des choix TaxIneQ. Effet total : −164,7 Md.
+  - salaires versés s10q62d : −249,8 ;
+  - frais administratifs s10q57 : −5,8 ;
+  - nourriture s04q49 : +54,7 ;
+  - emploi secondaire : +55,1 ;
+  - main-d'œuvre des parcelles : −18,9.
+
+Après la fusion :
+- régénérer le SEN 2021 ;
+- faire refaire le relock du lab protégé par deploy (Q478 a).
+
+Questions envoyées à roadmap, en attente :
+- part du ménage sur les pertes des indépendants ;
+- Q-96a : déduction des salaires versés ;
+- Q-96b : destination de l'emploi secondaire ;
+- Q-96c : non-résidents, option `individus_residents` prête mais inactive, consommation −229,1 Md ;
+- Q-96d : extension au Mali, à la CIV et à 2018.
+
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
 - Q0 à Q11 : accès 2011-2015, bornes par la consommation, élevage, indépendants, produits, transferts publics
