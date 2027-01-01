@@ -134,10 +134,28 @@ class CEQSurveyScenario(AbstractSurveyScenario):
             simulation = next(iter(self.simulations.keys()))
         return super().compute_pivot_table(*args, simulation=simulation, **kwargs)
 
-    def inflate_to_match_gross_valued_added_and_consumption(self):
+    def inflate_to_match_gross_valued_added_and_consumption(self, cibles=None):
+        """Mise à l'échelle vers les comptes nationaux : 12 revenus vers la valeur ajoutée, postes de consommation
+        vers la consommation finale des ménages. VARIANTE, jamais le cas central des études d'incidence (Q494 a, en
+        application de Q461 a) : ``build_ceq_survey_scenario(inflate=False)`` par défaut.
+
+        Les cibles sont celles de l'année des DONNÉES (``self.survey_year``), et non plus celles de
+        :data:`~openfisca_ceq_afrique_ouest.data.year_by_country` (2011 pour le Sénégal, appliquées par erreur à
+        l'EHCVM 2021 : tbs-explorer#31). Sans cible de cette année dans le classeur,
+        :class:`~openfisca_ceq_afrique_ouest.data.income_targets.CibleAbsente` est levée, sauf si ``cibles``
+        (``{"gross_value_added": …, "consumption": …}``, FCFA, sourcées par l'appelant) est fourni.
+
+        Les coefficients appliqués (cible / agrégat avant calage) sont rendus dans ``self.coefficients_calage``."""
         country = self.data_country
-        gross_value_added_target = read_target(country, "gross_value_added")
-        consumption_target = read_target(country, "consumption")
+        annee = getattr(self, "survey_year", None)
+        cibles = dict(cibles or {})
+        gross_value_added_target = cibles.get("gross_value_added")
+        if gross_value_added_target is None:
+            gross_value_added_target = read_target(country, "gross_value_added", annee)
+        consumption_target = cibles.get("consumption")
+        if consumption_target is None:
+            consumption_target = read_target(country, "consumption", annee)
+        self.coefficients_calage = {}
         self.income_variables = income_variables = [
             "autoconsumption",
             "other_income",
@@ -154,6 +172,7 @@ class CEQSurveyScenario(AbstractSurveyScenario):
         ]
 
         target_variable_by_input_variable = {"salaire_brut": "salaire_super_brut"}
+        self.coefficients_calage["revenus"] = gross_value_added_target / self._somme_agregats(income_variables)
         self.inflate_variables_sum_to_target(
             target_variables=income_variables,
             target=gross_value_added_target,
@@ -165,11 +184,22 @@ class CEQSurveyScenario(AbstractSurveyScenario):
             for _variable in self.tax_benefit_systems["baseline"].variables
             if _variable.startswith("poste_")
         ]
+        self.coefficients_calage["consommation"] = consumption_target / self._somme_agregats(consumption_variables)
         self.inflate_variables_sum_to_target(
             target_variables=consumption_variables,
             target=consumption_target,
             period=self.year,
         )
+        self.cibles_calage = {"annee_donnees": annee, "source": "appelant" if cibles else "classeur",
+                              "gross_value_added": gross_value_added_target, "consumption": consumption_target}
+        log.info("Calage (variante) %s %s : coefficients %s", country, annee, self.coefficients_calage)
+
+    def _somme_agregats(self, variables):
+        total = 0.0
+        for variable in variables:
+            agregat = self.compute_aggregate(variable, period=self.year, missing_variable_default_value=0)
+            total += 0.0 if np.isnan(agregat) else agregat
+        return total
 
     def inflate_variables_sum_to_target(
         self, target_variables, target, period, target_variable_by_input_variable=None
@@ -516,8 +546,13 @@ def build_ceq_survey_scenario(
     adjust_indirect_taxation=False,
     survey_year=None,
     revenus_depuis_depense=False,
+    cibles_calage=None,
 ):
     """Scénario CEQ ; ``survey_year`` : enquête de ``data_country`` (défaut : ``year_by_country``).
+
+    ``inflate`` : calage sur les comptes nationaux de l'année des données, en VARIANTE seulement (Q494 a : aucun
+    calage au cas central des études d'incidence). ``cibles_calage`` : cibles sourcées à la place du classeur (voir
+    :meth:`CEQSurveyScenario.inflate_to_match_gross_valued_added_and_consumption`).
 
     ``revenus_depuis_depense`` : revenu disponible = consommation, revenus de marché reconstruits en ajoutant les
     impôts directs et les cotisations et en retranchant les transferts (voir :mod:`.revenus_depuis_depense`).
@@ -580,6 +615,9 @@ def build_ceq_survey_scenario(
 
     scenario.legislation_country = legislation_country
     scenario.data_country = data_country
+    from openfisca_ceq_afrique_ouest.data import survey_year_of
+
+    scenario.survey_year = survey_year_of(data_country, survey_year)
     scenario.replis_appliques = tuple(replis_appliques)
     scenario.revenus_depuis_depense = revenus_remplaces
     scenario.agregat_disponible = agregat
@@ -597,6 +635,6 @@ def build_ceq_survey_scenario(
     if not inflate:
         return scenario
 
-    scenario.inflate_to_match_gross_valued_added_and_consumption()
+    scenario.inflate_to_match_gross_valued_added_and_consumption(cibles=cibles_calage)
 
     return scenario

@@ -38,8 +38,13 @@ Elle enchaîne les étapes suivantes :
    cibles, via les chargeurs de `data/`.
 
 5. **Construction du scénario** `CEQSurveyScenario` (sous-classe
-   d'`AbstractSurveyScenario`) et, optionnellement, inflation vers les cibles de
-   valeur ajoutée brute et de consommation (`inflate=True`).
+   d'`AbstractSurveyScenario`). En variante seulement, on peut ajouter un calage
+   vers les cibles de valeur ajoutée brute et de consommation (`inflate=True`).
+   Le cas central des études d'incidence n'est pas calé (Q494 a). Les cibles sont
+   celles de l'année des données. S'il n'en existe pas dans le classeur,
+   `CibleAbsente` est levée, sauf si des cibles sourcées sont fournies par
+   `cibles_calage`. Les coefficients appliqués sont dans
+   `scenario.coefficients_calage` (tbs-explorer#31).
 
 ## API côté cœur : `ceq` / `add_ceq_framework`
 
