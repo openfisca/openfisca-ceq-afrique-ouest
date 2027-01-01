@@ -87,6 +87,15 @@ Questions envoyées à roadmap, en attente :
 - Q-96c : non-résidents, option `individus_residents` prête mais inactive, consommation −229,1 Md ;
 - Q-96d : extension au Mali, à la CIV et à 2018.
 
+1er janvier 2027, après-midi : PR #100 (ferme #99, tbs-explorer#31, Q494 a), assignée à l'auteur, CI verte.
+- Le calage lit désormais les cibles de l'année des données. Sans cible de cette année : `CibleAbsente`.
+- L'ancien calage sur le SEN 2021 appliquait les cibles 2011 : consommation × 0,746, revenus × 0,968.
+- Aucune sortie publiée ni aucun lab ne l'utilisait.
+
+Reste à décider :
+- les cibles 2021 du classeur des coauteurs (accord requis) ;
+- l'affichage des coefficients de passage par instrument (Q494 a).
+
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
 - Q0 à Q11 : accès 2011-2015, bornes par la consommation, élevage, indépendants, produits, transferts publics
