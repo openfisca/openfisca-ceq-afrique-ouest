@@ -94,7 +94,9 @@ Questions envoyées à roadmap, en attente :
 
 Reste à décider :
 - les cibles 2021 du classeur des coauteurs (accord requis) ;
-- l'affichage des coefficients de passage par instrument (Q494 a).
+- ~~l'affichage des coefficients de passage par instrument (Q494 a)~~ : fait le 1er janvier 2027.
+  - #103 (ferme #102) : exports et contrat de cibles, avec les recettes SEN 2021 dans `data/recettes_publiees.yaml`. Assignée à l'auteur, empilée sur #100.
+  - openfisca-policy-app 0.25.0 (PR #50, fusionnée) : tableau de la page « Données ». deploy est prévenu pour le relock.
 
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
