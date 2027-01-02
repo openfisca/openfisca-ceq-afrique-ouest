@@ -119,7 +119,8 @@ Côte d'Ivoire 2021 (pilote, tbs-explorer#35) :
   lue dans la colonne `tva`) ; fausse les contrôles alimentaires C18 à C20. À compléter avec l'accord de l'auteur
   (fichier du Dropbox).
 - Taille des ménages : `hhsize` inférieur au nombre de membres sur 322 ménages (commentaire sur #96) ; à traiter
-  avec Q483 (non-résidents).
+  avec Q483 (non-résidents). Fait : Q503 a (02/01/2027), non-résidents retirés en CIV 2021 (567 lignes) et 2018
+  (732), #113.
 
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 

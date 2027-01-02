@@ -300,8 +300,10 @@ CIV_2021 = ConfigPays(
     # 02/01/2027 (#96, Q484 a) : composantes présentes dans le questionnaire CIV 2021 (même libellé qu'au SEN 2021).
     # Absentes du questionnaire CIV 2021 : les salaires versés s10q62d (les s10q62_b_* y décrivent l'effet de la
     # COVID-19 sur la main-d'œuvre : « Inchangé », « Dimuné », « Augmenté », pas des montants) et la main-d'œuvre
-    # payée des parcelles (s16aq39c/41c/43c). Non-résidents (Q483 a) : non retirés en CIV, où ils ont des revenus
-    # propres (question à l'auteur).
+    # payée des parcelles (s16aq39c/41c/43c).
+    # 02/01/2027 (Q503 a, décision de l'auteur) : non-résidents retirés comme au Sénégal (Q483 a), malgré leurs revenus
+    # propres ; c'est le champ de TaxIneQ (ENV 2015 : résidents présents ou absents seulement). Hérité par CIV_2018.
+    individus_residents=True,
     independants_frais_administratifs=True,
     salaires_nourriture=True,
     emploi_secondaire=True,
