@@ -42,7 +42,8 @@ GARDE_MLI_2021 = {
     # Empreinte avant A-D : 162997300043258162.
     # 25/12/2026 (décision de l'utilisateur ; do-file 2011 2b-gen-inc-data.do l. 617-709) : dons en nature dans
     # rev_i_autres ; empreinte avant : 4250047314673476929.
-    "inc_hash": 5794298906394822561,  # #91 (Q477 a), avant : 4544149753613000026 ;  # avant dons, seuil lait 2000 : 4250047314673476929 (au seuil 50 : 1210719885537128322)
+    # #96 (Q484 a, 02/01/2027) : composantes de #96 lues ; empreinte avant 5794298906394822561.
+    "inc_hash": 6199309367948081162,  # #91 (Q477 a), avant : 4544149753613000026 ;  # avant dons, seuil lait 2000 : 4250047314673476929 (au seuil 50 : 1210719885537128322)
     "inc_nan": {
         "cov_i_cadre": 28867, "cov_i_categorie_CGU": 43472, "cov_i_chomage": 6306,
         "cov_i_classe_frequente": 34266, "cov_i_inactif": 6306, "cov_i_no_mere": 18749,
@@ -51,6 +52,9 @@ GARDE_MLI_2021 = {
         "cov_i_type_ecole": 35197,
         "rev_i_transferts_publics": 43472,  # AUCUN barème sourcé pour le Mali : colonne entière NaN.
     },
+    # #96 (Q484 a, 02/01/2027), valeurs avant : rev_i_salaires_formels 378385512750.4723 ; rev_i_salaires_informels
+    # 366175369324.6242 ; rev_i_independants_taxe -31286910344.86856 ; rev_i_independants_Ntaxe 427855477091.7425 ;
+    # rev_i_agricoles 77531767388.23744 ; rev_i_autres 551369533181.8827.
     "inc_totaux": {
         "pond_i": 18938994469.52912, "cov_m_taille": 211297272.9036436, "cov_m_region": 86895689.40051997,
         "cov_m_urbain_rural": 37984892.27678931, "cov_m_proprietaire": 18655547.446515314,
@@ -63,19 +67,19 @@ GARDE_MLI_2021 = {
         "cov_i_cadre": 52291579.55220748, "cov_i_categorie_CGU": 0.0,
         "cov_i_secteur_formel_informel": 295540.9634523991, "cov_i_secteur_publique_prive": 202137.022347722,
         "cov_i_secteur_calage": 0.0, "cov_i_secteur_activite": 0.0,
-        "rev_i_salaires_formels": 378385512750.4723, "rev_i_salaires_informels": 366175369324.6242,
+        "rev_i_salaires_formels": 379683742635.9407, "rev_i_salaires_informels": 398740491405.21344,
         # Avant le 24/12/2026 : −7,45 Md (taxé) / 420,56 Md (non taxé), dont 130 lignes à propriétaire hors registre
         # écartées en silence. 24/12/2026 : A (rattachement au chef) −7,45 → −75,93 / 403,39 ; B (doublon s10q49,
         # 114 lignes) → −30,97 / 451,62. Le taxé reste négatif : 63 déficits planchés à −2 × dtot (achats > CA
         # déclarés, V, non corrigé).
         # Issue #91 (Q477 a) : avant -30971799614.59813 et 451615328022.59216 (indépendants), 105973488096.59071
         # (agricoles).
-        "rev_i_independants_taxe": -31286910344.86856, "rev_i_independants_Ntaxe": 427855477091.7425,
+        "rev_i_independants_taxe": -116362932831.42523, "rev_i_independants_Ntaxe": 349649691297.38245,
         # 24/12/2026 (A, C, D) : cultures 40,25 → 49,77 Md (A) + élevage borné 89,77 → 56,20 Md (seuil lait 2000) + pêche 0 (omise).
         # Avant bornage : 104,62 Md (voir test_mli_2021_agricoles_ordres_de_grandeur). Ancienne valeur :
         # 130023144013.24768.
-        "rev_i_agricoles": 77531767388.23744,  # seuil lait 2000 (avant : 92707054415.34274 au seuil 50)
-        "rev_i_autres": 551369533181.8827,  # 25/12/2026 : + dons (avant 33105546604.406265) "rev_i_pensions": 126310325938.46051,
+        "rev_i_agricoles": 41975875472.89563,  # seuil lait 2000 (avant : 92707054415.34274 au seuil 50)
+        "rev_i_autres": 609256216746.1328,  # 25/12/2026 : + dons (avant 33105546604.406265) "rev_i_pensions": 126310325938.46051,
         "rev_i_locatifs": 38675068035.66446, "rev_i_autres_revenus_capital": 18962920056.952877,
         "rev_i_transferts_publics": 0.0, "rev_i_autres_transferts": 320110448352.5237,
         "rev_i_autoconsommation": 703196498283.9451, "rev_i_loyers_imputes": 527229041292.69507,
@@ -156,7 +160,8 @@ def test_mli_2021_agricoles_ordres_de_grandeur():
     poids = demo["pond_i"].astype("float64")
     m_cultures, _, _ = r.cultures(r.MLI_2021, dossier, demo)
     m_elevage, _, _ = r.elevage(r.MLI_2021, dossier, demo)
-    assert math.isclose(float((m_cultures * poids).sum()), 49769257040.88414, rel_tol=1e-9)
+    # #96 (Q484 a) : main-d'œuvre non familiale des parcelles en charges (35,65 Md) ; avant : 49769257040.88414.
+    assert math.isclose(float((m_cultures * poids).sum()), 14213365125.542332, rel_tol=1e-9)
     # Issue #91 (parts du ménage, Q477 a) : 68,11 -> 36,55 Md sans bornage.
     assert math.isclose(float((m_elevage * poids).sum()), 36547599174.8365, rel_tol=1e-9)
     journal = {}
@@ -211,12 +216,14 @@ def test_mli_2021_option_proprietaire_hors_registre_sensible():
     journal = r.JOURNAL_CORRECTIONS[("mli", 2021)]
     assert (journal["hors_registre_independants"]["lignes"], journal["hors_registre_independants"]["sans_chef"]) \
         == (130, 0)
-    assert math.isclose(taxe, -31286910344.86856, rel_tol=1e-9)  # #91 (avant : -30971799614.59813)
+    # #96 (Q484 a) : salaires versés déduits ; avant : -31286910344.86856 (#91 ; avant #91 : -30971799614.59813).
+    assert math.isclose(taxe, -116362932831.42523, rel_tol=1e-9)
     sans, _ = _independants(dataclasses.replace(r.MLI_2021, proprietaire_hors_registre=None))
     assert sans - taxe > 40e9
     cultures = _volet(r.MLI_2021, "cultures")
     assert r.JOURNAL_CORRECTIONS[("mli", 2021)]["hors_registre_cultures"]["lignes"] == 60
-    assert 9e9 < cultures - _volet(dataclasses.replace(r.MLI_2021, proprietaire_hors_registre=None), "cultures") < 10e9
+    # #96 (Q484 a) : 8,90 Md (9 à 10 Md avant la main-d'œuvre des parcelles).
+    assert 8.5e9 < cultures - _volet(dataclasses.replace(r.MLI_2021, proprietaire_hors_registre=None), "cultures") < 9.5e9
 
 
 def test_mli_2021_option_doublon_s10q49_sensible():
@@ -226,7 +233,8 @@ def test_mli_2021_option_doublon_s10q49_sensible():
     avec, _ = _independants(r.MLI_2021)
     assert r.JOURNAL_CORRECTIONS[("mli", 2021)]["doublon_s10q49"]["lignes"] == 114
     sans, _ = _independants(dataclasses.replace(r.MLI_2021, s10_doublon_matieres_neutralise=False))
-    assert math.isclose(sans, -76142758381.35712, rel_tol=1e-3)  # #91 (avant : -75926264018.0)
+    # #96 (Q484 a) : avant -76142758381.35712 (#91 ; avant #91 : -75926264018.0).
+    assert math.isclose(sans, -160445327131.51447, rel_tol=1e-3)
     assert 44e9 < avec - sans < 46e9
 
 

@@ -17,35 +17,40 @@ import pytest
 from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2018 as m
 from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
 
-INC_LIGNES = 61116
+INC_LIGNES = 60384  # Q503 a (02/01/2027) : 732 non-résidents retirés (61 116 avant)
 # 01/01/2027, issue #91 (parts du ménage, Q477 a) : était 9166794416083875148 (23/12, correction activ7j 2018 ;
 # avant : 4266690994931738294).
-INC_HASH = 2820463399594748739
+# #96 (Q484 a, 02/01/2027) : composantes de #96 lues ; était 2820463399594748739.
+# Q503 a (02/01/2027, non-résidents retirés) : était 9011184899251976982.
+INC_HASH = 6122913464522704003
 INC_NAN = {
-    "cov_i_cadre": 35798, "cov_i_categorie_CGU": 61116, "cov_i_chomage": 10463, "cov_i_classe_frequente": 46230,
-    "cov_i_inactif": 10463, "cov_i_no_mere": 32814, "cov_i_no_pere": 37355, "cov_i_secteur_activite": 61116,
-    "cov_i_secteur_calage": 61116, "cov_i_secteur_formel_informel": 35798, "cov_i_secteur_publique_prive": 35798,
-    "cov_i_type_ecole": 47825,
+    "cov_i_cadre": 35305, "cov_i_categorie_CGU": 60384, "cov_i_chomage": 10328, "cov_i_classe_frequente": 45701,
+    "cov_i_inactif": 10328, "cov_i_no_mere": 32481, "cov_i_no_pere": 36867, "cov_i_secteur_activite": 60384,
+    "cov_i_secteur_calage": 60384, "cov_i_secteur_formel_informel": 35305, "cov_i_secteur_publique_prive": 35305,
+    "cov_i_type_ecole": 47289,
 }
+# #96 (Q484 a, 02/01/2027), valeurs avant : rev_i_agricoles 988427178837.3206 ; rev_i_autres 96913690506.75201 ;
+# rev_i_independants_Ntaxe 669701972308.9963 ; rev_i_independants_taxe 441255194292.37854 ; rev_i_salaires_formels
+# 2002719459381.9868 ; rev_i_salaires_informels 1570756562778.7502.
 INC_TOTAUX = {
-    "cov_i_age": 578077660.1498365, "cov_i_cadre": 77689040.20742798, "cov_i_categorie_CGU": 0.0,
-    "cov_i_chomage": 373176.75371456146, "cov_i_classe_frequente": 19773654.47455883,
-    "cov_i_conso": 13231340579849.098, "cov_i_inactif": 12641597.202357292, "cov_i_lien_cm": 81983690.64153957,
-    "cov_i_no_mere": 31533773.718266487, "cov_i_no_pere": 10469329.064695358, "cov_i_secteur_activite": 0.0,
-    "cov_i_secteur_calage": 0.0, "cov_i_secteur_formel_informel": 782608.4286193848,
-    "cov_i_secteur_publique_prive": 367165.0125961304, "cov_i_sexe": 38842347.95481968,
-    "cov_i_statut_matrimonial": 39987294.69155693, "cov_i_type_ecole": 4498130.60541153,
-    "cov_m_conso": 69018700695204.81, "cov_m_conso_incl_equipement": 69018700695204.81,
-    "cov_m_proprietaire": 13373337.372813225, "cov_m_region": 321593916.94507885,
-    "cov_m_taille": 159656738.4634905, "cov_m_urbain_rural": 38517759.81974411, "pond_i": 19740215504.26291,
-    "rev_i_agricoles": 988427178837.3206,  # #91 (avant : 994028842634.7502)
-    "rev_i_autoconsommation": 756272841464.5358,
-    "rev_i_autres": 96913690506.75201, "rev_i_autres_revenus_capital": 12281041548.324585,
-    "rev_i_autres_transferts": 634632998460.409, "rev_i_independants_Ntaxe": 669701972308.9963,  # #91 (avant : 697077959480.5691)
-    "rev_i_independants_taxe": 441255194292.37854,  # #91 (avant : 429490603731.6351)
+    "cov_i_age": 572008852.6388988, "cov_i_cadre": 77050580.40732193, "cov_i_categorie_CGU": 0.0,
+    "cov_i_chomage": 366067.3500738144, "cov_i_classe_frequente": 19556476.737391472,
+    "cov_i_conso": 13027050723960.312, "cov_i_inactif": 12467629.840145111, "cov_i_lien_cm": 80569999.22392368,
+    "cov_i_no_mere": 31043222.495210648, "cov_i_no_pere": 10363961.222761154, "cov_i_secteur_activite": 0.0,
+    "cov_i_secteur_calage": 0.0, "cov_i_secteur_formel_informel": 778390.2881622314,
+    "cov_i_secteur_publique_prive": 366206.1444168091, "cov_i_sexe": 38376502.46110439,
+    "cov_i_statut_matrimonial": 39571343.39039135, "cov_i_type_ecole": 4443603.930606842,
+    "cov_m_conso": 68171180055311.664, "cov_m_conso_incl_equipement": 68171180055311.664,
+    "cov_m_proprietaire": 13211418.486017227, "cov_m_region": 317641045.1861925,
+    "cov_m_taille": 158116973.35601044, "cov_m_urbain_rural": 38082530.326992035, "pond_i": 19548989350.80479,
+    "rev_i_agricoles": 884459512866.9233,  # #91 (avant : 994028842634.7502)
+    "rev_i_autoconsommation": 743234810899.8384,
+    "rev_i_autres": 224192387334.81888, "rev_i_autres_revenus_capital": 12281041548.324585,
+    "rev_i_autres_transferts": 633509246764.532, "rev_i_independants_Ntaxe": 514722157738.767,  # #91 (avant : 697077959480.5691)
+    "rev_i_independants_taxe": 299964222212.1994,  # #91 (avant : 429490603731.6351)
     "rev_i_locatifs": 117562480881.47202,
-    "rev_i_loyers_imputes": 723841753427.7986, "rev_i_pensions": 118527705423.10379,
-    "rev_i_salaires_formels": 2002719459381.9868, "rev_i_salaires_informels": 1570756562778.7502,
+    "rev_i_loyers_imputes": 710388788946.5765, "rev_i_pensions": 118513344677.25418,
+    "rev_i_salaires_formels": 2004176803946.9314, "rev_i_salaires_informels": 1610333971621.8398,
     "rev_i_transferts_publics": 2697425992.2281904,
 }
 
