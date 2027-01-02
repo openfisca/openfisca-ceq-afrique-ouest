@@ -17,7 +17,8 @@ pays des données), ``--annee`` l'année de la législation et ``--annee-enquete
 - ``coefficients_passage.csv`` : par instrument, recette publiée de l'année, recette simulée et coefficient de
   passage (publiée / simulée), avec source et date (issue #102, Q494 a : affiché, jamais appliqué ; vide et signalé
   dans ``parametres.json`` sans recette publiée de l'année de l'enquête) ;
-- ``parametres.json`` : arguments, date, version du paquet, replis appliqués, postes ignorés.
+- ``parametres.json`` : arguments, date, version du paquet, replis appliqués, postes ignorés, avertissements ;
+- ``AVERTISSEMENTS.md`` : agrégats non publiables seuls de l'enquête (Q500 a), s'il y en a.
 """
 
 import argparse
@@ -129,11 +130,13 @@ def graphes(tables, dossier):
 
 
 def exporter(survey_scenario, dossier, variables=None, stata=False, avec_graphes=True, parametres=None,
-             recettes=None):
+             recettes=None, avertissements=()):
     """Écrit bases, tableaux, graphes et ``parametres.json`` dans ``dossier`` (créé) ; renvoie les chemins.
 
     ``recettes`` (liste de :func:`~openfisca_ceq_afrique_ouest.contrat_donnees.recettes_publiees`) : si elle est
-    donnée, même vide, ``coefficients_passage.csv`` est écrit aussi."""
+    donnée, même vide, ``coefficients_passage.csv`` est écrit aussi. ``avertissements`` (liste de
+    :func:`~openfisca_ceq_afrique_ouest.contrat_donnees.avertissements`) : agrégats non publiables seuls, repris
+    dans ``parametres.json`` et, s'il y en a, dans ``AVERTISSEMENTS.md`` (Q500 a)."""
     dossier = Path(dossier)
     dossier.mkdir(parents=True, exist_ok=True)
     chemins = exporter_bases(survey_scenario, dossier, variables=variables, stata=stata)
@@ -156,6 +159,14 @@ def exporter(survey_scenario, dossier, variables=None, stata=False, avec_graphes
         chemins.append(chemin)
         metadonnees["coefficients_passage"] = (
             f"{len(passage)} instruments" if len(passage) else "aucune recette publiée pour l'année de l'enquête")
+    lignes = [f"{a['variable']} ({a['colonne']}) : non publiable seul ; {a['motif']} ({a['source']})"
+              for a in avertissements]
+    metadonnees["avertissements"] = lignes
+    if lignes:
+        chemin = dossier / "AVERTISSEMENTS.md"
+        chemin.write_text("# Agrégats non publiables seuls\n\n" + "".join(f"- {ligne}\n" for ligne in lignes),
+                          encoding="utf-8")
+        chemins.append(chemin)
     metadonnees.update(
         date=datetime.datetime.now().isoformat(timespec="seconds"),
         version=_version(),
@@ -197,9 +208,10 @@ def analyser_arguments(argv=None):
     return arguments
 
 
-def main(argv=None, build_scenario=None, lire_recettes=None):
-    """Point d'entrée ; ``build_scenario`` et ``lire_recettes`` (tests) remplacent ``build_ceq_survey_scenario`` et
-    :func:`~openfisca_ceq_afrique_ouest.contrat_donnees.recettes_publiees`."""
+def main(argv=None, build_scenario=None, lire_recettes=None, lire_avertissements=None):
+    """Point d'entrée ; ``build_scenario``, ``lire_recettes`` et ``lire_avertissements`` (tests) remplacent
+    ``build_ceq_survey_scenario``, :func:`~openfisca_ceq_afrique_ouest.contrat_donnees.recettes_publiees` et
+    :func:`~openfisca_ceq_afrique_ouest.contrat_donnees.avertissements`."""
     logging.basicConfig(level=logging.INFO)
     arguments = analyser_arguments(argv)
     if build_scenario is None:
@@ -220,7 +232,12 @@ def main(argv=None, build_scenario=None, lire_recettes=None):
         )
     from openfisca_ceq_afrique_ouest.data import survey_year_of
 
-    recettes = lire_recettes(arguments.pays, survey_year_of(arguments.pays, arguments.annee_enquete))
+    if lire_avertissements is None:
+        from openfisca_ceq_afrique_ouest.contrat_donnees import (
+            avertissements as lire_avertissements,
+        )
+    annee_donnees = survey_year_of(arguments.pays, arguments.annee_enquete)
+    recettes = lire_recettes(arguments.pays, annee_donnees)
     dossier = Path(arguments.sortie) / nom_dossier(arguments.legislation, arguments.pays, arguments.annee)
     parametres = dict(vars(arguments).items())
     chemins = exporter(
@@ -231,6 +248,7 @@ def main(argv=None, build_scenario=None, lire_recettes=None):
         avec_graphes=not arguments.sans_graphes,
         parametres=parametres,
         recettes=recettes,
+        avertissements=lire_avertissements(arguments.pays, annee_donnees),
     )
     for chemin in chemins:
         print(chemin)

@@ -73,7 +73,8 @@ include = ["openfisca_ceq_afrique_ouest*"]
 [tool.setuptools.package-data]
 openfisca_ceq_afrique_ouest = ["assets/*", "registre_enquetes.csv", "data/ehcvm/parametres/*.csv", "data/env_2015/parametres/*.csv",
     "data/esps_2011/parametres/*.csv", "data/emop_2011/parametres/*.csv",
-    "data/*/choix.yaml", "data/*/LIGNAGE.md", "data/recettes_publiees.yaml"]  # registres des choix TaxIneQ et lignages (cartes_taxineq)
+    "data/*/choix.yaml", "data/*/LIGNAGE.md", "data/recettes_publiees.yaml",
+    "data/avertissements_agregats.yaml"]  # registres des choix TaxIneQ et lignages (cartes_taxineq)
 
 [tool.pytest.ini_options]
 # Régimes d'enquête (Q338 b, docs/donnees/regimes.md) : posés par tests/conftest.py d'après registre_enquetes.csv,

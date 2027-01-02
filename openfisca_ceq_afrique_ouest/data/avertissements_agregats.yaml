@@ -1,0 +1,18 @@
+# Agrégats non publiables seuls, par pays et année d'enquête (Q500 a, 02/01/2027).
+#
+# Un agrégat est listé ici quand il est porté par trop peu d'observations pour être publié sans la série complète :
+# la valeur individuelle est gardée (rien n'indique une erreur), mais les exports l'accompagnent d'un avertissement
+# (parametres.json, clé « avertissements », et AVERTISSEMENTS.md). Lu par
+# openfisca_ceq_afrique_ouest.contrat_donnees.avertissements.
+#
+# Champs : variable (variable du modèle), colonne (colonne du fichier TaxeIneq), motif, source.
+
+cote_d_ivoire:
+  2021:
+    - variable: other_income
+      colonne: rev_i_autres
+      motif: >-
+        un ménage (hhid 6732, poids 4 661, 99,8e centile des poids) porte 58 % du total pondéré (28,0 Md sur 48,1) :
+        6 M FCFA d'« autres revenus » (s05q14), cohérents avec sa consommation et gardés ; 144 personnes seulement
+        déclarent un montant
+      source: openfisca-ceq-afrique-ouest#108, Q500 a
