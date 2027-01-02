@@ -53,7 +53,8 @@ GARDE_SEN_2021 = {
     # empreinte avec pension seule (pêche non annualisée) : 6422082817470638304.
     # Fusion des deux (#72 sur master après #74) : empreinte avec pêche annualisée ET pension déplacée (seul
     # changement : les totaux ci-dessus restent inchangés, l'empreinte recalculée après fusion) : 2742728014577244454.
-    "inc_hash": 2742728014577244454,
+    # Issue #91 (ConfigPays.parts_du_menage) : empreinte avant : 2742728014577244454.
+    "inc_hash": 6054209824340177527,
     "inc_nan": {
         "cov_i_cadre": 41376, "cov_i_categorie_CGU": 63530, "cov_i_chomage": 7795,
         "cov_i_classe_frequente": 47255, "cov_i_inactif": 7795, "cov_i_no_mere": 28239,
@@ -94,10 +95,14 @@ GARDE_SEN_2021 = {
         # -32006287969.3841.
         # Issue #71 : ventes de pêche mensuelles × mois de saison (18.06) : pêche brute −18,38 → +85,18 Md ;
         # rev_i_agricoles −29,80 → +73,26 Md. Ancienne valeur : -29799357973.72729.
-        "rev_i_agricoles": 73264977672.57437,
+        # Issue #91 (ConfigPays.parts_du_menage : s17q12, s17q20 ; s10q22 au centre de tranche ; part manquante
+        # 100 %) : rev_i_agricoles +73,26 → +43,70 Md ; indépendants taxés 698,87 → 659,41 et non taxés
+        # 1 618,06 → 1 576,35 Md (−110,74 Md au total, mesure tbs-explorer reproduite). Anciennes valeurs :
+        # 73264977672.57437, 1618063883434.1003, 698870598384.3735.
+        "rev_i_agricoles": 43697684645.91709,
         "rev_i_autoconsommation": 224576927413.84314, "rev_i_autres": 519704148508.0894,  # 25/12/2026 : + dons (avant 61411835712.15364)
         "rev_i_autres_revenus_capital": 6274043072.405502, "rev_i_autres_transferts": 990762703248.4629,
-        "rev_i_independants_Ntaxe": 1618063883434.1003, "rev_i_independants_taxe": 698870598384.3735,
+        "rev_i_independants_Ntaxe": 1576350351245.579, "rev_i_independants_taxe": 659414172237.0911,
         "rev_i_locatifs": 147477418781.551, "rev_i_loyers_imputes": 870854495070.0435,
         "rev_i_pensions": 188091138080.87457, "rev_i_salaires_formels": 881234531412.0923,
         "rev_i_salaires_informels": 1208011018987.7698, "rev_i_transferts_publics": 0.0,
@@ -244,7 +249,9 @@ def test_sen_2021_agricoles_anomalie_signalee():
     # 24/12/2026 (décision A, propriétaires hors registre au chef) : −39,50 → −37,29 Md. Ancienne valeur :
     # -39495004424.23865.
     # Issue #71 (pêche annualisée) : −37,29 → +66,27 Md. Ancienne valeur : -37288074428.58186.
-    assert math.isclose(total_cultures + total_elevage + total_peche, 66269249025.1846, rel_tol=1e-9)
+    # Issue #91 (parts du ménage : élevage brut −91,96 → −125,69 Md, charges inchangées) : +66,27 → +32,54 Md.
+    # Ancienne valeur : 66269249025.1846.
+    assert math.isclose(total_cultures + total_elevage + total_peche, 32539873269.913696, rel_tol=1e-9)
 
 
 def _elevage_brut(config):
@@ -260,7 +267,7 @@ def test_sen_2021_option_lait_transforme_sensible():
     assert r.SEN_2021.elevage_lait_transforme
     avec = _elevage_brut(r.SEN_2021)
     sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_lait_transforme=False))
-    assert math.isclose(avec, -91957030029.78722, rel_tol=1e-9)  # 24/12/2026 : A (avant : −94,16 Md)
+    assert math.isclose(avec, -125686405785.05812, rel_tol=1e-9)  # #91 (avant : −91,96 Md ; avant A : −94,16)
     assert 3.5e9 < avec - sans < 4.0e9
 
 
@@ -271,7 +278,7 @@ def test_sen_2021_option_achats_animaux_hors_charges_sensible():
     assert not r.SEN_2021.elevage_achats_animaux_en_charge
     avec = _elevage_brut(r.SEN_2021)
     sans = _elevage_brut(dataclasses.replace(r.SEN_2021, elevage_achats_animaux_en_charge=True))
-    assert math.isclose(avec, -91957030029.78722, rel_tol=1e-9)  # 24/12/2026 : A (avant : −94,16 Md)
+    assert math.isclose(avec, -125686405785.05812, rel_tol=1e-9)  # #91 (avant : −91,96 Md ; avant A : −94,16)
     assert 55e9 < avec - sans < 58e9
 
 
@@ -285,8 +292,8 @@ def test_sen_2021_option_proprietaire_hors_registre_sensible():
     journal = r.JOURNAL_CORRECTIONS[("sen", 2021)]["hors_registre_elevage"]
     assert (journal["lignes"], journal["sans_chef"]) == (23, 0)
     sans = _elevage_brut(dataclasses.replace(r.SEN_2021, proprietaire_hors_registre=None))
-    assert math.isclose(sans, -94163960025.444, rel_tol=1e-9)
-    assert 2.0e9 < avec - sans < 2.4e9
+    assert math.isclose(sans, -127670262651.47266, rel_tol=1e-9)  # #91 (avant : −94,16 Md)
+    assert 1.9e9 < avec - sans < 2.4e9  # #91 : 1,98 Md (avant : ~2,2 Md, ventes sur pied sans part)
 
 
 def test_sen_2021_dons_en_nature_dans_rev_i_autres():
@@ -341,7 +348,8 @@ def test_sen_2021_option_aliments_total_periode_sensible():
     entree = r.JOURNAL_CORRECTIONS[("sen", 2021)]["aliments_total_periode"]
     assert entree["lignes"] == 144
     assert math.isclose(entree["montant_pondere"], 92491311145.99843, rel_tol=1e-6)
-    assert math.isclose(sans, -91957030029.78722, rel_tol=1e-9)
+    assert math.isclose(sans, -125686405785.05812, rel_tol=1e-9)  # #91 (avant : −91,96 Md)
     # écart ~0,14 Md : poids individuel ≠ poids ménage et marge non attribuée (résidu perdu, voir Q6)
-    assert math.isclose(avec, 396e6, abs_tol=5e6)
+    # #91 (parts du ménage, charges inchangées) : ~+0,40 → ~−33,33 Md.
+    assert math.isclose(avec, -33.334e9, abs_tol=5e6)
     assert math.isclose(avec - sans, entree["montant_pondere"], rel_tol=5e-3)
