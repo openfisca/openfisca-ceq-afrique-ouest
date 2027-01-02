@@ -14,16 +14,13 @@ tranchées (Q217 à Q221, Q249 à Q259, Q271, Q272, Q347, Q350, Q373). Fermées 
 
 | Point | Source | Nature |
 |---|---|---|
-| Contrôle des accises au Mali et en Côte d'Ivoire 2021 | #61, lacune 6 | contrôle : `docs/notes/out06_controles_2021.py` |
-| Contrôle de la santé au Sénégal 2021 (≈ 89,2 Md, `hc1_gghed`) | #62, point 7 | contrôle : même script |
+| Parts du revenu qui reviennent au ménage (s17q12, s17q20, s10q22) | #91 | PR #92 (SEN 2021 et 2018), assignée à l'auteur ; questions Q-a à Q-d à roadmap |
+| Mêmes parts pour la CIV et le Mali (2018 et 2021) | #91, Q-d | après la réponse : mettre à jour la garde CIV #104 |
+| Nouvelle production SEN 2021 pour le lab protégé après #92 | #91 | production, puis relock par deploy |
+| Code du lab protégé au plancher df77823 (ceq 3.3.0, senegal 0.30.0) | deploy, Q-e (gel Q23) | décision de roadmap |
+| Mali : construire revenus fonciers et revenus de capitaux dans le builder EHCVM (IRF et IRVM valent 0) | mali#101 | builder |
 | Dénominateur des coûts santé : `ehcvm_individu` ou champ `ehcvm_welfare` (écart à mesurer) | #62, point 4 | contrôle |
-| Exports `results.exports` à lancer sur les enquêtes locales | #57 | calcul |
-| App multipays : générateur limité à la TVA et à la douane, avertissement « Accises non calculées » | #61, lacune 4 | code de l'étude ; recoupe la « marche accises » de LAB-07 (`backlog-lab07.md`) |
-| Mali : imposer les revenus du capital et fonciers (législation sourcée) | openfisca/openfisca-mali#98 | paquet pays |
-| Sénégal : réintroduire la CGF | openfisca/openfisca-senegal#161 | paquet pays |
 | Sénégal : `abattement_forfaitaire` nul depuis 2013 (législation 2014 sur données CIV) | signalé à la session senegal | paquet pays |
-| Douane assise sur un prix qui inclut l'accise | #61, lacune 5 | cœur : PR assignée à l'auteur |
-| Coûts santé pour les EHCVM 2018 et les enquêtes historiques | #62, point 5 | choix de l'année des coûts : question à l'auteur avant tout code |
 
 Avancement du 31/12 (suite) : PR assignées à l'auteur, CI verte, sans fusion : openfisca/openfisca-ceq#128
 (douane hors accise, 3.3.0), #85 (accises dans l'app, Q431 b : surcharges sur les deux rails), #86 (coût santé de
@@ -56,6 +53,73 @@ Lot de contrôle refait sur la branche de #89 (`/tmp/ceq-out06-ctl/run.sh`, `con
 pays), SEN et CIV 2018 ; agrégats avec les anciennes versions (ceq 3.2.1, mali 3.3.0, senegal 0.29.30) et les
 nouvelles ; exports #57. Toujours en attente des seuils de `ppg-long`. Chiffres à verser dans #89, #61, #62, #85
 et #86.
+
+Soir du 31/12 : lot de contrôle passé à 12:37 (jeux EHCVM produits depuis master df77823) ; #89 fusionnée. Chiffres
+versés dans #89, #85, #86, #61, #62, openfisca-ceq#128, openfisca-mali#101 et openfisca-senegal#169 (Md FCFA,
+pondérés) :
+- douane hors accise : SEN21 161,33 → 159,80 ; MLI21 34,30 → 34,08 ; CIV21 324,22 → 323,38 ; SEN18 113,64 → 112,50 ;
+  CIV18 250,01 → 249,27 ;
+- CGF : 14,26 (SEN21), 7,30 (SEN18) ; IRF et IRVM Mali : 0 (aucun revenu foncier ou de capital dans le jeu) ;
+- accises : SEN21 26,56 ; MLI21 7,54 ; CIV21 27,21 ; SEN18 18,79 ; CIV18 24,23 ;
+- santé : SEN21 89,34 ; SEN18 70,38 ; CIV18 155,62 ; exports #57 : les six sortent.
+Jeux : la production SEN 2021 de la machine et du lab protégé (f18aedf) précédait le correctif pêche #72.
+Régénérée (`~/.local/share/public-policy-labs/ehcvm/senegal-2021/20261231-2155_df77823`, `rev_i_agricoles`
+−29,80 → +73,26 Md), `raw_data.ini` repointé, lab redéployé par deploy à 22:05.
+
+1er janvier 2027 : PR en attente de l'auteur, empilées et à fusionner dans cet ordre.
+- #92 : parts du ménage au SEN (Q474 a à Q476 a, conformes).
+- #95 : parts du ménage étendues à la CIV et au Mali (Q477 a). Effets : CIV21 −98,87, MLI21 −52,52, CIV18 −21,21 Md.
+- #97 : ferme #96, composantes du questionnaire non lues au SEN 2021. Ce sont des oublis des builders, pas des choix TaxIneQ. Effet total : −164,7 Md.
+  - salaires versés s10q62d : −249,8 ;
+  - frais administratifs s10q57 : −5,8 ;
+  - nourriture s04q49 : +54,7 ;
+  - emploi secondaire : +55,1 ;
+  - main-d'œuvre des parcelles : −18,9.
+
+Après la fusion :
+- régénérer le SEN 2021 ;
+- faire refaire le relock du lab protégé par deploy (Q478 a).
+
+Questions envoyées à roadmap, en attente :
+- part du ménage sur les pertes des indépendants ;
+- Q-96a : déduction des salaires versés ;
+- Q-96b : destination de l'emploi secondaire ;
+- Q-96c : non-résidents, option `individus_residents` prête mais inactive, consommation −229,1 Md ;
+- Q-96d : extension au Mali, à la CIV et à 2018.
+
+Numéros dans `decisions.yml` : Q479 (pertes), Q481 à Q484 (Q-96a à Q-96d), toutes ouvertes le 1er janvier à 14 h 30.
+
+1er janvier 2027, après-midi : PR #100 (ferme #99, tbs-explorer#31, Q494 a), assignée à l'auteur, CI verte.
+- Le calage lit désormais les cibles de l'année des données. Sans cible de cette année : `CibleAbsente`.
+- L'ancien calage sur le SEN 2021 appliquait les cibles 2011 : consommation × 0,746, revenus × 0,968.
+- Aucune sortie publiée ni aucun lab ne l'utilisait.
+
+Reste à décider :
+- les cibles 2021 du classeur des coauteurs (accord requis) ;
+- ~~l'affichage des coefficients de passage par instrument (Q494 a)~~ : fait le 1er janvier 2027.
+  - #103 (ferme #102) : exports et contrat de cibles, avec les recettes SEN 2021 dans `data/recettes_publiees.yaml`. Assignée à l'auteur, empilée sur #100.
+  - openfisca-policy-app 0.25.0 (PR #50, fusionnée) : tableau de la page « Données ». Relock fait par deploy le
+    1er janvier (deploy#201, 0 écart sur les cas types des 9 labs publics) ; labs protégés plus tard (gel Q23 ; le
+    Sénégal avec le relock groupé de Q478 a).
+
+1er janvier 2027, fin d'après-midi : #105 (pilote de plausibilité, tbs-explorer#34) instruite, PR #106 (assignée,
+« À relire »).
+- Mali 2021 : 1 088,7 Md d'achats comptés dans `dtot` sont sans poste (aliments hors des 20 postes 708,9 ;
+  restauration 379,8).
+- Option `fichier_rattachement`, inactive : ces achats vont aux postes de l'oracle de même classe COICOP.
+  Effet : TVA 357,8 → 452,4 Md (+94,6) ; douane +8,8 Md.
+- Deux questions à roadmap : activer le rattachement (reco a) ; statut des fruits et légumes frais (reco a, exonérés ;
+  +36,5 Md au taux normal).
+- Autres constats du pilote : `s02q16` au Mali (LAB-24) ; salaires versés au Mali, 602 Md (Q484, extension de #96).
+
+Côte d'Ivoire 2021 (pilote, tbs-explorer#35) :
+- C17, issue #108 : un ménage (poids 4 661) porte 58 % de `rev_i_autres` (6 M FCFA en `s05q14`, cohérents avec sa
+  consommation). Question à roadmap : garder et signaler (reco a), étendre le bornage à `s05`, ou plafonner au p99.
+- `Produits_CIV.xlsx` : 256 produits sur 501 sans code COICOP (9,9 % de la dépense). Sans effet sur la simulation (TVA
+  lue dans la colonne `tva`) ; fausse les contrôles alimentaires C18 à C20. À compléter avec l'accord de l'auteur
+  (fichier du Dropbox).
+- Taille des ménages : `hhsize` inférieur au nombre de membres sur 322 ménages (commentaire sur #96) ; à traiter
+  avec Q483 (non-résidents).
 
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 
