@@ -87,6 +87,8 @@ Questions envoyées à roadmap, en attente :
 - Q-96c : non-résidents, option `individus_residents` prête mais inactive, consommation −229,1 Md ;
 - Q-96d : extension au Mali, à la CIV et à 2018.
 
+Numéros dans `decisions.yml` : Q479 (pertes), Q481 à Q484 (Q-96a à Q-96d), toutes ouvertes le 1er janvier à 14 h 30.
+
 1er janvier 2027, après-midi : PR #100 (ferme #99, tbs-explorer#31, Q494 a), assignée à l'auteur, CI verte.
 - Le calage lit désormais les cibles de l'année des données. Sans cible de cette année : `CibleAbsente`.
 - L'ancien calage sur le SEN 2021 appliquait les cibles 2011 : consommation × 0,746, revenus × 0,968.
@@ -96,7 +98,28 @@ Reste à décider :
 - les cibles 2021 du classeur des coauteurs (accord requis) ;
 - ~~l'affichage des coefficients de passage par instrument (Q494 a)~~ : fait le 1er janvier 2027.
   - #103 (ferme #102) : exports et contrat de cibles, avec les recettes SEN 2021 dans `data/recettes_publiees.yaml`. Assignée à l'auteur, empilée sur #100.
-  - openfisca-policy-app 0.25.0 (PR #50, fusionnée) : tableau de la page « Données ». deploy est prévenu pour le relock.
+  - openfisca-policy-app 0.25.0 (PR #50, fusionnée) : tableau de la page « Données ». Relock fait par deploy le
+    1er janvier (deploy#201, 0 écart sur les cas types des 9 labs publics) ; labs protégés plus tard (gel Q23 ; le
+    Sénégal avec le relock groupé de Q478 a).
+
+1er janvier 2027, fin d'après-midi : #105 (pilote de plausibilité, tbs-explorer#34) instruite, PR #106 (assignée,
+« À relire »).
+- Mali 2021 : 1 088,7 Md d'achats comptés dans `dtot` sont sans poste (aliments hors des 20 postes 708,9 ;
+  restauration 379,8).
+- Option `fichier_rattachement`, inactive : ces achats vont aux postes de l'oracle de même classe COICOP.
+  Effet : TVA 357,8 → 452,4 Md (+94,6) ; douane +8,8 Md.
+- Deux questions à roadmap : activer le rattachement (reco a) ; statut des fruits et légumes frais (reco a, exonérés ;
+  +36,5 Md au taux normal).
+- Autres constats du pilote : `s02q16` au Mali (LAB-24) ; salaires versés au Mali, 602 Md (Q484, extension de #96).
+
+Côte d'Ivoire 2021 (pilote, tbs-explorer#35) :
+- C17, issue #108 : un ménage (poids 4 661) porte 58 % de `rev_i_autres` (6 M FCFA en `s05q14`, cohérents avec sa
+  consommation). Question à roadmap : garder et signaler (reco a), étendre le bornage à `s05`, ou plafonner au p99.
+- `Produits_CIV.xlsx` : 256 produits sur 501 sans code COICOP (9,9 % de la dépense). Sans effet sur la simulation (TVA
+  lue dans la colonne `tva`) ; fausse les contrôles alimentaires C18 à C20. À compléter avec l'accord de l'auteur
+  (fichier du Dropbox).
+- Taille des ménages : `hhsize` inférieur au nombre de membres sur 322 ménages (commentaire sur #96) ; à traiter
+  avec Q483 (non-résidents).
 
 ### Attend les coauteurs TaxIneq (questions du 11/01, `questions-coauteurs-2027-01-11.md`)
 

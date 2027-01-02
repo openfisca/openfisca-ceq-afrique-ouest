@@ -1,6 +1,6 @@
 """Preuve du lot 3 (plan ``docs/notes/plan-ehcvm-taxineq.md``, entrée « A4 lot 3 ») : le tableau individuel EHCVM
 2018 construit par le module GÉNÉRIQUE (:mod:`openfisca_ceq_afrique_ouest.data.ehcvm.revenus_2018`, config
-``CIV_2018``) reproduit EXACTEMENT la garde de non-régression ivoirienne 2018
+``CIV_2018``) reproduit EXACTEMENT, à l'écart documenté de l'issue #91 près (parts du ménage, Q477 a), la garde de non-régression ivoirienne 2018
 (``openfisca_cote_d_ivoire/tests/data/test_ehcvm_garde.py``, commit 0bcd775 mis à jour par ab8f4c5, PR #104) : lignes, 39 totaux pondérés
 à 1e-9, NaN, empreinte ``hash_pandas_object`` exacte. Valeurs copiées EN DUR depuis ce fichier (pas importées :
 ``openfisca_cote_d_ivoire`` n'est pas une dépendance de ce dépôt).
@@ -18,7 +18,9 @@ from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2018 as m
 from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
 
 INC_LIGNES = 61116
-INC_HASH = 9166794416083875148  # 23/12, correction activ7j 2018 (était 4266690994931738294)
+# 01/01/2027, issue #91 (parts du ménage, Q477 a) : était 9166794416083875148 (23/12, correction activ7j 2018 ;
+# avant : 4266690994931738294).
+INC_HASH = 2820463399594748739
 INC_NAN = {
     "cov_i_cadre": 35798, "cov_i_categorie_CGU": 61116, "cov_i_chomage": 10463, "cov_i_classe_frequente": 46230,
     "cov_i_inactif": 10463, "cov_i_no_mere": 32814, "cov_i_no_pere": 37355, "cov_i_secteur_activite": 61116,
@@ -36,10 +38,12 @@ INC_TOTAUX = {
     "cov_m_conso": 69018700695204.81, "cov_m_conso_incl_equipement": 69018700695204.81,
     "cov_m_proprietaire": 13373337.372813225, "cov_m_region": 321593916.94507885,
     "cov_m_taille": 159656738.4634905, "cov_m_urbain_rural": 38517759.81974411, "pond_i": 19740215504.26291,
-    "rev_i_agricoles": 994028842634.7502, "rev_i_autoconsommation": 756272841464.5358,
+    "rev_i_agricoles": 988427178837.3206,  # #91 (avant : 994028842634.7502)
+    "rev_i_autoconsommation": 756272841464.5358,
     "rev_i_autres": 96913690506.75201, "rev_i_autres_revenus_capital": 12281041548.324585,
-    "rev_i_autres_transferts": 634632998460.409, "rev_i_independants_Ntaxe": 697077959480.5691,
-    "rev_i_independants_taxe": 429490603731.6351, "rev_i_locatifs": 117562480881.47202,
+    "rev_i_autres_transferts": 634632998460.409, "rev_i_independants_Ntaxe": 669701972308.9963,  # #91 (avant : 697077959480.5691)
+    "rev_i_independants_taxe": 441255194292.37854,  # #91 (avant : 429490603731.6351)
+    "rev_i_locatifs": 117562480881.47202,
     "rev_i_loyers_imputes": 723841753427.7986, "rev_i_pensions": 118527705423.10379,
     "rev_i_salaires_formels": 2002719459381.9868, "rev_i_salaires_informels": 1570756562778.7502,
     "rev_i_transferts_publics": 2697425992.2281904,
