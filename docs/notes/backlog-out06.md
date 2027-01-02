@@ -112,6 +112,23 @@ Reste à décider :
   +36,5 Md au taux normal).
 - Autres constats du pilote : `s02q16` au Mali (LAB-24) ; salaires versés au Mali, 602 Md (Q484, extension de #96).
 
+2 janvier 2027 : décisions de l'auteur Q479 a, Q481 a, Q482 a, Q483 a, Q484 a, Q498 a, Q499 a, Q500 a, Q501 d, Q502 a.
+- Fusionnées par roadmap : #92, #95, #97 (non-résidents retirés au SEN 2021, Q483 a), #100, #103, #106 (rattachement
+  Mali 2021 actif : TVA 357,8 → 452,4 Md).
+- SEN 2021 regénéré (20270102-1131_2aea52f) ; relock du lab protégé fait par deploy (deploy#206 ; IR 2021 +8,72 %,
+  revenu disponible −4,31 %).
+- Ouvertes, assignées à l'auteur :
+  - #111 (médicaments CIV exonérés, Q502 a ; ouverte par tbs-explorer) ;
+  - #112 (avertissement « non publiable seul » dans les exports, Q500 a) ;
+  - #113 (composantes de #96 au Mali 2021, à la CIV et au SEN 2018, Q484 a).
+- Conflit à régler : avec #113, `rev_i_autres` CIV 2021 passe de 48,1 à 192,0 Md et le ménage de #108 ne pèse plus
+  que 14,6 %. L'avertissement de #112 est alors à retirer ou à réécrire.
+- Questions envoyées à roadmap :
+  - non-résidents en CIV (ils ont des revenus propres ; reco a : les retirer) ;
+  - forme de la variante d'informalité, Q501 d (reco b : paquet Zenodo de Bachas et al., à télécharger dans un
+    navigateur ; sinon pente moyenne −10,2).
+- Après la fusion de #113 : productions MLI 2021, CIV 2021 et 2018, SEN 2018, si un lab les lit.
+
 Côte d'Ivoire 2021 (pilote, tbs-explorer#35) :
 - C17, issue #108 : un ménage (poids 4 661) porte 58 % de `rev_i_autres` (6 M FCFA en `s05q14`, cohérents avec sa
   consommation). Question à roadmap : garder et signaler (reco a), étendre le bornage à `s05`, ou plafonner au p99.

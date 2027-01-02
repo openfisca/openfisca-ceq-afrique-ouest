@@ -28,6 +28,7 @@ DATA_TEST_MODULES = [
     "test_input_data.py",
     "test_survey_scenario.py",
     "test_tva_statuts_manquants.py",
+    "test_tva_statuts_corriges.py",
 ]
 
 
