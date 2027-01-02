@@ -98,6 +98,7 @@ def test_commande_ecrit_bases_tableaux_et_parametres(tmp_path):
     assert parametres["legislation"] == "senegal"
     assert parametres["postes_ignores"] == ["poste_02_1_1"]
     assert parametres["coefficients_passage"] == "aucune recette publiée pour l'année de l'enquête"
+    assert parametres["avertissements"] == []
 
 
 def test_graphes(tmp_path):
@@ -105,3 +106,28 @@ def test_graphes(tmp_path):
     chemins = exports.exporter(_Scenario(), tmp_path / "sortie", variables=["market_income"])
     noms = {chemin.name for chemin in chemins}
     assert {"moyennes_par_decile.png", "incidence_par_decile.png"} <= noms
+
+
+def test_avertissements_dans_les_exports(tmp_path):
+    """Q500 a (#108) : un agrégat non publiable seul est repris dans parametres.json et AVERTISSEMENTS.md."""
+    avertissement = {"variable": "other_income", "colonne": "rev_i_autres", "motif": "deux ménages portent 23 %",
+                     "source": "#108"}
+    dossier = exports.main(
+        ["--pays", "mali", "--annee", "2011", "--sortie", str(tmp_path), "--sans-graphes"],
+        build_scenario=lambda legislation, **kwargs: _Scenario(),
+        lire_recettes=lambda pays, annee: [],
+        lire_avertissements=lambda pays, annee: [avertissement],
+    )
+    parametres = json.loads((dossier / "parametres.json").read_text(encoding="utf-8"))
+    assert parametres["avertissements"] == [
+        "other_income (rev_i_autres) : non publiable seul ; deux ménages portent 23 % (#108)"]
+    assert "non publiable seul" in (dossier / "AVERTISSEMENTS.md").read_text(encoding="utf-8")
+
+
+def test_registre_des_avertissements():
+    from openfisca_ceq_afrique_ouest.contrat_donnees import avertissements
+
+    civ = avertissements("cote_d_ivoire", 2021)
+    assert [(a["variable"], a["colonne"]) for a in civ] == [("other_income", "rev_i_autres")]
+    assert "23 %" in civ[0]["motif"] and "192,0 Md" in civ[0]["motif"] and "Q500 a" in civ[0]["source"]
+    assert avertissements("cote_d_ivoire", 2018) == [] and avertissements("mali", 2011) == []

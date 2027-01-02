@@ -147,6 +147,22 @@ def recettes_publiees(country: str, survey_year: int, targets_file: str | None =
     return _recettes_du_classeur(country, survey_year, targets_file) if targets_file else []
 
 
+FICHIER_AVERTISSEMENTS = Path(__file__).parent / "data" / "avertissements_agregats.yaml"
+
+
+def avertissements(country: str, survey_year: int) -> list[dict]:
+    """Agrégats non publiables seuls de ``country`` pour l'enquête ``survey_year`` (:data:`FICHIER_AVERTISSEMENTS`,
+    Q500 a) : ``{variable, colonne, motif, source}`` ; liste vide sinon."""
+    import yaml
+
+    registre = yaml.safe_load(FICHIER_AVERTISSEMENTS.read_text(encoding="utf-8")) or {}
+    return [
+        {"variable": ligne["variable"], "colonne": ligne.get("colonne", ""),
+         "motif": " ".join(str(ligne["motif"]).split()), "source": ligne["source"]}
+        for ligne in (registre.get(country) or {}).get(int(survey_year)) or ()
+    ]
+
+
 def cibles(country: str, survey_year: int, targets_file: str | None = None) -> tuple:
     """Cibles externes de ``country`` pour l'enquête ``survey_year`` (:func:`recettes_publiees`), au format
     ``Target`` d'openfisca-policy-app. Vide sans recette publiée de l'année ou avant openfisca-policy-app 0.12."""
