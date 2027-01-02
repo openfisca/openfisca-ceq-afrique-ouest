@@ -1,0 +1,115 @@
+source,codpr,modep,prod_id,label_env,methode,justification
+ehcvm_conso,Blé,Achat,102,Mil,rattache,"Céréale en grains (01.1.1) : poste 102 Mil, exonéré (CGI art. 195 I-10)."
+ehcvm_conso,Fonio,Achat,102,Mil,rattache,"Céréale en grains (01.1.1) : poste 102 Mil, exonéré (CGI art. 195 I-10)."
+ehcvm_conso,Farine de maïs,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,semoule de mais,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Farine de mil,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,semoule de mil,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Farine de blé local ou importé,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,semoule de blé,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Autres farines de céréales,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Autres semoules de céréales (semoule de riz),Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Pâtes alimentaires,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Croissants,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Biscuits,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Gâteaux,Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,"Beignets, galettes",Achat,112,Pain,rattache,"Produit à base de céréales (01.1.1) : poste 112 Pain, seul poste transformé de la classe (exonéré dans l'oracle)."
+ehcvm_conso,Viande de chameau,Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,"Abats et tripes (foie, rognon, etc.)",Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,Viande de porc,Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,Poulet sur pied,Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,Viande de poulet,Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,Viande d'autres volailles domestiques,Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,"Charcuterie (jambon, saucisson), conserves de viandes",Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,"Viande séchée (boeuf, mouton, chameau)",Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,Gibiers,Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,"Autres viandes n.d.a. (Pintades, Perdrie)",Achat,105,Viande de boeuf fraîche,rattache,"Viande (01.1.2) : poste 105 Viande de bœuf, exonéré (CGI art. 195 I-11 pour le cru)."
+ehcvm_conso,Conserves de poisson,Achat,109,"Poisson fumé, séchés, salés",rattache,"Poisson transformé (01.1.3) : poste 109 Poisson fumé, séché, salé (taux normal)."
+ehcvm_conso,"Lait caillé, yaourt",Achat,119,Lait en poudre,rattache,Produit laitier transformé (01.1.4) : poste 119 Lait en poudre (taux normal).
+ehcvm_conso,Lait concentré sucré,Achat,119,Lait en poudre,rattache,Produit laitier transformé (01.1.4) : poste 119 Lait en poudre (taux normal).
+ehcvm_conso,Lait concentré non-sucré,Achat,119,Lait en poudre,rattache,Produit laitier transformé (01.1.4) : poste 119 Lait en poudre (taux normal).
+ehcvm_conso,Fromage,Achat,119,Lait en poudre,rattache,Produit laitier transformé (01.1.4) : poste 119 Lait en poudre (taux normal).
+ehcvm_conso,Lait et farines pour bébé,Achat,119,Lait en poudre,rattache,Lait et farines pour bébé (01.1.4) : poste 119 Lait en poudre (taux normal).
+ehcvm_conso,Autres produits laitiers,Achat,119,Lait en poudre,rattache,Produit laitier transformé (01.1.4) : poste 119 Lait en poudre (taux normal).
+ehcvm_conso,Œufs,Achat,115,Lait frais local,rattache,"Œufs (01.1.4), produit d'élevage non transformé : poste 115 Lait frais local, exonéré."
+ehcvm_conso,Beurre,Achat,111,Huile d'arachide,rattache,Huile ou graisse (01.1.5) : poste 111 Huile d'arachide (taux normal).
+ehcvm_conso,Huile de palme rouge,Achat,111,Huile d'arachide,rattache,Huile ou graisse (01.1.5) : poste 111 Huile d'arachide (taux normal).
+ehcvm_conso,Huile de Soja,Achat,111,Huile d'arachide,rattache,Huile ou graisse (01.1.5) : poste 111 Huile d'arachide (taux normal).
+ehcvm_conso,Huile de coton,Achat,111,Huile d'arachide,rattache,Huile ou graisse (01.1.5) : poste 111 Huile d'arachide (taux normal).
+ehcvm_conso,Huile de palme raffinée,Achat,111,Huile d'arachide,rattache,Huile ou graisse (01.1.5) : poste 111 Huile d'arachide (taux normal).
+ehcvm_conso,"Autres huiles n.d.a. (maïs, huile de vache, etc.)",Achat,111,Huile d'arachide,rattache,Huile ou graisse (01.1.5) : poste 111 Huile d'arachide (taux normal).
+ehcvm_conso,Mangue,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Ananas,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Orange,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Citrons,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,"Autres agrumes (Poire,raisin, Pamplemousse,)",Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Banane douce,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Avocats,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Pastèque,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Melon,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Dattes,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Noix de coco,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Canne à sucre,Achat,103,Sucre,rattache,Sucre et confiserie (01.1.8) : poste 103 Sucre (taux normal).
+ehcvm_conso,Pommes,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Papaye,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Fruit de baobab,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Néré,Achat,120,Haricots secs,rattache,"Légume sec (01.1.7) : poste 120 Haricots secs, exonéré."
+ehcvm_conso,"Autres fruits (tamarin noir, liane sauvage, raisin, fraise, etc)",Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Salade (laitue),Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Choux,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Carotte,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso, Haricot vert,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Concombre,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,"Aubergine,",Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Courge/Courgette,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Poivron frais,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Tomate fraîche,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Tomate séchée,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Gombo frais,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Gombo sec,Achat,120,Haricots secs,rattache,"Légume sec (01.1.7) : poste 120 Haricots secs, exonéré."
+ehcvm_conso,Ail,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Feuilles de  Haricot,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Feuilles de patate,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Feuilles de Epinar,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Feuilles de Fakoye (Feuille de corete),Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,"Autres légumes en feuilles (Feuille d'oseille, feuille de manioc, feuille de citrouille (Djéboulou))",Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Autre légumes frais n.d.a.,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Concentré de tomate,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Petits pois,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Petit pois secs,Achat,120,Haricots secs,rattache,"Légume sec (01.1.7) : poste 120 Haricots secs, exonéré."
+ehcvm_conso,Autres légumes secs n.d.a.,Achat,120,Haricots secs,rattache,"Légume sec (01.1.7) : poste 120 Haricots secs, exonéré."
+ehcvm_conso,Pâte d'arachide,Achat,113,Arachide décortiquée,rattache,Arachide transformée (01.1.7) : poste 113 Arachide décortiquée (exonéré dans l'oracle).
+ehcvm_conso,Fromage à base de soja,Achat,119,Lait en poudre,rattache,Produit laitier transformé (01.1.4) : poste 119 Lait en poudre (taux normal).
+ehcvm_conso,Sésame,Achat,120,Haricots secs,rattache,"Légume sec (01.1.7) : poste 120 Haricots secs, exonéré."
+ehcvm_conso,Noix de karité,Achat,111,Huile d'arachide,rattache,Huile ou graisse (01.1.5) : poste 111 Huile d'arachide (taux normal).
+ehcvm_conso,Fruit de Kapokier,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Miel,Achat,103,Sucre,rattache,Sucre et confiserie (01.1.8) : poste 103 Sucre (taux normal).
+ehcvm_conso,"Chocolat à croquer, pâte à tartiner",Achat,103,Sucre,rattache,Sucre et confiserie (01.1.8) : poste 103 Sucre (taux normal).
+ehcvm_conso,"Caramel, bonbons, confiseries, etc.",Achat,103,Sucre,rattache,Sucre et confiserie (01.1.8) : poste 103 Sucre (taux normal).
+ehcvm_conso,Sel,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Piment séché,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Piment frais,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Gingembre frais,Achat,116,Tubercules et plantain,rattache,"Légume ou fruit frais (01.1.6-7), non transformé : poste 116 Tubercules et plantain, exonéré (CGI art. 195 I-4 ; l'oracle n'a pas de poste fruits)."
+ehcvm_conso,Soumbala (moutarde africaine),Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Mayonnaise,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Vinaigre de citron,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Autres vinaigre,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Moutarde,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Poivre,Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,"Autres condiments ( Datou, oignon grillé, Potasse, laurillé, etc.)",Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Noix de cola,Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,Autres produits alimentaires (Tamarin),Achat,118,"Cube (Maggi, Jumbo, etc.)",rattache,"Condiment, sauce ou légume transformé (01.1.9) : poste 118 Cube (taux normal)."
+ehcvm_conso,Café en poudre,Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,Café soluble,Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,Chocolat en poudre,Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,"Autres tisanes et infusions n.d.a. (quinquelibat, citronelle, etc.)",Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,"Jus de fruits (orange, bissap, gingembre, jus de cajou,etc.)",Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,Eau minérale/ filtrée,Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,"Boissons gazeuses (coca, etc.)",Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,Jus en poudre,Achat,106,Thé,rattache,Boisson non alcoolisée (01.2) : poste 106 Thé (taux normal).
+ehcvm_conso,Petit déjeuner hors menage,Achat,36,Hôtel et services de logement,rattache,"Restauration (11.1) : poste 36, seul poste de la division 11 (taux normal ; CGI art. 195 II-6° n'exonère que cantines et hôpitaux)."
+ehcvm_conso,Déjeuner hors menage,Achat,36,Hôtel et services de logement,rattache,"Restauration (11.1) : poste 36, seul poste de la division 11 (taux normal ; CGI art. 195 II-6° n'exonère que cantines et hôpitaux)."
+ehcvm_conso,Dîner hors ménage,Achat,36,Hôtel et services de logement,rattache,"Restauration (11.1) : poste 36, seul poste de la division 11 (taux normal ; CGI art. 195 II-6° n'exonère que cantines et hôpitaux)."
+ehcvm_conso,Collation hors ménage,Achat,36,Hôtel et services de logement,rattache,"Restauration (11.1) : poste 36, seul poste de la division 11 (taux normal ; CGI art. 195 II-6° n'exonère que cantines et hôpitaux)."
+ehcvm_conso,Boissons chaudes hors ménage,Achat,36,Hôtel et services de logement,rattache,"Restauration (11.1) : poste 36, seul poste de la division 11 (taux normal ; CGI art. 195 II-6° n'exonère que cantines et hôpitaux)."
+ehcvm_conso,Boisson non alcoolisée hors ménage,Achat,36,Hôtel et services de logement,rattache,"Restauration (11.1) : poste 36, seul poste de la division 11 (taux normal ; CGI art. 195 II-6° n'exonère que cantines et hôpitaux)."
