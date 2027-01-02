@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import configparser
 import os
+from pathlib import Path
 
 from openfisca_ceq_afrique_ouest.data_ceq_correspondence import (
     ceq_input_by_harmonized_variable,
@@ -80,41 +81,83 @@ def _classes():
     return ColumnLineage, Target
 
 
-def cibles(country: str, survey_year: int, targets_file: str | None = None) -> tuple:
-    """Cibles externes de ``country`` : recettes simulées de ``tableau_16`` et consommation finale des ménages
-    de ``calage`` (année ``survey_year``). Vide sans fichier de cibles ou avant openfisca-policy-app 0.12."""
-    classes = _classes()
-    targets_file = targets_file or fichier_des_cibles()
-    if classes is None or targets_file is None:
-        return ()
-    _, Target = classes
+FICHIER_RECETTES_PUBLIEES = Path(__file__).parent / "data" / "recettes_publiees.yaml"
+
+
+def _recettes_du_depot(country: str, annee: int) -> list[dict]:
+    """Lignes de :data:`FICHIER_RECETTES_PUBLIEES` pour ``country`` et ``annee`` (liste vide sinon)."""
+    import yaml
+
+    registre = yaml.safe_load(FICHIER_RECETTES_PUBLIEES.read_text(encoding="utf-8")) or {}
+    return [
+        {"variable": ligne["variable"], "montant": float(ligne["montant_md"]) * MILLIARD, "annee": int(annee),
+         "libelle": ligne["definition"], "source": f"{ligne['source']} ; {ligne['localisation']}",
+         "consulte_le": str(ligne.get("consulte_le", "")), "note": " ".join(str(ligne.get("note", "")).split())}
+        for ligne in (registre.get(country) or {}).get(int(annee)) or ()
+    ]
+
+
+def _recettes_du_classeur(country: str, survey_year: int, targets_file: str) -> list[dict]:
+    """Recettes de ``tableau_16`` (années de :data:`ANNEE_TABLEAU_16`, servies aux seules enquêtes TaxIneQ de
+    ``year_by_country`` qu'elles accompagnent depuis 2020) et consommation finale de ``calage`` (année de l'enquête)."""
     import pandas as pd
+
+    from openfisca_ceq_afrique_ouest.data import year_by_country
 
     source = os.path.basename(targets_file)
     resultat = []
-    tableau = pd.read_excel(targets_file, sheet_name="tableau_16", header=[0, 1], index_col=0)
-    pays = tableau[LIBELLE_TABLEAU_16[country]]
-    annee = ANNEE_TABLEAU_16[country]
-    decalage = (f" ; chiffres {annee} pour une enquête {survey_year} : écart attendu de l'ordre de la croissance"
-                if annee != survey_year else "")
-    for ligne, variable in VARIABLE_PAR_LIGNE.items():
-        lignes = SOUS_LIGNES_ACCISES if ligne == "Excise taxes" else (ligne,)
-        if not all(str(pays.loc[sous, "Included in the analysis (YES/NO)"]).strip() == "YES" for sous in lignes):
-            continue
-        resultat.append(Target(
-            variable, float(pays.loc[ligne, "Millions FCFA"]) * MILLIARD, measure="sum", year=annee,
-            label=f"Recettes : {ligne}", source=f"{source}, feuille tableau_16",
-            note="montant en milliards malgré l'en-tête « Millions FCFA » ; recettes administratives, assiette "
-                 "plus large que l'enquête" + decalage + NOTE_PAR_VARIABLE.get(variable, "")))
+    if survey_year == year_by_country.get(country):
+        tableau = pd.read_excel(targets_file, sheet_name="tableau_16", header=[0, 1], index_col=0)
+        pays = tableau[LIBELLE_TABLEAU_16[country]]
+        annee = ANNEE_TABLEAU_16[country]
+        decalage = (f" ; chiffres {annee} pour une enquête {survey_year} : écart attendu de l'ordre de la "
+                    "croissance" if annee != survey_year else "")
+        for ligne, variable in VARIABLE_PAR_LIGNE.items():
+            lignes = SOUS_LIGNES_ACCISES if ligne == "Excise taxes" else (ligne,)
+            if not all(str(pays.loc[sous, "Included in the analysis (YES/NO)"]).strip() == "YES"
+                       for sous in lignes):
+                continue
+            resultat.append({
+                "variable": variable, "montant": float(pays.loc[ligne, "Millions FCFA"]) * MILLIARD, "annee": annee,
+                "libelle": f"Recettes : {ligne}", "source": f"{source}, feuille tableau_16", "consulte_le": "",
+                "note": "montant en milliards malgré l'en-tête « Millions FCFA » ; recettes administratives, "
+                        "assiette plus large que l'enquête" + decalage + NOTE_PAR_VARIABLE.get(variable, "")})
     calage = pd.read_excel(targets_file, sheet_name="calage")
     conso = calage.loc[(calage["iso"] == ISO[country]) & (calage["year"] == survey_year)
                        & (calage["DESC_3"] == CONSOMMATION_MENAGES)]
     if len(conso) == 1:
-        resultat.append(Target(
-            "consumption", float(conso["montant"].iloc[0]) * MILLIARD, measure="sum", year=survey_year,
-            label="Consommation finale des ménages (comptes nationaux)", source=f"{source}, feuille calage",
-            note="comptabilité nationale : l'enquête la sous-estime d'ordinaire"))
-    return tuple(resultat)
+        resultat.append({
+            "variable": "consumption", "montant": float(conso["montant"].iloc[0]) * MILLIARD, "annee": survey_year,
+            "libelle": "Consommation finale des ménages (comptes nationaux)", "source": f"{source}, feuille calage",
+            "consulte_le": "", "note": "comptabilité nationale : l'enquête la sous-estime d'ordinaire"})
+    return resultat
+
+
+def recettes_publiees(country: str, survey_year: int, targets_file: str | None = None) -> list[dict]:
+    """Recettes publiées (et consommation finale des ménages) de ``country`` pour l'enquête ``survey_year`` :
+    ``{variable, montant (FCFA), annee, libelle, source, consulte_le, note}``.
+
+    Lignes du dépôt (:data:`FICHIER_RECETTES_PUBLIEES`, sourcées et datées) pour l'année de l'enquête ; à défaut, le
+    classeur des coauteurs (``[ceq] targets_file``), seulement pour l'enquête TaxIneQ qu'il accompagne. Une enquête
+    d'une autre année (EHCVM 2018, 2021) ne reçoit jamais les recettes 2011-2015 du classeur (issue #102, Q494 a)."""
+    du_depot = _recettes_du_depot(country, survey_year)
+    if du_depot:
+        return du_depot
+    targets_file = targets_file or fichier_des_cibles()
+    return _recettes_du_classeur(country, survey_year, targets_file) if targets_file else []
+
+
+def cibles(country: str, survey_year: int, targets_file: str | None = None) -> tuple:
+    """Cibles externes de ``country`` pour l'enquête ``survey_year`` (:func:`recettes_publiees`), au format
+    ``Target`` d'openfisca-policy-app. Vide sans recette publiée de l'année ou avant openfisca-policy-app 0.12."""
+    classes = _classes()
+    if classes is None:
+        return ()
+    _, Target = classes
+    return tuple(
+        Target(r["variable"], r["montant"], measure="sum", year=r["annee"], label=r["libelle"], source=r["source"],
+               note=r["note"])
+        for r in recettes_publiees(country, survey_year, targets_file))
 
 
 def lignage(country: str, missing: dict[str, list[str]] | None = None) -> tuple:

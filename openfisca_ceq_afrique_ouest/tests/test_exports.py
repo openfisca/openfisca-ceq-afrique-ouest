@@ -68,6 +68,7 @@ def test_commande_ecrit_bases_tableaux_et_parametres(tmp_path):
     dossier = exports.main(
         ["--pays", "mali", "--annee", "2011", "--legislation", "senegal", "--sortie", str(tmp_path), "--sans-graphes"],
         build_scenario=construire,
+        lire_recettes=lambda pays, annee: [],
     )
     assert appels == [
         (
@@ -83,6 +84,7 @@ def test_commande_ecrit_bases_tableaux_et_parametres(tmp_path):
         "inegalites.csv",
         "moyennes_par_decile.csv",
         "incidence_par_decile.csv",
+        "coefficients_passage.csv",
         "parametres.json",
     }
     incidence = pd.read_csv(dossier / "incidence_par_decile.csv", index_col=0)
@@ -95,6 +97,7 @@ def test_commande_ecrit_bases_tableaux_et_parametres(tmp_path):
     parametres = json.loads((dossier / "parametres.json").read_text(encoding="utf-8"))
     assert parametres["legislation"] == "senegal"
     assert parametres["postes_ignores"] == ["poste_02_1_1"]
+    assert parametres["coefficients_passage"] == "aucune recette publiée pour l'année de l'enquête"
 
 
 def test_graphes(tmp_path):
