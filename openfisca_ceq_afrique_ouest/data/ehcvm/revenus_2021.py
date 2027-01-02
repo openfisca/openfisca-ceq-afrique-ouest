@@ -176,8 +176,8 @@ class ConfigPays:
     « 75% (3/4) »… lues par le nombre en tête) ; indépendants, bénéfice annuel × ``s10q22`` (4 tranches, centre de
     tranche : 12,5, 37,5, 62,5 et 87,5 %), avant le bornage par la consommation. Part manquante : 100 %. Charges
     d'élevage inchangées (agrégées au ménage). Journalisé (``part_menage_<volet>`` de :data:`JOURNAL_CORRECTIONS`).
-    ``False`` : règle CIV (garde inchangée). SEN 2021 et 2018 : oui (#91, mesure tbs-explorer du 31/12/2026) ;
-    CIV et MLI : non tant que la question à roadmap n'est pas tranchée."""
+    ``False`` : règle antérieure à #91. Tous les pays et millésimes : oui (SEN le 31/12/2026, mesure tbs-explorer ;
+    CIV et MLI le 01/01/2027, Q477 a : la garde CIV #104 porte cet écart documenté, comme pour #71)."""
     modep_don: str = "Don"
     deflateur: str | None = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
@@ -249,6 +249,8 @@ CIV_2021 = ConfigPays(
                   TablePeche("s18_5_me", ("s18q25",), "s18q25a__0", "s18q06_2")),
     # Issue #71 : ventes mensuelles × mois de saison (18.06), voir ConfigPays.peche_table_mois.
     peche_table_mois="s18_1_me",
+    # Issue #91, Q477 a (01/01/2027) : parts du revenu qui reviennent au ménage ; hérité par SEN, MLI et CIV 2018.
+    parts_du_menage=True,
     s15_libelles={
         1: "Don de céréales", 2: "Don de farines", 3: "Don de nourriture pour les élèves",
         4: "Nourriture contre travail", 5: "Supplément alimentaire", 6: "Travaux publics à haute intensité",
@@ -293,8 +295,6 @@ SEN_2021 = dataclasses.replace(
     # achats d'animaux s17q09 sortis des charges (investissement en cheptel). Propre au SEN : CIV/MLI inchangés.
     elevage_lait_transforme=True,
     elevage_achats_animaux_en_charge=False,
-    # 31/12 (issue #91) : parts du revenu qui reviennent au ménage (s17q12, s17q20, s10q22) ; hérité par SEN 2018.
-    parts_du_menage=True,
     # 24/12 (décision A, analyse MLI) : propriétaires absents du registre rattachés au chef (journalisé). Effet SEN :
     # 0 ligne s10 (les 2 805 lignes s10b sans propriétaire sont vides : s10q15__0 NaN, marge nulle), 23 ventes
     # d'élevage (rev_i_agricoles −32,01 → −29,80 Md pondérés).

@@ -7,7 +7,8 @@ volet ``inc`` : lignes, empreinte ``hash_pandas_object``, totaux pondérés par 
 NaN. Le paquet ivoirien n'est pas importé (dépendance optionnelle, absente de l'environnement de ce dépôt).
 Un écart ici est un écart de portage : ne JAMAIS ajuster ces valeurs pour faire passer le test.
 
-Seule exception, voulue et documentée : issue #71 (ventes de pêche mensuelles annualisées par les mois de saison,
+Exceptions voulues et documentées : issue #91 (parts du revenu qui reviennent au ménage, ``ConfigPays.parts_du_menage``,
+Q477 a du 01/01/2027), qui change ``rev_i_agricoles``, les indépendants et l'empreinte ; et issue #71 (ventes de pêche mensuelles annualisées par les mois de saison,
 ``ConfigPays.peche_table_mois``), qui change ``rev_i_agricoles`` et l'empreinte ; la référence du dépôt ivoirien
 porte encore la règle antérieure (ventes d'un mois, charges sur 12 mois).
 """
@@ -24,7 +25,8 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import COLONNES_INC
 
 GARDE_CIV_2021 = {
     # Issue #71 (pêche annualisée) : empreinte avant 3329505910881841597.
-    'inc_hash': 3180381624189328539,
+    # Issue #91 (parts du ménage, Q477 a) : empreinte avant 3180381624189328539.
+    'inc_hash': 5933178242531660987,
     'inc_lignes': 64491,
     'inc_nan': {'cov_i_cadre': 38197,
                 'cov_i_categorie_CGU': 64491,
@@ -63,13 +65,16 @@ GARDE_CIV_2021 = {
                    'cov_m_urbain_rural': 44322470.11405182,
                    'pond_i': 30747351649.872772,
                    # Issue #71 : pêche brute +10,01 -> +43,81 Md ; avant 1352636962340.1238.
-                   'rev_i_agricoles': 1386436767177.7778,
+                   # Issue #91 (parts du ménage, Q477 a) : 1 386,44 -> 1 377,40 Md ; avant 1386436767177.7778.
+                   'rev_i_agricoles': 1377400195915.6682,
                    'rev_i_autoconsommation': 912029677553.6849,
                    'rev_i_autres': 48105175411.65161,
                    'rev_i_autres_revenus_capital': 55444388384.87244,
                    'rev_i_autres_transferts': 484049430635.9612,
-                   'rev_i_independants_Ntaxe': 1828837394575.251,
-                   'rev_i_independants_taxe': 455513073905.44794,
+                   # Issue #91 : 1 828,84 -> 1 765,74 et 455,51 -> 428,78 Md ; avant 1828837394575.251 et
+                   # 455513073905.44794.
+                   'rev_i_independants_Ntaxe': 1765743345701.5713,
+                   'rev_i_independants_taxe': 428778053336.33923,
                    'rev_i_locatifs': 156174791082.56683,
                    'rev_i_loyers_imputes': 1004054086954.4541,
                    'rev_i_pensions': 253225201523.6406,
@@ -168,7 +173,5 @@ def test_parts_du_menage_lecture_des_modalites():
 
 
 def test_parts_du_menage_par_pays():
-    """Issue #91 : appliquées au Sénégal (2021, hérité par 2018) ; CIV et MLI inchangés (garde CIV #104)."""
-    assert r.SEN_2021.parts_du_menage
-    assert not r.CIV_2021.parts_du_menage
-    assert not r.MLI_2021.parts_du_menage
+    """Issue #91 : appliquées partout (SEN le 31/12/2026 ; CIV et MLI le 01/01/2027, Q477 a)."""
+    assert r.SEN_2021.parts_du_menage and r.CIV_2021.parts_du_menage and r.MLI_2021.parts_du_menage
