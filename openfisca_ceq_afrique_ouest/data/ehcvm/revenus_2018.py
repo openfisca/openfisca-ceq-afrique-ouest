@@ -186,6 +186,7 @@ SEN_2018 = replace(
     salaires_nourriture=False,
     emploi_secondaire=False,
     cultures_main_oeuvre=False,
+    individus_residents=False,  # Q483 a appliquée au SEN 2021 seul ici ; 2018 dans l'extension (Q484 a)
     s15_beneficie="s15q02",
     s15_col_individu="s15q03", s15_col_benef_prefix="s15q04", s15_col_receptions="s15q05",
     s15_col_duree_valeur="s15q06a", s15_col_duree_unite="s15q06b",

@@ -212,7 +212,8 @@ class ConfigPays:
     ``hhsize`` d'``ehcvm_welfare`` est le nombre de résidents (vérifié : égalité dans les 7 120 ménages du SEN
     2021), alors que la table porte aussi 1 253 non-résidents (830 ménages). Sans cette option, les grandeurs
     partagées par tête (``dtot / hhsize``, loyer imputé, autoconsommation, dons) sont comptées pour les
-    non-résidents en plus. Journalisé (``non_residents_exclus``). Tous pays : non (#96, question à l'auteur)."""
+    non-résidents en plus. Journalisé (``non_residents_exclus``). SEN 2021 : oui (#96, Q483 a du 02/01/2027) ; autres enquêtes : non
+    (extension Q484 a, PR suivante)."""
     modep_don: str = "Don"
     deflateur: str | None = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
@@ -346,6 +347,8 @@ SEN_2021 = dataclasses.replace(
     salaires_nourriture=True,
     emploi_secondaire=True,
     cultures_main_oeuvre=True,
+    # 02/01/2027 (Q483 a, décision de l'auteur) : non-résidents retirés du tableau individuel (1 253 individus).
+    individus_residents=True,
     codes={
         "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
                    "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
