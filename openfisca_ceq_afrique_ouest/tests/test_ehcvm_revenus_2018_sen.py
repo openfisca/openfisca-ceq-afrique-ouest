@@ -20,8 +20,9 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
 
 TOTAUX_MD = {  # totaux pondérés (pond_i), milliards de FCFA
     "rev_i_salaires_formels": 982.638, "rev_i_salaires_informels": 945.765,
-    "rev_i_independants_taxe": 356.184, "rev_i_independants_Ntaxe": 712.911,
-    "rev_i_agricoles": 209.321,  # avant #72 (SEN 2018, ventes de pêche non annualisées) : 93.549
+    # #91 (parts du ménage s17q12, s17q20, s10q22, héritées de SEN 2021) : avant, 356.184, 712.911 et 209.321.
+    "rev_i_independants_taxe": 347.833, "rev_i_independants_Ntaxe": 699.203,
+    "rev_i_agricoles": 189.158,  # avant #72 (SEN 2018, ventes de pêche non annualisées) : 93.549
     "rev_i_autres": 387.279, "rev_i_pensions": 131.831, "rev_i_locatifs": 75.860,
     "rev_i_autres_revenus_capital": 16.662, "rev_i_autres_transferts": 767.618,
     "rev_i_autoconsommation": 189.202, "rev_i_loyers_imputes": 806.385, "cov_i_conso": 8427.707,
@@ -31,7 +32,7 @@ TOTAUX_MD = {  # totaux pondérés (pond_i), milliards de FCFA
 def test_sen_2018_regles_2021_et_civ_inchangee():
     """SEN 2018 garde les options SEN 2021 ; CIV 2018 n'a aucune des nouvelles options."""
     for champ in ("bornage_agricole", "elevage_lait_transforme", "proprietaire_hors_registre",
-                  "dons_en_nature_dans_revenus", "pension_alimentaire_en_transfert_prive"):
+                  "dons_en_nature_dans_revenus", "pension_alimentaire_en_transfert_prive", "parts_du_menage"):
         assert getattr(m.SEN_2018, champ) == getattr(r21.SEN_2021, champ)
     assert m.SEN_2018.numeros_membre_negatifs_manquants
     assert not m.CIV_2018.numeros_membre_negatifs_manquants
@@ -60,7 +61,7 @@ def test_garde_sen_2018():
     for colonne, attendu in TOTAUX_MD.items():
         assert (inc[colonne] * inc["pond_i"]).sum() / 1e9 == pytest.approx(attendu, abs=1e-3), colonne
     assert (inc["rev_i_transferts_publics"] * inc["pond_i"]).sum() / 1e9 == pytest.approx(37.307, abs=1e-3)
-    assert journal["independants_2018"]["planchees"] == 40
+    assert journal["independants_2018"]["planchees"] == 37  # #91 (parts s10q22 avant bornage) : avant, 40
     prdt = p.construire_produits(p.SEN_2018_PRODUITS)
     assert len(prdt) == 273055
 
