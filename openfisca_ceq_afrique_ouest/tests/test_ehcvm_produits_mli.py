@@ -25,9 +25,10 @@ pytestmark = pytest.mark.skipif(
     repertoire_collection(pr.MLI_2021_PRODUITS.enquete) is None, reason="collection EHCVM Mali 2021 introuvable"
 )
 
-REFERENCE = {  # figé le 24/12/2026 (lot 8b)
-    "lignes": 138421, "hash": 3015179955421268968,
-    "totaux": {"bien_durable": 2332.0, "depense": 12972030646.772758, "prod_id": 8734606.0},
+REFERENCE = {  # figé le 24/12/2026 (lot 8b) ; mis à jour le 02/01/2027 (Q498 a, rattachement #105 actif)
+    # Avant Q498 a : lignes 138421, hash 3015179955421268968, depense 12972030646.772758, prod_id 8734606.0.
+    "lignes": 154753, "hash": 3466534635348323285,
+    "totaux": {"bien_durable": 2332.0, "depense": 15564330559.44834, "prod_id": 10227412.0},
 }
 COLONNES = ["hh_id", "prod_id", "depense", "bien_durable"]
 PROD_ID_CIBLE = set(range(2, 84)) | set(range(101, 121)) | {200}
@@ -65,7 +66,7 @@ def test_produits_mli_2021_tous_les_prod_id_dans_la_nomenclature_cible():
     assert set(prdt["prod_id"].unique()) - PROD_ID_CIBLE == set()
     corr = pr.correspondance(pr.MLI_2021_PRODUITS)
     assert set(corr["prod_id"].dropna().astype(int)) <= PROD_ID_CIBLE
-    assert set(corr["methode"]) <= {"exact", "proche", "agrege", "incertain", "sans_equivalent"}
+    assert set(corr["methode"]) <= {"exact", "proche", "agrege", "incertain", "sans_equivalent", "rattache"}
     assert corr.loc[corr["methode"] == "sans_equivalent", "prod_id"].isna().all()
     # Postes non marchands : toute l'autoconsommation -> 200, tout le loyer imputé -> 83, aucun don rattaché.
     conso = corr[corr["source"] == "ehcvm_conso"]
@@ -75,10 +76,11 @@ def test_produits_mli_2021_tous_les_prod_id_dans_la_nomenclature_cible():
 
 
 def test_produits_mli_2021_couverture_de_la_depense():
-    """Couverture = 1 − (valeur pondérée ``sans_equivalent`` / valeur pondérée totale d'``ehcvm_conso``) ≈ 70,5 %.
+    """Couverture = 1 − (valeur pondérée ``sans_equivalent`` / valeur pondérée totale d'``ehcvm_conso``) ≈ 83,5 %
+    depuis Q498 a (70,5 % avant : aliments hors des 20 postes et restauration désormais rattachés, #105).
     LIMITES : le dénominateur inclut les exclusions délibérées (dons 6,3 %, valeurs d'usage 5,3 %) ; hors elles,
-    les achats sans équivalent pèsent 17,9 % (aliments hors des 20 postes, repas hors domicile, alimentation de
-    cérémonie, investissement logement) ; la part s12 n'est pas dans ce calcul."""
+    les achats sans équivalent pèsent 4,8 % (alimentation de cérémonie, investissement logement, mouture ; 17,9 %
+    avant Q498 a) ; la part s12 n'est pas dans ce calcul."""
     dossier = verifier(pr.MLI_2021_PRODUITS.enquete)
     retraits = pr.retraits_produits(pr.MLI_2021_PRODUITS, dossier, pr._perimetre(pr.MLI_2021_PRODUITS, dossier))
     conso = table(dossier, pr.MLI_2021_PRODUITS.t("ehcvm_conso"), ["depan", "hhweight"])
@@ -88,6 +90,6 @@ def test_produits_mli_2021_couverture_de_la_depense():
     dons = retraits[retraits["motif"] == "don_exclu"]
     assert set(dons["modep"]) == {"Don"} and not (sans["modep"].eq("Don") & sans["motif"].eq("sans_equivalent")).any()
     couverture = 1 - float(sans["montant_pondere"].sum()) / total
-    assert 0.70 < couverture < 0.71, couverture
+    assert 0.83 < couverture < 0.84, couverture  # 0,70-0,71 avant Q498 a
     achats = float(sans.loc[sans["modep"] == "Achat", "montant_pondere"].sum()) / total
-    assert 0.17 < achats < 0.19, achats
+    assert 0.04 < achats < 0.05, achats  # 0,17-0,19 avant Q498 a (reste : cérémonies, logement, mouture)

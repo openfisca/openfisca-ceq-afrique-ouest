@@ -1,0 +1,59 @@
+# Recettes publiées par instrument, pour les coefficients de passage des sorties (issue #102 ; Q494 a, Q461 a).
+# Coefficient de passage = recette publiée / recette simulée, affiché à côté des résultats, jamais appliqué au cas
+# central. Une ligne ne sert qu'à l'année qu'elle porte : aucune recette d'une autre année n'est prise à la place.
+#
+# Sénégal 2021 : références du pilote de plausibilité de tbs-explorer (docs/notes/plausibilite/references-sen-2021.yaml,
+# rassemblées le 01/01/2027, Q462 a : « à porter dans le dépôt d'étude »), recopiées avec leur source et leur date.
+# Les années des enquêtes TaxIneQ (2011, 2014) gardent le classeur des coauteurs (feuille tableau_16), en lecture seule.
+#
+# Chaque ligne : variable simulée, montant (Md FCFA), année, définition, source, localisation, consultation, note.
+senegal:
+  2021:
+    - variable: personal_income_tax
+      montant_md: 424.106
+      definition: impôts sur le revenu à la charge des personnes physiques, exécution 2021
+      source: rapport d'exécution budgétaire 2022-T4 (MFB)
+      localisation: sn-rapport-execution-budget-2022-t4-ia20231119.pdf, p. 26 imprimée, nomenclature MSFP (annexe)
+      consulte_le: "2027-01-01"
+      note: >-
+        Tout l'IR des personnes physiques, comme la variable simulée (salaires et autres revenus). Pour mémoire,
+        paragraphe 712 « impôts sur les salaires » : 369,0 Md (PLR 2021, annexe I, p. 30, CFCE comprise).
+    - variable: social_security_contributions
+      montant_md: 162.9
+      definition: cotisations IPRES (retraite, 126,406 Md) et CSS (prestations familiales et AT/MP, 36,488 Md), hors FNR
+      source: CIPRES, rapports annuels 2021 (IPRES) et 2022 (CSS), monographies Sénégal
+      localisation: rapport 2021 p. 402, tableau 2.3 IPRES ; rapport 2022 p. 391, tableau 2.3 CSS
+      consulte_le: "2027-01-01"
+      note: >-
+        Produits comptables (droits constatés). Hors FNR (pensions des fonctionnaires, 133,3 Md de recettes en 2021,
+        part employeur de l'État comprise).
+    - variable: value_added_tax
+      montant_md: 913.501
+      definition: impôts sur la valeur ajoutée, exécution 2021
+      source: rapport d'exécution budgétaire 2022-T4 (MFB)
+      localisation: sn-rapport-execution-budget-2022-t4-ia20231119.pdf, p. 26 imprimée, nomenclature MSFP (annexe)
+      consulte_le: "2027-01-01"
+      note: TVA totale, y compris sur les importations et sur la consommation hors ménages.
+    - variable: customs_duties
+      montant_md: 392.61
+      definition: droits de douane et autres droits à l'importation, exécution 2021
+      source: rapport d'exécution budgétaire 2022-T4 (MFB)
+      localisation: sn-rapport-execution-budget-2022-t4-ia20231119.pdf, p. 26 imprimée, nomenclature MSFP (annexe)
+      consulte_le: "2027-01-01"
+      note: Tous les biens importés, pas seulement la consommation finale des ménages.
+    - variable: excise_taxes
+      montant_md: 252.045
+      definition: accises, tous produits, exécution 2021
+      source: rapport d'exécution budgétaire 2022-T4 (MFB)
+      localisation: sn-rapport-execution-budget-2022-t4-ia20231119.pdf, p. 26 imprimée, nomenclature MSFP (annexe)
+      consulte_le: "2027-01-01"
+      note: >-
+        Produits pétroliers compris (taxe spécifique non simulée). Alcool et tabac seuls : 29,2 Md (OCDE, Revenue
+        Statistics in Africa, code 5121, 2021).
+    - variable: consumption
+      montant_md: 11969.858
+      definition: dépenses de consommation finale des ménages 2021 (P.3)
+      source: ANSD, comptes nationaux base 2021 (CN2025 provisoire, septembre 2026)
+      localisation: feuille « Ressources et emplois de B&S », ligne 12
+      consulte_le: "2027-01-01"
+      note: Comptabilité nationale, plus large que l'agrégat de l'enquête.

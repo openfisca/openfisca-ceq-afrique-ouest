@@ -170,6 +170,50 @@ class ConfigPays:
     ``rev_i_autres_transferts`` (transferts privés reçus) et non dans ``rev_i_pensions`` (pensions de sécurité
     sociale : retraite, veuvage/orphelinat, invalidité). SEN 2021 : oui (Q329 a, décision de l'auteur du 29/12/2026,
     instruction des désaccords E5) ; CIV et MLI : non (inchangés)."""
+    parts_du_menage: bool = False
+    """Applique la part du revenu qui revient au ménage, demandée par le questionnaire (issue #91) : élevage, ventes
+    sur pied ``s17q13 − s17q14`` × ``s17q12`` / 100 et ventes de viande ``s17q21`` × ``s17q20`` (modalités « 75% »,
+    « 75% (3/4) »… lues par le nombre en tête) ; indépendants, bénéfice annuel × ``s10q22`` (4 tranches, centre de
+    tranche : 12,5, 37,5, 62,5 et 87,5 %), avant le bornage par la consommation. Part manquante : 100 %. Charges
+    d'élevage inchangées (agrégées au ménage). Journalisé (``part_menage_<volet>`` de :data:`JOURNAL_CORRECTIONS`).
+    ``False`` : règle antérieure à #91. Tous les pays et millésimes : oui (SEN le 31/12/2026, mesure tbs-explorer ;
+    CIV et MLI le 01/01/2027, Q477 a : la garde CIV #104 porte cet écart documenté, comme pour #71)."""
+    # --- Composantes du questionnaire lues sur option (issue #96, matrice de couverture tbs-explorer) -----------
+    # Aucune n'a d'équivalent dans les do-files TaxIneQ (ESPS 2011, EMOP 2011, ENV 2015), qui prennent un revenu
+    # déclaré sans charges : ce sont des composantes que le builder EHCVM, qui calcule la marge ventes − charges,
+    # n'avait pas lues. Défaut : règle antérieure à #96 (CIV, MLI et SEN 2018 inchangés).
+    independants_salaires_verses: bool = False
+    """Déduit du bénéfice mensuel des indépendants les salaires versés à la main-d'œuvre de l'entreprise
+    ``s10q62d_1`` à ``s10q62d_4`` (10.62d, « salaire versé au cours de cette période » : dernier mois où
+    l'entreprise a fonctionné, comme 10.46-10.54), avant × mois d'activité ``s10q59``. Journalisé
+    (``salaires_verses_independants``). SEN 2021 : oui (#96)."""
+    independants_frais_administratifs: bool = False
+    """Déduit du bénéfice annuel les frais administratifs non réglementaires ``s10q57`` (12 derniers mois), comme
+    la patente ``s10q55`` et les autres taxes ``s10q56``. Journalisé (``frais_administratifs_independants``).
+    SEN 2021 : oui (#96)."""
+    salaires_nourriture: bool = False
+    """Ajoute au salaire de l'emploi principal la nourriture reçue dans le cadre de l'emploi ``s04q49`` (+ unité ;
+    4.46-4.47 excluent la nourriture des « autres avantages »), comme la variable ``salaire`` d'``ehcvm_individu``.
+    Journalisé (``salaires_nourriture``). SEN 2021 : oui (#96)."""
+    emploi_secondaire: bool = False
+    """Ajoute à ``rev_i_autres`` le revenu de l'emploi secondaire salarié (section 4C, table ``racine_s04c``) :
+    ``s04q58`` + primes ``s04q60`` + avantages ``s04q62`` + nourriture ``s04q64``, chacun annualisé par son unité
+    (somme égale à ``salaire_sec`` d'``ehcvm_individu`` pour les 249 salariés secondaires du SEN 2021). 4.58 n'est
+    posée qu'aux salariés (aucun indépendant ne la renseigne) : pas de double compte avec la section 10.
+    ``rev_i_autres`` comme les trois do-files TaxIneQ (ESPS 2011 ``e14b``, EMOP 2011 ``w35``, ENV 2015 ``i3a``).
+    Journalisé (``emploi_secondaire``). SEN 2021 : oui (#96)."""
+    racine_s04c: str = "s04c_me"
+    cultures_main_oeuvre: bool = False
+    """Ajoute aux charges de cultures du ménage la main-d'œuvre non familiale payée ``s16aq39c_*`` (préparation du
+    sol et semis), ``s16aq41c_*`` (entretien) et ``s16aq43c_*`` (récolte), par parcelle, sommée au ménage comme
+    les intrants ``s16bq09c``. Journalisé (``cultures_main_oeuvre``). SEN 2021 : oui (#96)."""
+    individus_residents: bool = False
+    """Ne garde dans le tableau individuel que les résidents (``resid`` = « Oui » d'``ehcvm_individu``) :
+    ``hhsize`` d'``ehcvm_welfare`` est le nombre de résidents (vérifié : égalité dans les 7 120 ménages du SEN
+    2021), alors que la table porte aussi 1 253 non-résidents (830 ménages). Sans cette option, les grandeurs
+    partagées par tête (``dtot / hhsize``, loyer imputé, autoconsommation, dons) sont comptées pour les
+    non-résidents en plus. Journalisé (``non_residents_exclus``). SEN 2021 : oui (#96, Q483 a du 02/01/2027) ; autres enquêtes : non
+    (extension Q484 a, PR suivante)."""
     modep_don: str = "Don"
     deflateur: str | None = None
     """Colonne de déflateur de ``ehcvm_welfare`` (informatif : ``dtot`` est pris nominal, non déflaté)."""
@@ -241,6 +285,8 @@ CIV_2021 = ConfigPays(
                   TablePeche("s18_5_me", ("s18q25",), "s18q25a__0", "s18q06_2")),
     # Issue #71 : ventes mensuelles × mois de saison (18.06), voir ConfigPays.peche_table_mois.
     peche_table_mois="s18_1_me",
+    # Issue #91, Q477 a (01/01/2027) : parts du revenu qui reviennent au ménage ; hérité par SEN, MLI et CIV 2018.
+    parts_du_menage=True,
     s15_libelles={
         1: "Don de céréales", 2: "Don de farines", 3: "Don de nourriture pour les élèves",
         4: "Nourriture contre travail", 5: "Supplément alimentaire", 6: "Travaux publics à haute intensité",
@@ -295,6 +341,14 @@ SEN_2021 = dataclasses.replace(
     dons_en_nature_dans_revenus=True,
     # 29/12 (Q329 a, décision de l'auteur) : pension alimentaire s05q08 = transfert privé, hors pensions.
     pension_alimentaire_en_transfert_prive=True,
+    # 01/01/2027 (#96, matrice de couverture tbs-explorer) : composantes du questionnaire non lues jusque-là.
+    independants_salaires_verses=True,
+    independants_frais_administratifs=True,
+    salaires_nourriture=True,
+    emploi_secondaire=True,
+    cultures_main_oeuvre=True,
+    # 02/01/2027 (Q483 a, décision de l'auteur) : non-résidents retirés du tableau individuel (1 253 individus).
+    individus_residents=True,
     codes={
         "region": ("dakar", "ziguinchor", "diourbel", "SAINT-LOUIS", "tambacounda", "kaolack", "thies", "louga",
                    "fatick", "kolda", "matam", "kaffrine", "kedougou", "sedhiou"),
@@ -484,9 +538,15 @@ def demographie(config, dossier):
     cle = ["grappe", "menage", "vague"]
     ind = table(dossier, config.t("ehcvm_individu"),
                 ["hhid", "grappe", "menage", "vague", "numind", "hhweight", "age", "sexe", "lien", "mstat",
-                 "region", "milieu", "csp", "sectins", "activ7j"])
+                 "region", "milieu", "csp", "sectins", "activ7j"]
+                + (["resid"] if config.individus_residents else []))
     wel = table(dossier, config.t("ehcvm_welfare"), ["hhid", "hhsize", "dtot"])
     base = ind.merge(wel, on="hhid", how="inner", validate="m:1")
+    if config.individus_residents:
+        resident = base["resid"].astype("string") == config.oui
+        _journaliser_correction(config, "non_residents_exclus", int((~resident).sum()), float((~resident).sum()),
+                                float(base.loc[~resident, "hhweight"].astype("float64").sum()))
+        base = base[resident.to_numpy()].reset_index(drop=True)
 
     col_m = config.colonne_membre
     s01 = table(dossier, config.t("s01_me"), cle + [col_m, "s01q22", "s01q23", "s01q29", "s01q30"]) \
@@ -494,7 +554,8 @@ def demographie(config, dossier):
     s02 = table(dossier, config.t("s02_me"), cle + [col_m, "s02q09", "s02q16"]).rename(columns={col_m: "membres__id"})
     s04b = table(dossier, config.t(config.racine_s04),
                  cle + [col_m, "s04q38", "s04q43", "s04q43_unite", "s04q45", "s04q45_unite", "s04q47",
-                        "s04q47_unite"]).rename(columns={col_m: "membres__id"})
+                        "s04q47_unite"] + (["s04q49", "s04q49_unite"] if config.salaires_nourriture else [])
+                 ).rename(columns={col_m: "membres__id"})
     modules = s01.merge(s02, on=cle + ["membres__id"], how="outer", validate="1:1")
     modules = modules.merge(s04b, on=cle + ["membres__id"], how="outer", validate="1:1")
     base = base.merge(modules, left_on=cle + ["numind"], right_on=cle + ["membres__id"], how="left",
@@ -545,6 +606,13 @@ def demographie(config, dossier):
     out["_salaire_total"] = annualiser(base["s04q43"], base["s04q43_unite"]) \
         + annualiser(base["s04q45"], base["s04q45_unite"]) \
         + annualiser(base["s04q47"], base["s04q47_unite"])
+    if config.salaires_nourriture:
+        nourriture = annualiser(base["s04q49"], base["s04q49_unite"])
+        salarie = base["s04q43"].notna()  # seuls les salariés passent dans les colonnes de salaires
+        _journaliser_correction(config, "salaires_nourriture", int(((nourriture > 0) & salarie).sum()),
+                                float(nourriture[salarie].sum()),
+                                float((nourriture * out["pond_i"])[salarie].sum()))
+        out["_salaire_total"] = out["_salaire_total"] + nourriture
     out["_salaire_formel"] = formel
     out["_a_un_salaire"] = base["s04q43"].notna()
     return out
@@ -604,6 +672,26 @@ def dons_en_nature(config, dossier, demo):
         _journaliser_correction(config, "dons_en_nature", int((dons != 0).sum()), float(par_tete.sum()),
                                 float(np.nansum(par_tete * poids)))
     return par_tete
+
+
+COLONNES_EMPLOI_SECONDAIRE = ("s04q58", "s04q60", "s04q62", "s04q64")
+"""Revenu, primes, avantages et nourriture de l'emploi secondaire salarié (section 4C), chacun avec son unité."""
+
+
+def emploi_secondaire(config, dossier, demo):
+    """Revenu annuel de l'emploi secondaire (:data:`COLONNES_EMPLOI_SECONDAIRE`) aligné sur ``demo`` ; journalisé."""
+    cle = ["grappe", "menage", "vague"]
+    col_m = config.colonne_membre
+    c = table(dossier, config.t(config.racine_s04c),
+              cle + [col_m] + [x for q in COLONNES_EMPLOI_SECONDAIRE for x in (q, f"{q}_unite")])
+    c = c.rename(columns={col_m: "numind"})
+    c["montant"] = sum(annualiser(c[q], c[f"{q}_unite"]) for q in COLONNES_EMPLOI_SECONDAIRE)
+    m = demo[cle + ["numind", "pond_i"]].merge(c[cle + ["numind", "montant"]], on=cle + ["numind"], how="left",
+                                                validate="1:1")
+    montant = m["montant"].fillna(0.0)
+    _journaliser_correction(config, "emploi_secondaire", int((montant > 0).sum()), float(montant.sum()),
+                            float((montant * m["pond_i"]).sum()))
+    return montant.to_numpy()
 
 
 def autoconsommation(config, dossier, demo):
@@ -679,6 +767,46 @@ def _rattacheur(config, demo, volet):
     return rattacher
 
 
+# --- Part du revenu qui revient au ménage (issue #91) ------------------------------------------------------------
+
+def part_en_pourcentage(serie):
+    """Part (0 à 1) lue d'une modalité « 75% », « 75% (3/4) », « 0% » (``s17q20``) ; manquante ou illisible : 1."""
+    nombre = serie.astype("object").astype("string").str.extract(r"^\s*(\d+(?:[.,]\d+)?)\s*%", expand=False)
+    return (pd.to_numeric(nombre.str.replace(",", "."), errors="coerce") / 100.0).fillna(1.0).astype("float64")
+
+
+def part_par_tranche(serie):
+    """Part (0 à 1) au centre de la tranche de ``s10q22`` : « Moins de 25% » 0,125, « Entre 25 & 50% » 0,375,
+    « Entre 50 & 75% » 0,625, « Plus de 75% » 0,875 (« &amp; » de la collection accepté) ; manquante : 1."""
+    texte = serie.astype("object").astype("string").str.replace("&amp;", "&", regex=False).str.strip()
+    nombres = texte.str.extractall(r"(\d+)")[0].astype("float64").groupby(level=0).agg(list)
+    part = pd.Series(np.nan, index=serie.index, dtype="float64")
+    for i, valeurs in nombres.items():
+        libelle = texte.loc[i].lower()
+        if libelle.startswith("moins") and len(valeurs) == 1:
+            part.loc[i] = valeurs[0] / 200.0
+        elif libelle.startswith("plus") and len(valeurs) == 1:
+            part.loc[i] = (valeurs[0] + 100.0) / 200.0
+        elif libelle.startswith("entre") and len(valeurs) == 2:
+            part.loc[i] = (valeurs[0] + valeurs[1]) / 200.0
+        else:
+            raise ValueError(f"modalité de part par tranche inconnue : {serie.loc[i]!r}")
+    return part.fillna(1.0)
+
+
+def _journaliser_part(config, volet, avant, apres, poids):
+    """Journalise sous ``part_menage_<volet>`` les lignes dont la part retire un montant, et le montant retiré."""
+    retire = np.asarray(avant, dtype="float64") - np.asarray(apres, dtype="float64")
+    touche = retire != 0
+    _journaliser_correction(config, f"part_menage_{volet}", int(touche.sum()), float(retire[touche].sum()),
+                            float((retire * np.asarray(poids, dtype="float64"))[touche].sum()))
+
+
+def _poids_lignes(config, dossier, lignes, cle):
+    return lignes[cle].merge(table(dossier, config.t("ehcvm_welfare"), cle + ["hhweight"]), on=cle,
+                             how="left")["hhweight"].astype("float64").fillna(0.0).to_numpy()
+
+
 # --- Indépendants (s10) -------------------------------------------------------------------------------------------
 
 def independants(config, dossier, demo, journal=None):
@@ -687,7 +815,10 @@ def independants(config, dossier, demo, journal=None):
     cle = ["grappe", "menage", "vague"]
     b = table(dossier, config.t(config.racine_s10),
               cle + ["s10q15__0", "s10q46", "s10q47", "s10q48", "s10q49", "s10q50", "s10q51", "s10q52", "s10q53",
-                     "s10q54", "s10q55", "s10q56", "s10q58", "s10q59", "s10q30", "s10q31"])
+                     "s10q54", "s10q55", "s10q56", "s10q58", "s10q59", "s10q30", "s10q31"]
+              + (["s10q22"] if config.parts_du_menage else [])
+              + ([f"s10q62d_{i}" for i in range(1, 5)] if config.independants_salaires_verses else [])
+              + (["s10q57"] if config.independants_frais_administratifs else []))
     wel = table(dossier, config.t("ehcvm_welfare"), cle + ["dtot"])
 
     def z(colonne):
@@ -706,7 +837,23 @@ def independants(config, dossier, demo, journal=None):
     actif = b["s10q58"] == config.oui
     nb_mois = b["s10q59"].astype("float64")
     nb_mois = nb_mois.where(nb_mois.notna(), np.where(actif, 12.0, 0.0))
+    if config.independants_salaires_verses:
+        salaires = sum(z(f"s10q62d_{i}") for i in range(1, 5))
+        retire = (salaires * nb_mois).to_numpy()
+        _journaliser_correction(config, "salaires_verses_independants", int((retire > 0).sum()), retire.sum(),
+                                (retire * _poids_lignes(config, dossier, b, cle)).sum())
+        revenu_mensuel = revenu_mensuel - salaires
     net_annuel = revenu_mensuel * nb_mois - z("s10q55") - z("s10q56")
+    if config.independants_frais_administratifs:
+        frais = z("s10q57").to_numpy()
+        _journaliser_correction(config, "frais_administratifs_independants", int((frais > 0).sum()), frais.sum(),
+                                (frais * _poids_lignes(config, dossier, b, cle)).sum())
+        net_annuel = net_annuel - frais
+    if config.parts_du_menage:
+        part = part_par_tranche(b["s10q22"])
+        avant = net_annuel
+        net_annuel = net_annuel * part.to_numpy()
+        _journaliser_part(config, "independants", avant, net_annuel, _poids_lignes(config, dossier, b, cle))
 
     dtot = b[cle].merge(wel, on=cle, how="left")["dtot"].astype("float64").to_numpy()
     net_annuel = borner_par_conso(net_annuel.to_numpy(), dtot, f"independants_{config.enquete.millesime}",
@@ -819,7 +966,24 @@ def cultures(config, dossier, demo, borne=None):
     vente = d["s16dq06"].astype("float64").fillna(0.0) + d["s16dq10"].astype("float64").fillna(0.0)
     vente.index = pd.MultiIndex.from_frame(d[ids])
     charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
+    if config.cultures_main_oeuvre:
+        charges_menage = charges_menage.add(_main_oeuvre_cultures(config, dossier, demo), fill_value=0.0)
     return _marge(config, demo, "cultures", ids, [(vente, d["s16dq07"].to_numpy())], charges_menage, borne)
+
+
+COLONNES_MAIN_OEUVRE_CULTURES = tuple(f"s16aq{q}c_{i}" for q in (39, 41, 43) for i in range(1, 5))
+"""Montants payés à la main-d'œuvre non familiale (16A.39c, 41c, 43c), quatre catégories de travailleurs chacun."""
+
+
+def _main_oeuvre_cultures(config, dossier, demo):
+    """Main-d'œuvre non familiale payée (:data:`COLONNES_MAIN_OEUVRE_CULTURES`), sommée par ménage ; journalisée."""
+    ids = ["grappe", "menage", "vague"]
+    a = table(dossier, config.t("s16a_me"), ids + list(COLONNES_MAIN_OEUVRE_CULTURES))
+    montant = a[list(COLONNES_MAIN_OEUVRE_CULTURES)].apply(pd.to_numeric, errors="coerce").fillna(0.0).sum(axis=1)
+    par_menage = montant.groupby([a["grappe"], a["menage"], a["vague"]]).sum()
+    _journaliser_correction(config, "cultures_main_oeuvre", int((montant > 0).sum()), float(montant.sum()),
+                            float((montant * _poids_lignes(config, dossier, a, ids)).sum()))
+    return par_menage
 
 
 def elevage(config, dossier, demo, borne=None):
@@ -833,6 +997,8 @@ def elevage(config, dossier, demo, borne=None):
             "s17q50", "s17q51", "s17q54", "s17q55", "s17q57", "s17q59", "s17q61"]
     if config.elevage_lait_transforme:
         cols = cols + ["s17q40", "s17q41__0"]
+    if config.parts_du_menage:
+        cols = cols + ["s17q12", "s17q20"]
     if config.elevage_lait_seuil_annuel is not None:
         cols = cols + ["s17q31a"]
     if config.elevage_aliments_seuil is not None:
@@ -856,10 +1022,20 @@ def elevage(config, dossier, demo, borne=None):
     if config.elevage_aliments_seuil is not None:
         aliments = _aliments_total_periode(config, dossier, s17, z, aliments, ids)
 
+    sur_pied = z("s17q13") - z("s17q14")
+    viande = z("s17q21")
+    if config.parts_du_menage:
+        poids_l = _poids_lignes(config, dossier, s17, ids)
+        avant = sur_pied + viande
+        part_sur_pied = s17["s17q12"].astype("float64").fillna(100.0) / 100.0
+        sur_pied = sur_pied * part_sur_pied
+        viande = viande * part_en_pourcentage(s17["s17q20"])
+        _journaliser_part(config, "elevage", avant, sur_pied + viande, poids_l)
+
     ventes_items = []
     for vente, owner in [
-        (z("s17q13") - z("s17q14"), s17["s17q15__0"]),
-        (z("s17q21"), s17["s17q22__0"]),
+        (sur_pied, s17["s17q15__0"]),
+        (viande, s17["s17q22__0"]),
         (z("s17q26"), s17["s17q27__0"]),
         (lait, s17["s17q36__0"]),
         (z("s17q46") * z("s17q43"), s17["s17q47__0"]),
@@ -1210,6 +1386,8 @@ def construire(config, dossier=None, journal=None, sante=False, chiffre_affaires
     out["rev_i_autres"] = montant("s05q13", "s05q14")
     if config.dons_en_nature_dans_revenus:
         out["rev_i_autres"] = out["rev_i_autres"] + dons_en_nature(config, dossier, demo)
+    if config.emploi_secondaire:
+        out["rev_i_autres"] = out["rev_i_autres"] + emploi_secondaire(config, dossier, demo)
     out["rev_i_autres_transferts"] = transferts_prives_recus(config, dossier, demo, journal)[0]
     if config.pension_alimentaire_en_transfert_prive:
         out["rev_i_autres_transferts"] = out["rev_i_autres_transferts"] + pension_alimentaire
