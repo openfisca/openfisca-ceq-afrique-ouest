@@ -12,7 +12,7 @@ cote_d_ivoire:
     - variable: other_income
       colonne: rev_i_autres
       motif: >-
-        un ménage (hhid 6732, poids 4 661, 99,8e centile des poids) porte 58 % du total pondéré (28,0 Md sur 48,1) :
-        6 M FCFA d'« autres revenus » (s05q14), cohérents avec sa consommation et gardés ; 144 personnes seulement
-        déclarent un montant
+        deux ménages portent 23 % du total pondéré (192,0 Md) : hhid 6732 (poids 4 661, 99,9e centile des poids des
+        ménages), 28,0 Md (14,6 %), 6 M FCFA d'« autres revenus » (s05q14) cohérents avec sa consommation ; hhid 4802
+        (poids 894), 16,1 Md (8,4 %), 18 M FCFA ; valeurs gardées ; 552 personnes seulement ont un montant non nul
       source: openfisca-ceq-afrique-ouest#108, Q500 a

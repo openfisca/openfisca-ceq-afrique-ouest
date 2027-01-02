@@ -110,7 +110,7 @@ def test_graphes(tmp_path):
 
 def test_avertissements_dans_les_exports(tmp_path):
     """Q500 a (#108) : un agrégat non publiable seul est repris dans parametres.json et AVERTISSEMENTS.md."""
-    avertissement = {"variable": "other_income", "colonne": "rev_i_autres", "motif": "un ménage porte 58 %",
+    avertissement = {"variable": "other_income", "colonne": "rev_i_autres", "motif": "deux ménages portent 23 %",
                      "source": "#108"}
     dossier = exports.main(
         ["--pays", "mali", "--annee", "2011", "--sortie", str(tmp_path), "--sans-graphes"],
@@ -120,7 +120,7 @@ def test_avertissements_dans_les_exports(tmp_path):
     )
     parametres = json.loads((dossier / "parametres.json").read_text(encoding="utf-8"))
     assert parametres["avertissements"] == [
-        "other_income (rev_i_autres) : non publiable seul ; un ménage porte 58 % (#108)"]
+        "other_income (rev_i_autres) : non publiable seul ; deux ménages portent 23 % (#108)"]
     assert "non publiable seul" in (dossier / "AVERTISSEMENTS.md").read_text(encoding="utf-8")
 
 
@@ -129,5 +129,5 @@ def test_registre_des_avertissements():
 
     civ = avertissements("cote_d_ivoire", 2021)
     assert [(a["variable"], a["colonne"]) for a in civ] == [("other_income", "rev_i_autres")]
-    assert "58 %" in civ[0]["motif"] and "Q500 a" in civ[0]["source"]
+    assert "23 %" in civ[0]["motif"] and "192,0 Md" in civ[0]["motif"] and "Q500 a" in civ[0]["source"]
     assert avertissements("cote_d_ivoire", 2018) == [] and avertissements("mali", 2011) == []
