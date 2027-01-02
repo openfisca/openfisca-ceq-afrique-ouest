@@ -19,13 +19,16 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.production import configurations
 from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
 
 TOTAUX_MD = {  # totaux pondérés (pond_i), milliards de FCFA
-    "rev_i_salaires_formels": 982.638, "rev_i_salaires_informels": 945.765,
+    # #96 (Q484 a, 02/01/2027), valeurs avant : rev_i_salaires_formels 982.638 ; rev_i_salaires_informels 945.765 ;
+    # rev_i_independants_taxe 347.833 ; rev_i_independants_Ntaxe 699.203 ; rev_i_agricoles 189.158 ; rev_i_autres
+    # 387.279 ; rev_i_autoconsommation 189.202 ; rev_i_loyers_imputes 806.385 ; cov_i_conso 8427.707.
+    "rev_i_salaires_formels": 1004.954, "rev_i_salaires_informels": 999.923,
     # #91 (parts du ménage s17q12, s17q20, s10q22, héritées de SEN 2021) : avant, 356.184, 712.911 et 209.321.
-    "rev_i_independants_taxe": 347.833, "rev_i_independants_Ntaxe": 699.203,
-    "rev_i_agricoles": 189.158,  # avant #72 (SEN 2018, ventes de pêche non annualisées) : 93.549
-    "rev_i_autres": 387.279, "rev_i_pensions": 131.831, "rev_i_locatifs": 75.860,
+    "rev_i_independants_taxe": 249.223, "rev_i_independants_Ntaxe": 470.619,
+    "rev_i_agricoles": 170.165,  # avant #72 (SEN 2018, ventes de pêche non annualisées) : 93.549
+    "rev_i_autres": 447.47, "rev_i_pensions": 131.831, "rev_i_locatifs": 75.860,
     "rev_i_autres_revenus_capital": 16.662, "rev_i_autres_transferts": 767.618,
-    "rev_i_autoconsommation": 189.202, "rev_i_loyers_imputes": 806.385, "cov_i_conso": 8427.707,
+    "rev_i_autoconsommation": 189.195, "rev_i_loyers_imputes": 805.979, "cov_i_conso": 8424.197,
 }
 
 
@@ -57,11 +60,12 @@ def test_garde_sen_2018():
         pytest.skip("collection EHCVM Sénégal 2018 introuvable")
     journal = {}
     inc = m.construire(m.SEN_2018, journal=journal)
-    assert (len(inc), inc["hh_id"].nunique()) == (66120, 7156)
+    assert (len(inc), inc["hh_id"].nunique()) == (66109, 7156)  # Q483 a : 11 non-résidents retirés (66 120 avant)
     for colonne, attendu in TOTAUX_MD.items():
         assert (inc[colonne] * inc["pond_i"]).sum() / 1e9 == pytest.approx(attendu, abs=1e-3), colonne
     assert (inc["rev_i_transferts_publics"] * inc["pond_i"]).sum() / 1e9 == pytest.approx(37.307, abs=1e-3)
-    assert journal["independants_2018"]["planchees"] == 37  # #91 (parts s10q22 avant bornage) : avant, 40
+    # #96 (Q484 a) : salaires versés déduits, plus de marges au plancher (avant : 37 ; avant #91 : 40).
+    assert journal["independants_2018"]["planchees"] == 48
     prdt = p.construire_produits(p.SEN_2018_PRODUITS)
     assert len(prdt) == 273055
 

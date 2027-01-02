@@ -382,8 +382,14 @@ def test_sen_2021_composantes_96():
     variable ``salaire_sec`` d'``ehcvm_individu``."""
     from openfisca_ceq_afrique_ouest.data.ehcvm import revenus_2018
     assert all(getattr(r.SEN_2021, o) for o in OPTIONS_96)
-    for cfg in (r.CIV_2021, r.MLI_2021, revenus_2018.SEN_2018, revenus_2018.CIV_2018):
-        assert not any(getattr(cfg, o) for o in OPTIONS_96), cfg.enquete
+    # Q484 a (02/01/2027) : extension. CIV 2021 n'a ni s10q62d ni main-d'œuvre s16a ; les non-résidents de la CIV
+    # (qui ont des revenus propres) restent, question à l'auteur.
+    for cfg in (r.MLI_2021, revenus_2018.SEN_2018):
+        assert all(getattr(cfg, o) for o in OPTIONS_96), cfg.enquete
+    assert [o for o in OPTIONS_96 if getattr(revenus_2018.CIV_2018, o)] == list(OPTIONS_96[:-1])
+    assert [o for o in OPTIONS_96 if getattr(r.CIV_2021, o)] == [
+        "independants_frais_administratifs", "salaires_nourriture", "emploi_secondaire"]
+    assert revenus_2018.SEN_2018.racine_s04c == revenus_2018.CIV_2018.racine_s04c == "s04_me"
     cfg = r.SEN_2021
     dossier = verifier(cfg.enquete)
     r.JOURNAL_CORRECTIONS.pop(("sen", 2021), None)

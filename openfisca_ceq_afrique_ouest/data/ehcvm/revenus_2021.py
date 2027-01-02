@@ -297,6 +297,14 @@ CIV_2021 = ConfigPays(
     s15_montant_plein=frozenset({6}),
     fichier_baremes="baremes_transferts_publics_civ_2021.csv",
     deflateur="def_spa",
+    # 02/01/2027 (#96, Q484 a) : composantes présentes dans le questionnaire CIV 2021 (même libellé qu'au SEN 2021).
+    # Absentes du questionnaire CIV 2021 : les salaires versés s10q62d (les s10q62_b_* y décrivent l'effet de la
+    # COVID-19 sur la main-d'œuvre : « Inchangé », « Dimuné », « Augmenté », pas des montants) et la main-d'œuvre
+    # payée des parcelles (s16aq39c/41c/43c). Non-résidents (Q483 a) : non retirés en CIV, où ils ont des revenus
+    # propres (question à l'auteur).
+    independants_frais_administratifs=True,
+    salaires_nourriture=True,
+    emploi_secondaire=True,
 )
 
 
@@ -439,6 +447,12 @@ MLI_2021 = dataclasses.replace(
     # 25/12 (décision de l'utilisateur ; règle du do-file 2011 2b-gen-inc-data.do l. 617-709) : dons en nature
     # reçus dans rev_i_autres, par tête. rev_i_autres 33,11 → 551,37 Md pondérés (4 725 ménages).
     dons_en_nature_dans_revenus=True,
+    # 02/01/2027 (#96, Q484 a) : les cinq composantes, toutes présentes (libellés identiques au SEN 2021) ; les trois
+    # premières viennent de CIV_2021. Non-résidents (Q483 a) : aucun au Mali 2021 (option sans effet, posée pour
+    # la règle commune).
+    independants_salaires_verses=True,
+    cultures_main_oeuvre=True,
+    individus_residents=True,
     codes={
         "region": ("Kayes", "Koulikoro", "Sikasso", "Segou", "Mopti", "Tombouctou", "Gao", "Kidal", "Bamako"),
         "milieu": ("Urbain", "Rural"),

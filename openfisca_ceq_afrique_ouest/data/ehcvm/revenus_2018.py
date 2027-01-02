@@ -38,6 +38,7 @@ from .revenus_2021 import (
     TablePeche,
     _borne_agricole,
     _journaliser_correction,
+    _main_oeuvre_cultures,
     _marge,
     _mois_de_saison,
     activite_commerciale_independants,
@@ -46,6 +47,7 @@ from .revenus_2021 import (
     chiffre_affaires_independants,
     consommation,
     demographie,
+    emploi_secondaire,
     imputer_transferts_publics,
     independants,
     logement,
@@ -101,6 +103,11 @@ CIV_2018 = replace(
     racine_s13="s13a_2_me",
     col_s13_beneficiaire="s13aq06", col_s13_montant="s13aq17a", col_s13_frequence="s13aq17b",
     coicop_autoconso=None,  # colonne coicop absente de ehcvm_conso_civ2018 (toutes les lignes Autoconso alimentaires)
+    # 02/01/2027 (#96, Q484 a) : les cinq composantes (libellés identiques au SEN 2021) ; les trois autres viennent
+    # de CIV_2021. Emploi secondaire : section 4C dans le module unique s04_me en 2018.
+    independants_salaires_verses=True,
+    cultures_main_oeuvre=True,
+    racine_s04c="s04_me",
     s15_beneficie="s15q02",
     s15_col_individu="s15q03", s15_col_benef_prefix="s15q04", s15_col_receptions="s15q05",
     s15_col_duree_valeur="s15q06a", s15_col_duree_unite="s15q06b",
@@ -179,14 +186,9 @@ SEN_2018 = replace(
     racine_s10="s10_2_me",
     racine_s13="s13a_2_me",
     col_s13_beneficiaire="s13aq06", col_s13_montant="s13aq17a", col_s13_frequence="s13aq17b",
-    # #96 : composantes ajoutées au SEN 2021, non vérifiées sur le questionnaire 2018 (module s04 unique, s10_2_me) :
-    # règle antérieure gardée ici, extension à décider.
-    independants_salaires_verses=False,
-    independants_frais_administratifs=False,
-    salaires_nourriture=False,
-    emploi_secondaire=False,
-    cultures_main_oeuvre=False,
-    individus_residents=False,  # Q483 a appliquée au SEN 2021 seul ici ; 2018 dans l'extension (Q484 a)
+    # 02/01/2027 (#96, Q484 a) : les cinq composantes, héritées de SEN_2021 (libellés 2018 identiques, vérifiés) ;
+    # emploi secondaire dans le module unique s04_me. Non-résidents retirés (Q483 a) : 11 lignes.
+    racine_s04c="s04_me",
     s15_beneficie="s15q02",
     s15_col_individu="s15q03", s15_col_benef_prefix="s15q04", s15_col_receptions="s15q05",
     s15_col_duree_valeur="s15q06a", s15_col_duree_unite="s15q06b",
@@ -231,6 +233,8 @@ def cultures(config, dossier, demo, journal=None):
     vente = c["s16cq17"].astype("float64").fillna(0.0)
     vente.index = pd.MultiIndex.from_frame(c[ids])
     charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
+    if config.cultures_main_oeuvre:  # #96, Q484 a : mêmes questions 16A.39c/41c/43c qu'en 2021
+        charges_menage = charges_menage.add(_main_oeuvre_cultures(config, dossier, demo), fill_value=0.0)
     montants, n_avec, n_sans = marge_attribuee(ids, [(vente, c["s16cq18"].to_numpy())], charges_menage, demo)
     montants = borner_par_conso(montants, _dtot_par_individu(config, dossier, demo),
                                f"cultures_{config.enquete.millesime}", journal=journal)
@@ -311,6 +315,8 @@ def cultures_regles_2021(config, dossier, demo, borne=None):
     vente = c["s16cq17"].astype("float64").fillna(0.0)
     vente.index = pd.MultiIndex.from_frame(c[ids])
     charges_menage = b["s16bq09c"].astype("float64").fillna(0.0).groupby([b["grappe"], b["menage"], b["vague"]]).sum()
+    if config.cultures_main_oeuvre:  # #96, Q484 a : mêmes questions 16A.39c/41c/43c qu'en 2021
+        charges_menage = charges_menage.add(_main_oeuvre_cultures(config, dossier, demo), fill_value=0.0)
     return _marge(config, demo, "cultures", ids, [(vente, numero_membre(config, c["s16cq18"]).to_numpy())],
                   charges_menage, borne)
 
@@ -466,6 +472,8 @@ def construire(config, dossier=None, journal=None, chiffre_affaires=False, sante
     out["rev_i_locatifs"] = montant("s05q09", "s05q10")
     out["rev_i_autres_revenus_capital"] = montant("s05q11", "s05q12")
     out["rev_i_autres"] = montant("s05q13", "s05q14")
+    if config.emploi_secondaire:  # #96, Q484 a (Q482 a : dans rev_i_autres, comme TaxIneQ)
+        out["rev_i_autres"] = out["rev_i_autres"] + emploi_secondaire(config, dossier, demo)
     out["rev_i_autres_transferts"] = transferts_prives_recus(config, dossier, demo, journal)[0]
     out["rev_i_loyers_imputes"] = rev_i_loyers_imputes
     out["rev_i_autoconsommation"] = autoconsommation(config, dossier, demo)

@@ -26,7 +26,8 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import COLONNES_INC
 GARDE_CIV_2021 = {
     # Issue #71 (pêche annualisée) : empreinte avant 3329505910881841597.
     # Issue #91 (parts du ménage, Q477 a) : empreinte avant 3180381624189328539.
-    'inc_hash': 5933178242531660987,
+    # #96 (Q484 a, 02/01/2027) (frais administratifs, nourriture, emploi secondaire) : empreinte avant 5933178242531660987.
+    'inc_hash': 5962984094687624753,
     'inc_lignes': 64491,
     'inc_nan': {'cov_i_cadre': 38197,
                 'cov_i_categorie_CGU': 64491,
@@ -40,6 +41,9 @@ GARDE_CIV_2021 = {
                 'cov_i_secteur_formel_informel': 38197,
                 'cov_i_secteur_publique_prive': 38197,
                 'cov_i_type_ecole': 48910},
+    # #96 (Q484 a, 02/01/2027), valeurs avant : rev_i_autres 48105175411.65161 ; rev_i_independants_Ntaxe
+    # 1765743345701.5713 ; rev_i_independants_taxe 428778053336.33923 ; rev_i_salaires_formels 2351685471555.2188 ;
+    # rev_i_salaires_informels 1731034906072.854.
     'inc_totaux': {'cov_i_age': 715158501.5007324,
                    'cov_i_cadre': 90298209.6176529,
                    'cov_i_categorie_CGU': 0.0,
@@ -68,18 +72,18 @@ GARDE_CIV_2021 = {
                    # Issue #91 (parts du ménage, Q477 a) : 1 386,44 -> 1 377,40 Md ; avant 1386436767177.7778.
                    'rev_i_agricoles': 1377400195915.6682,
                    'rev_i_autoconsommation': 912029677553.6849,
-                   'rev_i_autres': 48105175411.65161,
+                   'rev_i_autres': 191953682660.95795,
                    'rev_i_autres_revenus_capital': 55444388384.87244,
                    'rev_i_autres_transferts': 484049430635.9612,
                    # Issue #91 : 1 828,84 -> 1 765,74 et 455,51 -> 428,78 Md ; avant 1828837394575.251 et
                    # 455513073905.44794.
-                   'rev_i_independants_Ntaxe': 1765743345701.5713,
-                   'rev_i_independants_taxe': 428778053336.33923,
+                   'rev_i_independants_Ntaxe': 1764198333928.398,
+                   'rev_i_independants_taxe': 427330908739.18884,
                    'rev_i_locatifs': 156174791082.56683,
                    'rev_i_loyers_imputes': 1004054086954.4541,
                    'rev_i_pensions': 253225201523.6406,
-                   'rev_i_salaires_formels': 2351685471555.2188,
-                   'rev_i_salaires_informels': 1731034906072.854,
+                   'rev_i_salaires_formels': 2365717110164.2876,
+                   'rev_i_salaires_informels': 1771888281551.686,
                    'rev_i_transferts_publics': 7674967566.642761},
 }
 
