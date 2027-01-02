@@ -1,4 +1,4 @@
-"""#105 : option ``fichier_rattachement`` du fichier produits (Mali 2021, inactive par défaut).
+"""#105 : option ``fichier_rattachement`` du fichier produits (Mali 2021, active depuis Q498 a du 02/01/2027).
 
 Le fichier ``rattachement_ehcvm2021_mli.csv`` (écrit par ``docs/notes/i105_rattachement.py``) donne un poste de
 l'oracle aux aliments achetés hors des 20 postes et à la restauration. Les deux premiers tests ne lisent pas la
@@ -15,18 +15,20 @@ from openfisca_ceq_afrique_ouest.data.ehcvm.socle import repertoire_collection
 
 FICHIER = "rattachement_ehcvm2021_mli.csv"
 MOTIFS = ("Aliment hors des 20 produits", "Repas/boisson hors domicile")
-ACTIVE = dataclasses.replace(pr.MLI_2021_PRODUITS, fichier_rattachement=FICHIER)
+ACTIVE = pr.MLI_2021_PRODUITS
+BASE = dataclasses.replace(pr.MLI_2021_PRODUITS, fichier_rattachement=None)
 
 
 def test_rattachement_couvre_exactement_les_deux_motifs():
-    base = pr.correspondance(pr.MLI_2021_PRODUITS)
+    base = pr.correspondance(BASE)
     active = pr.correspondance(ACTIVE)
     visees = base["prod_id"].isna() & base["justification"].str.startswith(MOTIFS)
     assert visees.sum() == 114
     assert active.loc[visees, "prod_id"].notna().all()
     # Rien d'autre ne change : dons, valeur d'usage, hors consommation restent sans poste.
     pd.testing.assert_series_equal(active.loc[~visees, "prod_id"], base.loc[~visees, "prod_id"])
-    assert pr.MLI_2021_PRODUITS.fichier_rattachement is None
+    assert ACTIVE.fichier_rattachement == FICHIER
+    assert (active.loc[visees, "methode"] == "rattache").all()
 
 
 def test_rattachement_vers_des_postes_non_durables_de_l_oracle():
@@ -49,5 +51,5 @@ def test_rattachement_ajoute_1074_md_de_depense():
         p = pr.produits(config, dossier, menages).merge(poids[["hh_id", "hhweight"]], on="hh_id", validate="m:1")
         return (p["depense"] * p["hhweight"]).sum() / 1e9
 
-    assert total(pr.MLI_2021_PRODUITS) == pytest.approx(5709.12, abs=0.01)
+    assert total(BASE) == pytest.approx(5709.12, abs=0.01)
     assert total(ACTIVE) == pytest.approx(6783.76, abs=0.01)

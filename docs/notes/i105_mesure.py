@@ -2,8 +2,8 @@
 
 Deux étapes, à lancer depuis la racine du dépôt :
 
-1. ``python docs/notes/i105_mesure.py produits <dossier>`` : écrit ``<dossier>/base/TaxeIneq_prdt_MLI.dta`` (état
-   actuel) et ``<dossier>/rattache/TaxeIneq_prdt_MLI.dta`` (option active), et imprime la consommation par poste
+1. ``python docs/notes/i105_mesure.py produits <dossier>`` : écrit ``<dossier>/base/TaxeIneq_prdt_MLI.dta`` (sans
+   rattachement) et ``<dossier>/rattache/TaxeIneq_prdt_MLI.dta`` (option active, état courant), et imprime la consommation par poste
    d'accueil. La collection EHCVM Mali 2021 doit être configurée (``OPENFISCA_DATA_MANAGER_CONFIG_DIR``).
 2. ``python docs/notes/i105_mesure.py simuler <annee>`` : agrégats CEQ (Md FCFA, pondérés, sans calage) avec le
    ``raw_data.ini`` courant ; un processus par variante, ``[mali] consommation_2021`` pointé sur le fichier de la
@@ -22,9 +22,9 @@ def produits(dossier):
 
     from openfisca_ceq_afrique_ouest.data.ehcvm import produits as p
 
-    variantes = {"base": p.MLI_2021_PRODUITS,
-                 "rattache": dataclasses.replace(p.MLI_2021_PRODUITS,
-                                                 fichier_rattachement="rattachement_ehcvm2021_mli.csv")}
+    # Q498 a (02/01/2027) : l'option est active dans MLI_2021_PRODUITS ; « base » = état d'avant, sans rattachement.
+    variantes = {"base": dataclasses.replace(p.MLI_2021_PRODUITS, fichier_rattachement=None),
+                 "rattache": p.MLI_2021_PRODUITS}
     dossier_collection = p.verifier(p.MLI_2021_PRODUITS.enquete)
     menages = p._perimetre(p.MLI_2021_PRODUITS, dossier_collection)
     poids = p.table(dossier_collection, p.MLI_2021_PRODUITS.t("ehcvm_welfare"), ["hhid", "hhweight"])

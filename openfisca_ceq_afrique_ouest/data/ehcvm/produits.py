@@ -66,7 +66,7 @@ class ConfigProduits:
     """Fichier ``(source, codpr, modep) -> prod_id`` de ``parametres/`` qui complète la correspondance : il donne un
     poste aux lignes qu'elle laisse sans ``prod_id`` (#105, Mali 2021 : aliments hors des 20 postes et restauration,
     ``rattachement_ehcvm2021_mli.csv``, écrit par ``docs/notes/i105_rattachement.py``). ``None`` : inactif (défaut,
-    choix de méthode soumis à l'auteur). Une ligne du fichier qui n'est pas vide dans la correspondance arrête le
+    défaut). Mali 2021 : actif (Q498 a). Une ligne du fichier qui n'est pas vide dans la correspondance arrête le
     calcul."""
 
     def t(self, racine):
@@ -111,7 +111,8 @@ internationaux »), 78 (« Instruments optiques ») et 82 (« Loisir et la cultu
 seule de ``~/Dropbox/Projet_Micro_Sim/resultats/TaxeIneq_prdt_MLI.dta``, 24/12/2026)."""
 MLI_2021_PRODUITS = ConfigProduits(enquete=EnqueteEhcvm("mli", 2021),
                                    fichier_correspondance="correspondance_ehcvm2021_mli.csv", s12_possede="Oui",
-                                   durables=MLI_DURABLES, dons_exclus=True)
+                                   durables=MLI_DURABLES, dons_exclus=True,
+                                   fichier_rattachement="rattachement_ehcvm2021_mli.csv")
 """Correspondance (lot 8b) vers la nomenclature de l'oracle ``TaxeIneq_prdt_MLI`` (103 ``prod_id`` : 2-50 services
 et biens non alimentaires, 51-82 équipement, 83 loyer imputé, 101-120 les 20 SEULS produits alimentaires de
 l'oracle, 200 autoconsommation). Choix propres au Mali, tirés du do-file de l'oracle : autoconsommation -> 200,
@@ -120,7 +121,8 @@ loyer imputé -> 83, dons reçus EXCLUS (l'oracle les met à part), aliments hor
 
 #105 : ces aliments (708,9 Md pondérés) et la restauration (379,8 Md) manquent à l'assiette de la TVA. L'option
 ``fichier_rattachement="rattachement_ehcvm2021_mli.csv"`` les verse aux postes de l'oracle de même classe COICOP
-(restauration : poste 36) ; inactive tant que l'auteur n'a pas tranché (mesure : ``docs/notes/i105_mesure.py``)."""
+(restauration : poste 36) ; active depuis Q498 a et Q499 a (02/01/2027, fruits et légumes frais exonérés ; mesure :
+``docs/notes/i105_mesure.py``)."""
 
 
 def correspondance(config):
@@ -136,14 +138,16 @@ def correspondance(config):
                     dtype={"codpr": "string", "modep": "string"}, keep_default_na=False)
     r["modep"] = r["modep"].replace("", pd.NA)
     cle = ["source", "codpr", "modep"]
-    m = c.reset_index().merge(r[[*cle, "prod_id"]], on=cle, how="inner", suffixes=("", "_rattache"),
-                              validate="1:1")
+    m = c.reset_index().merge(r[[*cle, "prod_id", "methode", "justification"]], on=cle, how="inner",
+                              suffixes=("", "_rattache"), validate="1:1")
     if len(m) != len(r):
         raise ValueError(f"{config.fichier_rattachement} : {len(r) - len(m)} lignes absentes de la correspondance")
     if m["prod_id"].notna().any():
         raise ValueError(f"{config.fichier_rattachement} : lignes déjà pourvues d'un prod_id dans la correspondance : "
                          f"{m.loc[m['prod_id'].notna(), 'codpr'].tolist()}")
     c.loc[m["index"], "prod_id"] = m["prod_id_rattache"].astype(float).to_numpy()
+    c.loc[m["index"], "methode"] = m["methode_rattache"].to_numpy()
+    c.loc[m["index"], "justification"] = m["justification_rattache"].to_numpy()
     return c
 
 
