@@ -14,6 +14,11 @@ parce que ce sont surtout des achats alimentaires. Une variante de sensibilité 
 publiée à côté, dans ``docs/notes/out18-sen-2018-papier-338.md`` (§ 7), calculée par
 ``docs/notes/out18_variante_tva_fetes_ceremonies.py``.
 
+Côte d'Ivoire (décision Q502 a, 02/01/2027, issue #110) : « Produits pharmaceutiques » (prod_id 40, code
+dédoublonné ``6.1.1_item_2``) est au taux normal dans ``Produits_CIV.xlsx`` alors que le CGI (art. 355) exonère
+les médicaments ; le statut est CORRIGÉ explicitement (:data:`CIV_STATUTS_TVA_CORRIGES`,
+:func:`appliquer_statuts_tva_corriges`), avec une garde sur la valeur lue dans la nomenclature.
+
 Statut de douane : non demandé par Q373 a, posé ici à ``exonere`` par cohérence (poste domestique, non
 importé) pour que la ligne soit complète (sinon la table la rejette encore) ; à vérifier si pertinent
 (report, non bloquant pour la décision de TVA).
@@ -76,6 +81,69 @@ STATUTS_TVA_MANQUANTS_PAR_PAYS = {
 }
 
 
+@dataclass(frozen=True)
+class StatutTvaCorrige:
+    """Statut de TVA corrigé pour un poste dont la nomenclature du pays donne un statut contraire au droit."""
+
+    code_coicop: str
+    label: str
+    tva_nomenclature: str  # valeur lue dans la nomenclature (garde : autre valeur = nomenclature changée)
+    tva: str
+    source: str
+    effect: str
+
+    def to_dict(self) -> dict:
+        return {"code_coicop": self.code_coicop, "label": self.label, "tva_nomenclature": self.tva_nomenclature,
+                "tva": self.tva, "source": self.source, "effect": self.effect,
+                "status": "statut corrigé (nomenclature contraire au droit), Q502 a"}
+
+
+CIV_STATUTS_TVA_CORRIGES = (
+    StatutTvaCorrige(
+        code_coicop="6.1.1_item_2",
+        label="Produits pharmaceutiques",
+        tva_nomenclature="taux_normal",
+        tva="exonere",
+        source="Produits_CIV.xlsx, prod_id 40 (médicaments achetés en pharmacie, hors hospitalisation) au taux "
+               "normal ; CGI art. 355 : médicaments exonérés -- en vigueur en 2017 (OMC, WT/TPR/S/362, annexe 3 : "
+               "« les produits pharmaceutiques et les services médicaux », art. 355), non supprimé par l'annexe "
+               "fiscale 2018 (art. 1er : alinéas 13, 14, 33, 37, 57 seulement), cité par la DGI en 2025 (Impôts et "
+               "taxes en Côte d'Ivoire, p. 48) ; Q502 a (02/01/2027), issue #110",
+        effect="poste 40 (Produits pharmaceutiques) exonéré de TVA (TVA simulée CIV 2021 : environ −50,8 Md ; "
+               "2018 : −31,3 Md, en conformité pleine)",
+    ),
+)
+
+#: Statuts corrigés, par pays (clé : nom de pays comme utilisé par ``country_tax_rate_by_code_coicop``).
+STATUTS_TVA_CORRIGES_PAR_PAYS = {
+    "cote_d_ivoire": CIV_STATUTS_TVA_CORRIGES,
+}
+
+
+def appliquer_statuts_tva_corriges(tax_rate_by_code_coicop: pd.DataFrame, corrections) -> pd.DataFrame:
+    """Copie de ``tax_rate_by_code_coicop`` avec la TVA des postes de ``corrections`` remplacée.
+
+    Garde : chaque code doit être PRÉSENT une fois, avec le libellé et la TVA attendus (``tva_nomenclature``) ;
+    sinon la nomenclature du paquet a changé (correction faite en amont, ou poste renuméroté par le
+    dédoublonnage) et la correction serait périmée ou porterait sur un autre poste.
+    """
+    table = tax_rate_by_code_coicop.copy()
+    codes = table["code_coicop"].astype(str)
+    for correction in corrections:
+        lignes = table.index[codes == correction.code_coicop]
+        if len(lignes) != 1:
+            raise ValueError(f"Statut TVA corrigé {correction.code_coicop} ({correction.label}) : {len(lignes)} "
+                             "ligne(s) dans la nomenclature, 1 attendue ; correction (Q502 a) à revoir.")
+        ligne = lignes[0]
+        label, tva = str(table.at[ligne, "label_variable"]), str(table.at[ligne, "tva"])
+        if label != correction.label or tva != correction.tva_nomenclature:
+            raise ValueError(f"Statut TVA corrigé {correction.code_coicop} : nomenclature lue ({label!r}, {tva!r}), "
+                             f"attendue ({correction.label!r}, {correction.tva_nomenclature!r}) ; la nomenclature "
+                             "a changé, correction (Q502 a) périmée ou sur un autre poste.")
+        table.at[ligne, "tva"] = correction.tva
+    return table
+
+
 def statuts_avec_tva(statuts, tva: str):
     """Copie de ``statuts`` avec la TVA remplacée par ``tva`` (douane et accise inchangées).
 
@@ -114,14 +182,15 @@ def appliquer_statuts_tva_manquants(tax_rate_by_code_coicop: pd.DataFrame, statu
     return pd.concat([table, missing_rows], ignore_index=True)
 
 
-def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country, statuts=None):
+def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country, statuts=None, corrections=None):
     """Recopie de ``openfisca_ceq...add_coicop_item_to_tax_benefit_system`` (mêmes appels, même ordre), avec
     les statuts de TVA manquants posés avant la génération des variables de taxe, et la douane assise sur la valeur
     hors accise (``excise_rate_by_code_coicop`` passé au générateur des dépenses hors taxes, openfisca-ceq >= 3.3.0,
     ceq#128). Sans statut manquant pour ``country`` et avec un cœur antérieur à 3.3.0, le résultat est identique à
     l'original. ``statuts`` : par défaut ceux de
     :data:`STATUTS_TVA_MANQUANTS_PAR_PAYS` (rail de référence, ``exonere``) ; passer le résultat de
-    :func:`statuts_avec_tva` pour la variante de sensibilité au taux normal (Q373 a)."""
+    :func:`statuts_avec_tva` pour la variante de sensibilité au taux normal (Q373 a). ``corrections`` : par défaut
+    celles de :data:`STATUTS_TVA_CORRIGES_PAR_PAYS` (Q502 a) ; ``()`` pour la nomenclature brute."""
     from openfisca_ceq.tools.indirect_taxation.consumption_items_nomenclature import (
         build_label_by_code_coicop,
     )
@@ -157,6 +226,9 @@ def add_coicop_item_to_tax_benefit_system(tax_benefit_system, country, statuts=N
     statuts = STATUTS_TVA_MANQUANTS_PAR_PAYS.get(country, ()) if statuts is None else statuts
     if statuts:
         tax_rate_by_code_coicop = appliquer_statuts_tva_manquants(tax_rate_by_code_coicop, statuts)
+    corrections = STATUTS_TVA_CORRIGES_PAR_PAYS.get(country, ()) if corrections is None else corrections
+    if corrections:
+        tax_rate_by_code_coicop = appliquer_statuts_tva_corriges(tax_rate_by_code_coicop, corrections)
     tax_name = "tva"
     null_rates = ["exonere"]
     # Surcharges par produit (Q252 b) : prioritaires sur la colonne de la nomenclature.
